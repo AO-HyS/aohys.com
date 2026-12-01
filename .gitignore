@@ -35,6 +35,7 @@ coverage/
 .playwright-cli/
 .gemini/
 .impeccable/config.local.json
+.agents/skills/impeccable/scripts/bin/
 .opencode/
 .vscode/
 .devin/config.local.json
