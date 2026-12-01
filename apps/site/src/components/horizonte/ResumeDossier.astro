@@ -1,0 +1,674 @@
+---
+import {
+  getLocalizedPath,
+  getResumePageContent,
+  type ContentId,
+  type PublicRoute,
+} from "@aohys/content-graph";
+import { DASHBOARD_PUBLIC_MEDIA_BY_CONTENT_ID } from "../../generated/dashboard-public-media";
+import "../../styles/resume-dossier.css";
+import { HORIZONTE_PASTELS } from "./projects";
+import { resolveProofMedia } from "./proof-media";
+
+type ResumeContent = NonNullable<ReturnType<typeof getResumePageContent>>;
+
+interface Props {
+  contentId: string;
+  locale: PublicRoute["locale"];
+  resumeContent: ResumeContent;
+  contactHref: string;
+  workHref: string;
+  talkLabel: string;
+  downloadLabel: string;
+  closeHeading: string;
+  closeBody: string;
+}
+
+const {
+  contentId,
+  locale,
+  resumeContent,
+  contactHref,
+  workHref,
+  talkLabel,
+  downloadLabel,
+  closeHeading,
+  closeBody,
+} = Astro.props;
+
+const isEs = locale === "es";
+
+const hasDashboardOverride = (targetId: string) => {
+  const media = DASHBOARD_PUBLIC_MEDIA_BY_CONTENT_ID[targetId];
+  return Boolean(media?.src || media?.thumbSrc);
+};
+
+const resolveProjectImage = (
+  targetId: ContentId,
+  fallbackSrc: string,
+  fallbackAlt: string,
+) => {
+  if (hasDashboardOverride(targetId)) {
+    const resolved = resolveProofMedia(targetId, fallbackSrc, fallbackAlt, "image", false);
+    return { src: resolved.src, alt: resolved.alt };
+  }
+  return { src: fallbackSrc, alt: fallbackAlt };
+};
+
+const heroKicker = isEs
+  ? `Ingeniería full stack\u00a0· ${resumeContent.location}`
+  : `Full stack engineering\u00a0· ${resumeContent.location}`;
+
+const heroSubtitle = isEs
+  ? "Frontend Senior y Full Stack · React, TypeScript, Node.js, Convex"
+  : "Senior Frontend & Full Stack · React, TypeScript, Node.js, Convex";
+
+const ledgerCopy = isEs
+  ? {
+      overline: "Perfil · 2015 – Presente",
+      meta: `${resumeContent.location} · EN / ES`,
+      stats: [
+        { value: "10+", label: "Años de práctica" },
+        { value: String(resumeContent.experience.length), label: "Equipos" },
+        { value: String(resumeContent.projects.length), label: "Sistemas" },
+      ],
+      rows: [
+        { label: "Stack base", value: ["React", "TypeScript", "Next.js", "Node.js", "Convex"].join("\u00a0· ") },
+        { label: "Dominios", value: ["Crédito", "Salud", "E\u2011commerce", "Operación"].join("\u00a0· ") },
+        { label: "Equipos", value: ["Tala", "AOHYS", "Drift", "Prenuvo", "AutoZone", "Accenture", "CEMEX"].join("\u00a0· ") },
+      ],
+      footerLead: "Casos de estudio y sistemas en vivo",
+      footerLink: "Ver proyectos",
+    }
+  : {
+      overline: "Dossier · 2015 – Present",
+      meta: `${resumeContent.location} · EN / ES`,
+      stats: [
+        { value: "10+", label: "Years shipping" },
+        { value: String(resumeContent.experience.length), label: "Product teams" },
+        { value: String(resumeContent.projects.length), label: "Shipped systems" },
+      ],
+      rows: [
+        { label: "Core stack", value: ["React", "TypeScript", "Next.js", "Node.js", "Convex"].join("\u00a0· ") },
+        { label: "Domains", value: ["Lending", "Healthcare", "E\u2011commerce", "Operations"].join("\u00a0· ") },
+        { label: "Teams", value: ["Tala", "AOHYS", "Drift", "Prenuvo", "AutoZone", "Accenture", "CEMEX"].join("\u00a0· ") },
+      ],
+      footerLead: "Selected case studies & live builds",
+      footerLink: "Jump to projects",
+    };
+
+const navSections = [
+  { id: "highlights-title", num: "01", label: isEs ? "Contribuciones" : "Contributions" },
+  { id: "experience-title", num: "02", label: isEs ? "Experiencia" : "Experience" },
+  { id: "projects-title", num: "03", label: isEs ? "Proyectos" : "Projects" },
+  { id: "capabilities-title", num: "04", label: isEs ? "Capacidades" : "Capabilities" },
+  { id: "education-title", num: "05", label: isEs ? "Educación" : "Education" },
+];
+
+const highlightMeta = [
+  {
+    tag: "Tala",
+    dot: HORIZONTE_PASTELS.honey,
+    targetId: "case-study:enterprise-systems" as ContentId,
+    linkLabel: isEs ? "Ver caso de crédito y soporte" : "Read lending workflow case",
+  },
+  {
+    tag: "Accenture",
+    dot: HORIZONTE_PASTELS.apricot,
+    targetId: "case-study:enterprise-systems" as ContentId,
+    linkLabel: isEs ? "Ver caso de despacho" : "Read dispatch systems case",
+  },
+  {
+    tag: "NutriPlan",
+    dot: HORIZONTE_PASTELS.olive,
+    targetId: "case-study:nutri-plan" as ContentId,
+    linkLabel: isEs ? "Ver caso NutriPlan" : "Read NutriPlan case",
+  },
+];
+
+const spanishRoleMap: Record<string, string> = {
+  "Senior Frontend Developer": "Desarrollador Frontend Senior",
+  "Software Engineer": "Ingeniero de Software",
+  "Engineer Associate System IT-Development": "Ingeniero Asociado de Desarrollo de Sistemas",
+  "Application Development Senior Analyst": "Analista Senior de Desarrollo de Aplicaciones",
+  "Senior Software Engineer": "Ingeniero de Software Senior",
+  Founder: "Fundador",
+};
+
+const localizeHighlightLabel = (label: string) => {
+  if (!isEs) return label;
+  return label
+    .replace(
+      "Correcciones de préstamos en un solo flujo",
+      "Correcciones de préstamos en un flujo",
+    )
+    .replace(
+      "Controles conocidos para responder a emergencias",
+      "Controles de despacho para emergencias",
+    );
+};
+
+const localizeRole = (role: string) =>
+  isEs ? (spanishRoleMap[role] ?? role) : role;
+
+const formatPeriod = (period: string) => period.replace(" - ", " – ");
+const isCurrentRole = (period: string) =>
+  /Present|Presente/i.test(period);
+
+interface ProjectVisualConfig {
+  targetId: ContentId;
+  domain: string;
+  linkLabel: string;
+  imageSrc?: string;
+  imageAlt?: string;
+  imagePosition?: "top" | "center";
+  specimen?: "nutriplan" | "aohys";
+  wide?: boolean;
+}
+
+const projectVisualsByTitle: Record<string, ProjectVisualConfig> = {
+  "The Barber Central": {
+    targetId: "case-study:the-barber-central",
+    domain: isEs ? "Reservas y WhatsApp" : "Booking & WhatsApp",
+    linkLabel: isEs ? "Ver caso Barber Central" : "Read Barber Central case",
+    imageSrc: "/images/proof/barber-central-live-hero.png",
+    imageAlt: isEs
+      ? "Pantalla pública de Central Belleza / The Barber Central"
+      : "Central Belleza / The Barber Central live booking screen",
+    imagePosition: "top",
+  },
+  NutriPlan: {
+    targetId: "case-study:nutri-plan",
+    domain: isEs ? "Nutrición clínica" : "Clinical nutrition",
+    linkLabel: isEs ? "Ver caso NutriPlan" : "Read NutriPlan case",
+    specimen: "nutriplan",
+  },
+  ETERIA: {
+    targetId: "case-study:eteria",
+    domain: isEs ? "Eventos e iOS nativo" : "Events & native iOS",
+    linkLabel: isEs ? "Ver caso ETERIA" : "Read ETERIA case",
+    imageSrc: "/images/proof/eteria-live-landing.png",
+    imageAlt: isEs
+      ? "Sitio público de ETERIA en producción"
+      : "ETERIA live production landing page",
+    imagePosition: "top",
+  },
+  "Casa Roca": {
+    targetId: "case-study:casa-roca",
+    domain: isEs ? "Hospitalidad y reservas" : "Hospitality & booking",
+    linkLabel: isEs ? "Ver caso Casa Roca" : "Read Casa Roca case",
+    imageSrc: "/images/proof/casa-roca-coast-clean.jpg",
+    imageAlt: isEs
+      ? "Vista costera del sitio de hospitalidad Casa Roca"
+      : "Coastal view from the Casa Roca hospitality website",
+    imagePosition: "center",
+  },
+  "AOHYS website": {
+    targetId: "architecture",
+    domain: isEs ? "CMS propio y arquitectura" : "Bilingual CMS & architecture",
+    linkLabel: isEs ? "Ver arquitectura de AOHYS" : "Read AOHYS architecture",
+    specimen: "aohys",
+    wide: true,
+  },
+  "Sitio web de AOHYS": {
+    targetId: "architecture",
+    domain: "CMS propio y arquitectura",
+    linkLabel: "Ver arquitectura de AOHYS",
+    specimen: "aohys",
+    wide: true,
+  },
+};
+
+const nutriplanWorkflowSteps = isEs
+  ? [
+      { num: "01", title: "Consulta y expediente", detail: "Citas, historial y roles de atención (NOM-004 / NOM-024)" },
+      { num: "02", title: "Plan nutricional y ejercicio", detail: "Menús personalizados, porciones y biblioteca clínica" },
+      { num: "03", title: "Portal del paciente", detail: "Acceso por invitación, sustituciones y seguimiento diario" },
+    ]
+  : [
+      { num: "01", title: "Consultation & care record", detail: "Appointments, org roles, and NOM-004 / NOM-024 boundaries" },
+      { num: "02", title: "Nutrition & exercise plans", detail: "Tailored meal plans, portions, and clinical content library" },
+      { num: "03", title: "Patient follow-up portal", detail: "Invited access, food-swap requests, and progress tracking" },
+    ];
+
+const aohysBlueprintLayers = isEs
+  ? [
+      { num: "01", title: "Sitio bilingüe EN / ES", detail: "Astro estático, URLs canónicas y datos estructurados" },
+      { num: "02", title: "CMS y publicación", detail: "Convex con roles, estados de publicación y grafo de contenido" },
+      { num: "03", title: "Entrega de medios", detail: "Cloudflare Images con variantes optimizadas y respaldo local" },
+      { num: "04", title: "Calidad y entregas", detail: "Oxlint, TypeScript, verificación en navegador y promoción controlada" },
+    ]
+  : [
+      { num: "01", title: "Bilingual EN / ES site", detail: "Static Astro, canonical URLs, sitemaps, and structured data" },
+      { num: "02", title: "Custom publishing CMS", detail: "Convex backend with roles, review states, and content graph" },
+      { num: "03", title: "Media delivery pipeline", detail: "Cloudflare image pipeline with responsive proof fallbacks" },
+      { num: "04", title: "Verification & release", detail: "Oxlint, TypeScript, browser QA, and protected promotion" },
+    ];
+
+const formatSkillLabel = (item: string) =>
+  item ? item.charAt(0).toUpperCase() + item.slice(1) : item;
+
+const parseLanguage = (entry: string) => {
+  const [name, level] = entry.split(" - ");
+  return { name: name?.trim() ?? entry, level: level?.trim() ?? "" };
+};
+---
+
+<div class="cv-page" data-resume-content-id={contentId}>
+  <section class="cv-hero" aria-labelledby="about-title" data-cv-hero>
+    <div class="cv-hero-copy">
+      <p class="cv-kicker">
+        <span class="cv-dot" style={`--dot:${HORIZONTE_PASTELS.olive}`} aria-hidden="true"></span>
+        {heroKicker}
+      </p>
+      <h1 id="about-title" class="cv-name">{resumeContent.name}</h1>
+      <p class="cv-role-sub">{heroSubtitle}</p>
+      <p class="cv-lede">{resumeContent.intro.replaceAll("'", "\u2019")}</p>
+      <div class="cv-hero-actions">
+        <a class="hz-btn" href={contactHref}>
+          {talkLabel} <span class="arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="hz-btn hz-btn-secondary" href={resumeContent.pdf.href}>
+          {downloadLabel} <span class="arrow" aria-hidden="true">↓</span>
+        </a>
+      </div>
+    </div>
+
+    <aside class="cv-ledger" aria-label={isEs ? "Resumen de trayectoria y enfoque" : "Career and focus snapshot"}>
+      <div class="cv-ledger-head">
+        <span class="cv-ledger-overline">{ledgerCopy.overline}</span>
+        <span class="cv-ledger-meta">
+          <span class="cv-dot" style={`--dot:${HORIZONTE_PASTELS.honey}`} aria-hidden="true"></span>
+          {ledgerCopy.meta}
+        </span>
+      </div>
+
+      <dl class="cv-ledger-stats">
+        {ledgerCopy.stats.map((stat) => (
+          <div class="cv-stat">
+            <dt>{stat.label}</dt>
+            <dd>{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <dl class="cv-ledger-rows">
+        {ledgerCopy.rows.map((row) => (
+          <div class="cv-ledger-row">
+            <dt>{row.label}</dt>
+            <dd>{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div class="cv-ledger-foot">
+        <span>{ledgerCopy.footerLead}</span>
+        <a class="cv-ledger-jump" href="#projects-title">
+          {ledgerCopy.footerLink} <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+    </aside>
+  </section>
+
+  <div class="cv-ribbon-shell" data-cv-ribbon data-stuck="false">
+    <nav class="cv-ribbon" aria-label={isEs ? "Secciones del currículum" : "Resume sections"}>
+      <div class="cv-ribbon-links">
+        {navSections.map((sec, index) => (
+          <a
+            class="cv-ribbon-link"
+            href={`#${sec.id}`}
+            data-cv-nav={sec.id}
+            data-active={index === 0 ? "true" : "false"}
+          >
+            <span class="cv-ribbon-num">{sec.num}</span>
+            <span>{sec.label}</span>
+          </a>
+        ))}
+      </div>
+      <a class="cv-ribbon-pdf" href={resumeContent.pdf.href}>
+        {isEs ? "CV en PDF" : "Resume PDF"} <span aria-hidden="true">↓</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="cv-canvas">
+    {resumeContent.summary.length > 1 && (
+      <section class="cv-section" aria-labelledby="profile-title">
+        <div class="cv-sec-head">
+          <span class="cv-sec-num">
+            <span class="cv-dot" style={`--dot:${HORIZONTE_PASTELS.honey}`} aria-hidden="true"></span>
+            00
+          </span>
+          <h2 id="profile-title">{resumeContent.summaryTitle}</h2>
+        </div>
+        <div class="cv-prose">
+          {resumeContent.summary.slice(1).map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+      </section>
+    )}
+
+    <section class="cv-section" aria-labelledby="highlights-title" data-cv-section="highlights-title">
+      <div class="cv-sec-head">
+        <span class="cv-sec-num">
+          <span class="cv-dot" style={`--dot:${HORIZONTE_PASTELS.honey}`} aria-hidden="true"></span>
+          01
+        </span>
+        <h2 id="highlights-title">{resumeContent.highlightsTitle}</h2>
+      </div>
+
+      <ol class="cv-triad">
+        {resumeContent.highlights.map((highlight, index) => {
+          const meta = highlightMeta[index];
+          return (
+            <li class="cv-triad-col">
+              <div class="cv-triad-top">
+                <span class="cv-triad-tag">
+                  <span
+                    class="cv-dot"
+                    style={`--dot:${meta?.dot ?? HORIZONTE_PASTELS.honey}`}
+                    aria-hidden="true"
+                  ></span>
+                  {meta?.tag ?? `0${index + 1}`}
+                </span>
+                <span class="cv-triad-index">0{index + 1}</span>
+              </div>
+              <h3>{localizeHighlightLabel(highlight.label)}</h3>
+              <p>{highlight.text}</p>
+              {meta && (
+                <a class="hz-link cv-card-link" href={getLocalizedPath(meta.targetId, locale)}>
+                  {meta.linkLabel} <span aria-hidden="true">→</span>
+                </a>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+
+    <section class="cv-section" aria-labelledby="experience-title" data-cv-section="experience-title">
+      <div class="cv-sec-head">
+        <span class="cv-sec-num">
+          <span class="cv-dot" style={`--dot:${HORIZONTE_PASTELS.apricot}`} aria-hidden="true"></span>
+          02
+        </span>
+        <h2 id="experience-title">{resumeContent.experienceTitle}</h2>
+      </div>
+
+      <ol class="cv-exp-list">
+        {resumeContent.experience.map((job) => {
+          const [leadBullet, ...moreBullets] = job.bullets;
+          const current = isCurrentRole(job.period);
+          return (
+            <li class="cv-exp-item">
+              <div class="cv-exp-date-col">
+                <span class="cv-exp-period">{formatPeriod(job.period)}</span>
+                {current && (
+                  <span class="cv-exp-badge">{isEs ? "Actual" : "Current"}</span>
+                )}
+              </div>
+              <div class="cv-exp-body">
+                <div class="cv-exp-head">
+                  <h3>{job.company}</h3>
+                  <p class="cv-exp-role">{localizeRole(job.role)}</p>
+                </div>
+                {leadBullet && <p class="cv-exp-lead">{leadBullet}</p>}
+                {moreBullets.length > 0 && (
+                  <ul class="cv-exp-bullets">
+                    {moreBullets.map((bullet) => <li>{bullet}</li>)}
+                  </ul>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+
+    <section class="cv-section" aria-labelledby="projects-title" data-cv-section="projects-title">
+      <div class="cv-sec-head">
+        <span class="cv-sec-num">
+          <span class="cv-dot" style={`--dot:${HORIZONTE_PASTELS.olive}`} aria-hidden="true"></span>
+          03
+        </span>
+        <h2 id="projects-title">{resumeContent.projectsTitle}</h2>
+      </div>
+
+      <div class="cv-projects-grid">
+        {resumeContent.projects.map((project) => {
+          const config = projectVisualsByTitle[project.title];
+          const hasOverride = config?.targetId ? hasDashboardOverride(config.targetId) : false;
+          const media =
+            config?.targetId && hasOverride
+              ? resolveProjectImage(
+                  config.targetId,
+                  config.imageSrc ?? "/images/proof/aohys-system-map.svg",
+                  config.imageAlt ?? project.title,
+                )
+              : config?.imageSrc && config.imageAlt
+                ? resolveProjectImage(config.targetId, config.imageSrc, config.imageAlt)
+                : undefined;
+          const isWide = Boolean(config?.wide);
+          return (
+            <article class={`cv-project-card${isWide ? " cv-project-wide" : ""}`}>
+              {media ? (
+                <a
+                  class="cv-project-media"
+                  href={config ? getLocalizedPath(config.targetId, locale) : workHref}
+                  tabindex="-1"
+                  aria-hidden="true"
+                >
+                  <img
+                    src={media.src}
+                    alt=""
+                    class={config?.imagePosition === "center" ? "pos-center" : "pos-top"}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
+              ) : config?.specimen === "nutriplan" ? (
+                <div class="cv-project-specimen" aria-hidden="true">
+                  <div class="cv-specimen-head">
+                    <span class="cv-blueprint-kicker">
+                      {isEs ? "Flujo clínico · React + Convex" : "Clinical care loop · React + Convex"}
+                    </span>
+                    <span class="cv-specimen-pill">
+                      {isEs ? "Datos sanitizados" : "Sanitized spec"}
+                    </span>
+                  </div>
+                  <ol class="cv-specimen-steps">
+                    {nutriplanWorkflowSteps.map((step) => (
+                      <li>
+                        <span class="cv-blueprint-num">{step.num}</span>
+                        <div>
+                          <strong>{step.title}</strong>
+                          <span>{step.detail}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ) : (
+                <div class="cv-project-blueprint" aria-hidden="true">
+                  <span class="cv-blueprint-kicker">
+                    {isEs ? "Arquitectura en vivo" : "Live system architecture"}
+                  </span>
+                  <ol class="cv-blueprint-list">
+                    {aohysBlueprintLayers.map((layer) => (
+                      <li>
+                        <span class="cv-blueprint-num">{layer.num}</span>
+                        <div>
+                          <strong>{layer.title}</strong>
+                          <span>{layer.detail}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+
+              <div class="cv-project-body">
+                {config && <p class="cv-project-domain">{config.domain}</p>}
+                <h3>{project.title}</h3>
+                <p class="cv-project-summary">{project.summary}</p>
+                {project.bullets.map((detail) => (
+                  <p class="cv-project-detail">{detail}</p>
+                ))}
+                {config && (
+                  <div class="cv-project-footer">
+                    <a class="hz-link" href={getLocalizedPath(config.targetId, locale)}>
+                      {config.linkLabel} <span aria-hidden="true">→</span>
+                    </a>
+                  </div>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+
+    <section class="cv-section" aria-labelledby="capabilities-title" data-cv-section="capabilities-title">
+      <div class="cv-sec-head">
+        <span class="cv-sec-num">
+          <span class="cv-dot" style={`--dot:${HORIZONTE_PASTELS.honey}`} aria-hidden="true"></span>
+          04
+        </span>
+        <h2 id="capabilities-title">{resumeContent.skillsTitle}</h2>
+      </div>
+
+      <dl class="cv-skills-matrix">
+        {resumeContent.skills.map((group) => (
+          <div class="cv-skill-row">
+            <dt>{group.label}</dt>
+            <dd>
+              <ul class="cv-skill-tags">
+                {group.items.map((item) => <li>{formatSkillLabel(item)}</li>)}
+              </ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="cv-section" aria-labelledby="education-title" data-cv-section="education-title">
+      <div class="cv-sec-head">
+        <span class="cv-sec-num">
+          <span class="cv-dot" style={`--dot:${HORIZONTE_PASTELS.apricot}`} aria-hidden="true"></span>
+          05
+        </span>
+        <h2 id="education-title">{resumeContent.educationTitle}</h2>
+      </div>
+
+      <div class="cv-edu-grid">
+        {resumeContent.education.map((item) => (
+          <article class="cv-edu-col">
+            <p class="cv-edu-period">{formatPeriod(item.period)}</p>
+            <h3>{item.degree}</h3>
+            <p class="cv-edu-inst">{item.institution.replace(" - ", " — ")}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="cv-lang-bar">
+        <span class="cv-lang-title">{resumeContent.languagesTitle}</span>
+        <ul class="cv-lang-list">
+          {resumeContent.languages.map((lang) => {
+            const parsed = parseLanguage(lang);
+            return (
+              <li>
+                <strong>{parsed.name}</strong>
+                {parsed.level && <span>{parsed.level}</span>}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <section class="cv-close-wrap" aria-labelledby="resume-close-title">
+    <div class="cv-close-panel">
+      <div class="cv-close-copy">
+        <p class="cv-kicker">
+          <span class="cv-dot" style={`--dot:${HORIZONTE_PASTELS.honey}`} aria-hidden="true"></span>
+          {isEs ? "Contacto directo" : "Direct conversation"}
+        </p>
+        <h2 id="resume-close-title">{closeHeading}</h2>
+        <p class="cv-close-body">{closeBody}</p>
+        <div class="cv-hero-actions">
+          <a class="hz-btn" href={contactHref}>
+            {talkLabel} <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="hz-btn hz-btn-secondary" href={resumeContent.pdf.href}>
+            {downloadLabel} <span class="arrow" aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="cv-close-channels">
+        <p class="cv-channels-heading">{isEs ? "Canales directos" : "Direct channels"}</p>
+        <ul class="cv-contact-list">
+          {resumeContent.contactLinks.map((link) => (
+            <li>
+              <a class="cv-contact-row" href={link.href}>
+                <span class="cv-contact-label">
+                  {link.label === "Linkedin" ? "LinkedIn" : link.label}
+                </span>
+                <span class="cv-contact-value">
+                  {link.text} <span aria-hidden="true">↗</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-cv-nav]"));
+  const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-cv-section]"));
+  const ribbon = document.querySelector<HTMLElement>("[data-cv-ribbon]");
+  const hero = document.querySelector<HTMLElement>("[data-cv-hero]");
+
+  if (navLinks.length > 0 && sections.length > 0 && "IntersectionObserver" in window) {
+    const setActive = (id: string) => {
+      for (const link of navLinks) {
+        const match = link.dataset.cvNav === id;
+        link.dataset.active = match ? "true" : "false";
+        if (match) {
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        const topEntry = visible[0];
+        const targetId = topEntry?.target.getAttribute("data-cv-section");
+        if (targetId) setActive(targetId);
+      },
+      { rootMargin: "-22% 0px -60% 0px", threshold: 0 },
+    );
+
+    for (const section of sections) observer.observe(section);
+  }
+
+  if (ribbon && hero && "IntersectionObserver" in window) {
+    const heroObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        ribbon.dataset.stuck = entry.isIntersecting ? "false" : "true";
+      },
+      { threshold: 0.08 },
+    );
+    heroObserver.observe(hero);
+  }
+</script>
