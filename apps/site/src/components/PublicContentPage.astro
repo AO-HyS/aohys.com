@@ -470,21 +470,22 @@ const lensLabels = {
             <h1 id="work-title">{caseStudyIndexContent.heading}</h1>
             <p class="ma-lede">{caseStudyIndexContent.intro}</p>
           </div>
-          <MaLens photos={[PAGE_LENS_PHOTOS.practice]} locale={locale} label={lensLabels.work} />
+          <MaLens photos={HORIZONTE_PROJECTS} locale={locale} label={lensLabels.work} />
         </section>
         <section class="ma-section ma-section-tight ma-grid" aria-label={labels.workArchive}>
           <div class="ma-block pos-wide" data-ma-block>
-            <ol class="hz-work hz-work-archive">
-              {caseStudyIndexContent.entries.map((entry) => {
+            <ol class="hz-work hz-work-archive" data-ma-node="before" data-ma-color={pastel(0)}>
+              {caseStudyIndexContent.entries.map((entry, idx) => {
                 const project = getHorizonteProject(String(entry.contentId));
                 const rawMedia = resolveProofMedia(String(entry.contentId));
                 const media = { ...rawMedia, src: localizeDiagramSrc(rawMedia.src, String(entry.contentId)) };
                 const isStructuredCard = entry.contentId === "case-study:engineering-practice" || entry.contentId === "case-study:enterprise-systems";
                 const slug = String(entry.contentId).replace("case-study:", "");
+                const rowTint = project?.tint ?? pastel(idx);
                 return (
-                  <li class="hz-work-row" data-content-id={entry.contentId}>
+                  <li class="hz-work-row" data-content-id={entry.contentId} style={`--row-tint:${rowTint}`}>
                     <div class="w-plate">
-                      <a class={`hz-plate${isStructuredCard ? " hz-plate-structured" : ""}`} href={entry.path} id={`hz-orb-${slug}`} style={`--tint:${project?.tint ?? HORIZONTE_PASTELS.olive}`} data-vt-from={`#hz-orb-${slug}`} aria-label={entry.title}>
+                      <a class={`hz-plate${isStructuredCard ? " hz-plate-structured" : ""}`} href={entry.path} id={`hz-orb-${slug}`} style={`--tint:${rowTint}`} data-vt-from={`#hz-orb-${slug}`} aria-label={entry.title}>
                         {entry.contentId === "case-study:engineering-practice" ? (
                           <div class="hz-plate-card" aria-hidden="true">
                             <span class="hz-plate-kicker">{locale === "es" ? "Ciclo de entrega" : "Delivery cycle"}</span>
@@ -507,7 +508,7 @@ const lensLabels = {
                       </a>
                     </div>
                     <div class="w-body">
-                      <span class="hz-meta">{localizeLabel(entry.statusLabel)}</span>
+                      <span class="hz-meta hz-meta-tinted"><span class="hz-meta-dot" aria-hidden="true"></span>{localizeLabel(entry.statusLabel)}</span>
                       <h2 class="ma-index-title">{cleanDisplayTitle(entry.title)}</h2>
                       <p class="contrib">{entry.summary}</p>
                       <div class="links"><a class="hz-link" href={entry.path} data-vt-from={`#hz-orb-${slug}`} aria-label={`${hz.readCase}: ${entry.title}`}>{hz.readCase} <span aria-hidden="true">→</span></a></div>
@@ -520,7 +521,7 @@ const lensLabels = {
         </section>
         <section class="ma-section ma-grid ma-close" aria-labelledby="work-close-title">
           <div class="ma-block pos-wide" data-ma-block>
-            <h2 id="work-close-title">{closeCtaCopy.heading}</h2>
+            <h2 id="work-close-title" data-ma-node="before" data-ma-color={pastel(1)}>{closeCtaCopy.heading}</h2>
             <p class="ma-muted">{closeCtaCopy.body}</p>
             <div class="ma-actions">
               <a class="hz-btn" href={contactHref}>{labels.talk} <span class="arrow" aria-hidden="true">→</span></a>
