@@ -34,7 +34,7 @@ const accessibleName = label ?? first?.alt[locale] ?? "";
   <div class="ma-lens-dom">
     {first && (
       <div class="layer hz-fit" style={fitStyle(first)}>
-        <img src={first.texture} alt="" decoding="async" />
+        <img src={first.texture} alt="" width={first.size[0]} height={first.size[1]} decoding="async" fetchpriority="high" />
       </div>
     )}
     <span class="shine" aria-hidden="true"></span>
