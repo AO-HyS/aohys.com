@@ -687,7 +687,7 @@ const lensLabels = {
               </nav>
             </div>
           </div>
-          <MaLens photos={[PAGE_LENS_PHOTOS.resume]} locale={locale} />
+          <MaLens photos={[PAGE_LENS_PHOTOS.resume, ...HORIZONTE_PROJECTS.slice(0, 4)]} locale={locale} />
         </section>
 
         {resumeContent.summary.length > 1 && (
@@ -700,20 +700,18 @@ const lensLabels = {
         )}
 
         <section class="ma-section ma-grid" aria-labelledby="highlights-title">
-          <div class="ma-block pos-left" data-ma-block>
+          <div class="ma-block pos-wide" data-ma-block>
             <h2 id="highlights-title" data-ma-node="before" data-ma-color={pastel(1)}>{resumeContent.highlightsTitle}</h2>
-            <ol class="ma-list">
+            <ol class="ma-contrib-grid" data-hz-inview>
               {resumeContent.highlights.map((highlight) => (
                 <li>
-                  <div>
-                    <h3>{highlight.label}</h3>
-                    <p>{highlight.text}</p>
-                    {highlight.text.includes("NutriPlan") && (
-                      <div class="ma-links">
-                        <a class="hz-link" href={getLocalizedPath("case-study:nutri-plan", locale)}>{locale === "es" ? "Ver caso NutriPlan" : "Read NutriPlan case study"} <span aria-hidden="true">→</span></a>
-                      </div>
-                    )}
-                  </div>
+                  <h3>{highlight.label}</h3>
+                  <p>{highlight.text}</p>
+                  {highlight.text.includes("NutriPlan") && (
+                    <div class="ma-links">
+                      <a class="hz-link" href={getLocalizedPath("case-study:nutri-plan", locale)}>{locale === "es" ? "Ver caso NutriPlan" : "Read NutriPlan case study"} <span aria-hidden="true">→</span></a>
+                    </div>
+                  )}
                 </li>
               ))}
             </ol>
@@ -724,36 +722,69 @@ const lensLabels = {
           <div class="ma-block pos-left" data-ma-block>
             <h2 id="experience-title" data-ma-node="before" data-ma-color={pastel(2)}>{resumeContent.experienceTitle}</h2>
             <ol class="ma-timeline">
-              {resumeContent.experience.map((job) => (
-                <li class="ma-tl">
-                  <span class="hz-num">{job.period.replace(" - ", " – ")}</span>
-                  <div class="card">
-                    <h3>{job.company}</h3>
-                    <span class="ti">{job.role}</span>
-                    <ul>{job.bullets.map((bullet) => <li>{bullet}</li>)}</ul>
-                  </div>
-                </li>
-              ))}
+              {resumeContent.experience.map((job) => {
+                const isCurrent = /Present/i.test(job.period);
+                const isFounder = job.company === "AOHYS";
+                return (
+                  <li class="ma-tl" data-current={isCurrent ? "true" : undefined} data-founder={isFounder ? "true" : undefined}>
+                    <div class="ma-tl-meta">
+                      <span class="hz-num">
+                        {isCurrent && <span class="ma-tl-dot" style={`--c:${isFounder ? HORIZONTE_PASTELS.honey : HORIZONTE_PASTELS.olive}`} aria-hidden="true"></span>}
+                        {job.period.replace(" - ", " – ")}
+                      </span>
+                      {isFounder && (
+                        <>
+                          <span class="ma-tl-track" aria-hidden="true"></span>
+                          <span class="ma-tl-note">{locale === "es" ? "Práctica paralela" : "Parallel practice"}</span>
+                        </>
+                      )}
+                    </div>
+                    <div class="card">
+                      <h3>{job.company}</h3>
+                      <span class="ti">{job.role}</span>
+                      <ul>{job.bullets.map((bullet) => <li>{bullet}</li>)}</ul>
+                    </div>
+                  </li>
+                );
+              })}
             </ol>
           </div>
         </section>
 
         <section class="ma-section ma-grid" aria-labelledby="projects-title">
-          <div class="ma-block pos-right" data-ma-block>
+          <div class="ma-block pos-wide" data-ma-block>
             <h2 id="projects-title" data-ma-node="before" data-ma-color={pastel(0)}>{resumeContent.projectsTitle}</h2>
-            <div class="ma-pairs">
+            <div class="ma-pairs ma-resume-projects">
               {resumeContent.projects.map((project) => {
                 const targetId = resumeProjectCaseMap[project.title];
+                const hzProject = targetId ? getHorizonteProject(String(targetId)) : undefined;
+                const slug = targetId ? String(targetId).replace("case-study:", "") : undefined;
+                const targetHref = targetId ? getLocalizedPath(targetId, locale) : undefined;
+                const orbId = slug ? `resume-orb-${slug}` : undefined;
                 return (
-                  <div>
-                    <h3>{project.title}</h3>
-                    <p>{project.summary}</p>
-                    <ul class="ma-bullets">{project.bullets.map((bullet) => <li>{bullet}</li>)}</ul>
-                    {targetId && (
-                      <div class="ma-links ma-project-link">
-                        <a class="hz-link" href={getLocalizedPath(targetId, locale)}>{targetId === "architecture" ? hz.readSystem : hz.readCase} <span aria-hidden="true">→</span></a>
-                      </div>
+                  <div class="ma-resume-project">
+                    {hzProject && targetHref && orbId && (
+                      <a
+                        class="ma-resume-orb-link"
+                        href={targetHref}
+                        data-vt-from={`#${orbId}`}
+                        aria-label={`${project.title} — ${targetId === "architecture" ? hz.readSystem : hz.readCase}`}
+                      >
+                        <span class="hz-orb hz-fit" id={orbId} style={`--tint:${hzProject.tint};${fitStyle(hzProject)}`}>
+                          <img src={hzProject.texture} alt="" width={hzProject.size[0]} height={hzProject.size[1]} decoding="async" />
+                        </span>
+                      </a>
                     )}
+                    <div class="ma-resume-project-body">
+                      <h3>{project.title}</h3>
+                      <p>{project.summary}</p>
+                      <ul class="ma-bullets">{project.bullets.map((bullet) => <li>{bullet}</li>)}</ul>
+                      {targetHref && (
+                        <div class="ma-links ma-project-link">
+                          <a class="hz-link" href={targetHref} data-vt-from={orbId ? `#${orbId}` : undefined}>{targetId === "architecture" ? hz.readSystem : hz.readCase} <span aria-hidden="true">→</span></a>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 );
               })}
@@ -1008,10 +1039,11 @@ const lensLabels = {
 )}
 
 <script>
-  import { mountLensViewTransitionSource, mountMaLine } from "../scripts/ma-line";
+  import { mountInViewFlags, mountLensViewTransitionSource, mountMaLine } from "../scripts/ma-line";
   import { mountMaLens } from "../scripts/ma-lens";
 
   for (const container of document.querySelectorAll<HTMLElement>("[data-ma]")) mountMaLine(container);
   mountLensViewTransitionSource();
+  mountInViewFlags();
   for (const lens of document.querySelectorAll<HTMLElement>("[data-ma-lens]")) mountMaLens(lens);
 </script>

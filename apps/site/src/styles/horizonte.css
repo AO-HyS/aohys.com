@@ -2425,7 +2425,92 @@ body {
   transform: translateX(4px);
 }
 
-/* Timeline (resume): single-spine left-aligned editorial grid */
+/* Timeline (resume): single-spine left-aligned editorial grid + Horizonte highlights */
+.ma-contrib-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 28px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: contrib;
+}
+.ma-contrib-grid > li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 22px 0 0;
+  border-top: 1px solid var(--rule-strong);
+  overflow-wrap: break-word;
+  counter-increment: contrib;
+}
+.ma-contrib-grid > li::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--rule-strong);
+  transition:
+    background-color 480ms var(--ease-out),
+    transform 480ms var(--ease-out);
+}
+.ma-contrib-grid > li:nth-child(3n + 1)::before {
+  --c: var(--honey);
+}
+.ma-contrib-grid > li:nth-child(3n + 2)::before {
+  --c: var(--olive);
+}
+.ma-contrib-grid > li:nth-child(3n + 3)::before {
+  --c: var(--apricot);
+}
+.ma-contrib-grid[data-on="true"] > li::before {
+  background: var(--c);
+  transform: scale(1.08);
+}
+.ma-contrib-grid > li:nth-child(2)::before {
+  transition-delay: 90ms;
+}
+.ma-contrib-grid > li:nth-child(3)::before {
+  transition-delay: 180ms;
+}
+.ma-contrib-grid h3 {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  font-family: var(--serif);
+  font-size: 1.32rem;
+  line-height: 1.2;
+  font-weight: 340;
+  text-wrap: balance;
+}
+.ma-contrib-grid h3::before {
+  content: counter(contrib, decimal-leading-zero);
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.ma-contrib-grid p {
+  font-size: 0.975rem;
+  line-height: 1.62;
+  color: var(--ink-soft);
+}
+@media (max-width: 900px) {
+  .ma-contrib-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
 .ma-timeline {
   position: relative;
   z-index: 1;
@@ -2437,16 +2522,53 @@ body {
 }
 .ma-tl {
   display: grid;
-  grid-template-columns: 148px 1fr;
+  grid-template-columns: 164px 1fr;
   align-items: start;
   column-gap: 24px;
   row-gap: 6px;
   padding: 26px 0;
   border-top: 1px solid var(--rule);
 }
-.ma-tl .hz-num {
+.ma-tl-meta {
+  display: grid;
+  align-content: start;
+  gap: 8px;
   padding-top: 6px;
+}
+.ma-tl .hz-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 0;
   font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+.ma-tl[data-current="true"] .hz-num {
+  color: var(--ink);
+}
+.ma-tl-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--c, var(--olive));
+  box-shadow: 0 0 0 1px rgb(var(--ink-rgb) / 0.28);
+}
+.ma-tl-track {
+  display: block;
+  width: 72px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--olive),
+    var(--honey) 50%,
+    var(--apricot)
+  );
+}
+.ma-tl-note {
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
   color: var(--ink-soft);
 }
 .ma-tl .card {
@@ -2486,6 +2608,83 @@ body {
   position: absolute;
   left: 0;
   color: var(--ink-soft);
+}
+
+/* Resume projects: Horizonte refractive spheres paired with calm Ma copy */
+.ma-resume-projects .ma-resume-project {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px 28px;
+  padding: 28px 0;
+}
+.ma-resume-orb-link {
+  display: inline-grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  text-decoration: none;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.ma-resume-orb-link .hz-orb {
+  width: 96px;
+  height: 96px;
+  transition: transform 240ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ma-resume-project:hover .hz-orb,
+  .ma-resume-orb-link:hover .hz-orb {
+    transform: scale(1.04);
+  }
+}
+.ma-resume-orb-link:active .hz-orb {
+  transform: scale(0.97);
+}
+.ma-resume-project-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+@media (max-width: 640px) {
+  .ma-resume-projects .ma-resume-project {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 24px 0;
+  }
+  .ma-resume-orb-link,
+  .ma-resume-orb-link .hz-orb {
+    width: 76px;
+    height: 76px;
+  }
+}
+
+/* Crisp universal keyboard focus across Horizonte + Ma controls */
+.hz-btn:focus-visible,
+.hz-talk:focus-visible,
+.hz-lang:focus-visible,
+.hz-menu:focus-visible,
+.hz-link:focus-visible,
+.hz-link-inline:focus-visible,
+.hz-links a:focus-visible,
+.hz-wordmark:focus-visible,
+.ma-jumps a:focus-visible,
+.ma-back:focus-visible,
+.ma-cue:focus-visible,
+.ma-resume-orb-link:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.hz-link:focus-visible,
+.hz-link-inline:focus-visible,
+.hz-links a:focus-visible,
+.ma-jumps a:focus-visible,
+.ma-back:focus-visible,
+.ma-cue:focus-visible {
+  border-radius: 4px;
 }
 
 /* Contact */
@@ -2720,6 +2919,10 @@ body {
     grid-template-columns: 1fr;
     padding: 22px 0;
   }
+  .ma-tl-meta {
+    padding-top: 0;
+    margin-bottom: 4px;
+  }
   .ma-tl .hz-num {
     padding-top: 0;
   }
@@ -2806,8 +3009,13 @@ body {
   }
   .hz-lens-dom .layer.incoming.reveal,
   .hz-lens-dom .layer.outgoing,
-  .hz-build li::before {
+  .hz-build li::before,
+  .ma-contrib-grid > li::before {
     transition: none;
+  }
+  .ma-contrib-grid > li::before {
+    background: var(--c);
+    transform: none;
   }
   .hz-btn:hover,
   .hz-btn:hover .arrow,
@@ -2815,7 +3023,10 @@ body {
   .hz-btn:active,
   .hz-talk:active,
   .hz-lang:active,
-  .hz-menu:active {
+  .hz-menu:active,
+  .ma-resume-project:hover .hz-orb,
+  .ma-resume-orb-link:hover .hz-orb,
+  .ma-resume-orb-link:active .hz-orb {
     transform: none;
   }
   ::view-transition-group(*),
