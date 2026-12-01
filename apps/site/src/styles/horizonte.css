@@ -906,11 +906,24 @@ body {
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--gutter);
     scrollbar-width: none;
     border-radius: 0;
     border: 0;
-    padding: 4px var(--gutter);
+    padding: 4px calc(var(--gutter) + 20px) 4px var(--gutter);
     background: transparent;
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      #000 0,
+      #000 calc(100% - 28px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      #000 0,
+      #000 calc(100% - 28px),
+      transparent 100%
+    );
   }
   .hz-tabs::-webkit-scrollbar {
     display: none;
@@ -1143,12 +1156,12 @@ body {
   }
 }
 
-/* How I build: left-aligned 3+2 editorial grid matching the 1120px structural measure */
+/* How I build: single horizontal Ma rail on wide screens, 2-col medium, 1-col mobile */
 .hz-build {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 36px 32px;
+  grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr));
+  gap: 28px 22px;
   max-width: 1120px;
   margin: 0 auto;
   padding: 0;
@@ -1244,7 +1257,13 @@ body {
   gap: 8px 32px;
   margin-top: clamp(48px, 6vw, 72px);
 }
-@media (max-width: 900px) {
+@media (max-width: 1099px) {
+  .hz-build {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 24px;
+  }
+}
+@media (max-width: 760px) {
   .hz-build {
     grid-template-columns: 1fr;
     gap: 24px;
@@ -1270,6 +1289,9 @@ body {
   margin: 0 0 0 12%;
   padding: 0;
   list-style: none;
+}
+.hz-career:not(:has(.hz-founder)) .hz-career-line {
+  margin-left: 0;
 }
 .hz-career-line::before {
   content: "";
@@ -1323,11 +1345,13 @@ body {
   font-size: 1.2rem;
   line-height: 1.2;
   font-weight: 360;
+  text-wrap: balance;
 }
 .hz-career-line .ti {
   font-size: 0.8125rem;
   line-height: 1.35;
   color: var(--ink-soft);
+  text-wrap: balance;
 }
 .hz-num {
   font-size: 0.75rem;
@@ -1785,7 +1809,11 @@ body {
 }
 .ma-privacy-boundary {
   font-size: 1rem !important;
-  max-width: 60ch !important;
+  max-width: none !important;
+}
+.ma-measure {
+  display: block;
+  max-width: 60ch;
 }
 .ma-proof-list {
   display: grid;
@@ -1840,6 +1868,7 @@ body {
   font-size: 0.875rem !important;
   line-height: 1.6 !important;
   color: var(--ink-soft);
+  text-wrap: pretty;
 }
 .ma-kv-list {
   display: grid;
@@ -1890,10 +1919,9 @@ body {
 }
 .ma-cycle li {
   position: relative;
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  align-content: stretch;
-  gap: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   min-width: 0;
   padding: 20px 0 0;
   border-top: 1px solid var(--rule-strong);
@@ -1929,7 +1957,6 @@ body {
 }
 .ma-cycle h3 {
   margin: 0;
-  min-height: 2.5em;
   font-size: 1.15rem;
   line-height: 1.22;
   font-weight: 360;
@@ -1941,10 +1968,11 @@ body {
   font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--ink-soft);
+  text-wrap: pretty;
 }
 .ma-cycle-owner {
-  margin-top: 10px;
-  padding-top: 8px;
+  margin-top: auto;
+  padding-top: 10px;
   border-top: 1px solid var(--rule);
   font-size: 0.8125rem;
   letter-spacing: 0.02em;
@@ -2322,6 +2350,7 @@ body {
   max-width: 60ch;
   font-size: 1.0625rem;
   line-height: 1.68;
+  text-wrap: pretty;
 }
 .ma-block .ma-kicker {
   font-size: 0.8125rem;
@@ -2393,6 +2422,7 @@ body {
   border-top: 1px solid var(--rule);
 }
 [data-page="resume"] .ma-languages {
+  max-width: none;
   padding-top: 20px;
   border-top: 1px solid var(--rule);
 }
@@ -2433,6 +2463,7 @@ body {
   font-size: 0.975rem;
   line-height: 1.62;
   color: var(--ink-soft);
+  text-wrap: pretty;
 }
 .ma-service-grid .ma-muted {
   margin-top: 6px;
@@ -2559,6 +2590,8 @@ body {
   line-height: 1.1;
   font-weight: 300;
   font-family: var(--serif);
+  text-wrap: balance;
+  hyphens: none;
 }
 .ma-next .n-purpose {
   display: block;
@@ -2633,6 +2666,12 @@ body {
   padding: 0;
   list-style: none;
   counter-reset: contrib;
+}
+@media (min-width: 901px) {
+  .ma-contrib-grid[data-count="2"],
+  .ma-contrib-grid[data-count="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .ma-contrib-grid > li {
   position: relative;
@@ -2800,6 +2839,7 @@ body {
 .ma-tl ul li {
   position: relative;
   padding-left: 18px;
+  text-wrap: pretty;
 }
 .ma-tl ul li::before {
   content: "–";
@@ -2811,10 +2851,15 @@ body {
 /* Resume projects: Horizonte refractive spheres paired with calm Ma copy */
 .ma-resume-projects .ma-resume-project {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 16px 28px;
   padding: 28px 0;
+}
+@media (min-width: 641px) {
+  .ma-resume-projects .ma-resume-project:has(> .ma-resume-orb-link) {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
 }
 .ma-resume-orb-link {
   display: inline-grid;
@@ -2886,6 +2931,13 @@ body {
 }
 
 /* Contact */
+@media (min-width: 861px) {
+  .pos-aside {
+    position: sticky;
+    top: calc(var(--header-h) + 36px);
+    align-self: start;
+  }
+}
 .ma-form {
   display: grid;
   gap: 18px;
@@ -2897,6 +2949,10 @@ body {
   border-bottom: 1px solid var(--rule);
 }
 .ma-contact-prompts summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
   min-height: 44px;
   box-sizing: border-box;
   width: fit-content;
@@ -2908,6 +2964,24 @@ body {
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+.ma-contact-prompts summary::-webkit-details-marker {
+  display: none;
+}
+.ma-contact-prompts summary::before {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  font-size: 1.05rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink-soft);
+  transition: transform 200ms var(--ease-out);
+}
+.ma-contact-prompts[open] summary::before {
+  transform: rotate(45deg);
 }
 @media (hover: hover) and (pointer: fine) {
   .ma-contact-prompts summary:hover {
@@ -3250,7 +3324,8 @@ body {
   .hz-lens-dom .layer.outgoing,
   .hz-build li::before,
   .ma-contrib-grid > li::before,
-  .ma-cycle li::before {
+  .ma-cycle li::before,
+  .ma-contact-prompts summary::before {
     transition: none;
   }
   .ma-contrib-grid > li::before {
