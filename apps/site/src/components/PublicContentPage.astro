@@ -541,6 +541,15 @@ const lensLabels = {
               <a class="hz-btn" href={contactHref}>{labels.talk} <span class="arrow" aria-hidden="true">→</span></a>
               {secondaryRouteActions.map((action) => <a class="hz-link" href={action.href}>{action.label} <span aria-hidden="true">→</span></a>)}
             </div>
+            <div class="ma-jumps-wrap">
+              <span class="ma-kicker">{locale === "es" ? "En esta página" : "On this page"}</span>
+              <nav class="ma-jumps" aria-label={locale === "es" ? "En esta página" : "On this page"}>
+                {practiceContent.services.map((service) => (
+                  <a href={`#${service.id}`}>{service.title}</a>
+                ))}
+                <a href="#practice-process-title">{locale === "es" ? "Cómo trabajo" : "Process"}</a>
+              </nav>
+            </div>
           </div>
           <MaLens photos={[PAGE_LENS_PHOTOS.practice]} locale={locale} />
         </section>
@@ -548,17 +557,16 @@ const lensLabels = {
           const proof = practiceProofCases[index];
           return (
             <section class="ma-section ma-grid" id={service.id} aria-labelledby={`${service.id}-title`}>
-              <div class={`ma-block ${index === 0 ? "pos-wide" : index % 2 === 0 ? "pos-right" : "pos-left"}`} data-ma-block>
-                <span class="ma-kicker">{`0${index + 1}`}</span>
+              <div class="ma-block pos-wide" data-ma-block>
                 <h2 id={`${service.id}-title`} data-ma-node="before" data-ma-color={pastel(index)}>{service.title}</h2>
-                <div class="ma-pairs">
+                <div class="ma-service-grid">
                   <div><h3>{labels.serviceFit}</h3><p>{service.problem}</p></div>
                   <div><h3>{labels.serviceResult}</h3><p>{service.result}</p></div>
                   <div><h3>{labels.serviceCollaboration}</h3><p>{service.engagement}</p></div>
                 </div>
                 {index === 0 && (
                   <figure class="ma-frame ma-practice-proof">
-                    <img src="/images/proof/barber-central-live-hero.png" alt={locale === "es" ? "Captura en producción de Central Belleza (marca pública de The Barber Central) mostrando agenda, reservas y WhatsApp." : "Live capture of Central Belleza (public brand of The Barber Central) showing booking, schedule, and WhatsApp flow."} loading="eager" decoding="sync" />
+                    <img src="/images/proof/barber-central-live-hero.png" width="1280" height="700" alt={locale === "es" ? "Captura en producción de Central Belleza (marca pública de The Barber Central) mostrando agenda, reservas y WhatsApp." : "Live capture of Central Belleza (public brand of The Barber Central) showing booking, schedule, and WhatsApp flow."} loading="eager" decoding="sync" />
                     <figcaption>
                       <span>{locale === "es" ? "Central Belleza (marca pública de The Barber Central): reservas, agenda y WhatsApp en una sola interfaz." : "Central Belleza (public brand of The Barber Central): booking, schedule, and WhatsApp in one live system."}</span>
                     </figcaption>
@@ -614,7 +622,7 @@ const lensLabels = {
             <h2 id="system-map-title" data-ma-node="before" data-ma-color={pastel(0)}>{architectureContent.systemHeading}</h2>
             <p>{architectureContent.systemBody}</p>
             <p class="ma-kicker ma-cycle-label">{locale === "es" ? "Puntos de control de entrega" : "Delivery checkpoints"}</p>
-            <ol class="ma-cycle" aria-label={locale === "es" ? "Puntos de control de entrega" : "Delivery checkpoints"}>
+            <ol class="ma-cycle" data-hz-inview aria-label={locale === "es" ? "Puntos de control de entrega" : "Delivery checkpoints"}>
               {releaseCycleSteps.map((step, i) => (
                 <li style={`--step-tint:${pastel(i)}`}>
                   <span class="ma-kicker">{step.label}</span>
@@ -633,9 +641,9 @@ const lensLabels = {
         </section>
 
         <section class="ma-section ma-grid" aria-labelledby="tradeoffs-title">
-          <div class="ma-block pos-left" data-ma-block>
+          <div class="ma-block pos-wide" data-ma-block>
             <h2 id="tradeoffs-title" data-ma-node="before" data-ma-color={pastel(1)}>{architectureContent.tradeoffsHeading}</h2>
-            <div class="ma-pairs">
+            <div class="ma-service-grid">
               {architectureContent.tradeoffs.map((tradeoff) => (
                 <div><h3>{tradeoff.title}</h3><p>{tradeoff.reason}</p><p class="ma-muted">{tradeoff.result}</p></div>
               ))}

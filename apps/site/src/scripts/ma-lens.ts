@@ -157,10 +157,20 @@ export function mountMaLens(el: HTMLElement) {
     if (!raf && running()) raf = requestAnimationFrame(frame);
   };
 
-  function restoreFallbackLabel() {
-    if (images[0]?.alt) {
-      el.setAttribute("aria-label", images[0].alt);
+  function setLabel(alt: string | undefined) {
+    if (alt && el.getAttribute("aria-label") !== alt) {
+      el.setAttribute("aria-label", alt);
     }
+  }
+
+  function syncCurrentLabel() {
+    const active = images[current];
+    setLabel(active?.alt);
+  }
+
+  function restoreFallbackLabel() {
+    const first = images[0];
+    setLabel(first?.alt);
   }
 
   function startGL() {
@@ -170,9 +180,13 @@ export function mountMaLens(el: HTMLElement) {
         el.setAttribute("data-gl", "off");
         restoreFallbackLabel();
       },
-      onRestored: kick,
+      onRestored: () => {
+        syncCurrentLabel();
+        kick();
+      },
     });
     if (!lens) return;
+    syncCurrentLabel();
     resize();
     images.forEach((image, i) => {
       const img = new Image();
