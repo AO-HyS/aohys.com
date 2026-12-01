@@ -862,7 +862,7 @@ const lensLabels = {
             <h1 id="contact-title">{variant.title}</h1>
             <p class="ma-lede">{variant.summary}</p>
             <div class="ma-actions">
-              <a class="hz-btn" href="#contact-form">{locale === "es" ? "Ir al formulario" : "Use the form"} <span class="arrow" aria-hidden="true">↓</span></a>
+              <a class="hz-btn" href="#contact-form">{locale === "es" ? "Ir al formulario" : "Use the form"} <span class="arrow-down" aria-hidden="true">↓</span></a>
               <a class="hz-link" href={publicWhatsAppUrl} data-analytics-event="whatsapp_cta_clicked" data-analytics-target="contact_direct_panel">WhatsApp <span aria-hidden="true">↗</span></a>
               <a class="hz-link" href={directEmailHref} data-analytics-event="email_cta_clicked" data-analytics-target="contact_direct_panel">{locale === "es" ? "Correo" : "Email"} <span aria-hidden="true">↗</span></a>
             </div>
@@ -926,7 +926,7 @@ const lensLabels = {
             <input name="locale" type="hidden" value={locale} />
             <input name="referrer" type="hidden" value="" />
             <div class="submit"><button class="hz-btn" type="submit" data-submit-label={contactCopy.submitLabel} data-sending-label={contactCopy.sendingLabel}>{contactCopy.submitLabel}</button><p>{contactCopy.fallbackText} <a class="ma-nowrap" href={publicWhatsAppUrl} data-analytics-event="whatsapp_cta_clicked" data-analytics-target="contact_form_error_fallback">{contactCopy.whatsappLabel}</a></p></div>
-            <p class="ma-status" role="status" data-contact-status></p>
+            <p class="ma-status" role="status" aria-live="polite" data-contact-status></p>
           </form>
         </section>
 
@@ -1020,7 +1020,7 @@ const lensLabels = {
       <>
         <section class="ma-hero ma-hero-compact ma-grid solo" aria-labelledby="privacy-title" data-privacy-content-id={id}>
           <div class="ma-hero-text" data-ma-block>
-            <p class="ma-kicker">{labels.privacyRail.replace(/\.$/, "")} · 2026-11</p>
+            <p class="ma-kicker" data-ma-node="before">{labels.privacyRail.replace(/\.$/, "")} · 2026-11</p>
             <h1 id="privacy-title">{privacyContent.heading}</h1>
             <p class="ma-lede">{privacyContent.intro}</p>
             <div class="ma-actions">
@@ -1032,7 +1032,7 @@ const lensLabels = {
         <section class="ma-section ma-section-tight ma-grid" id="privacy-details" aria-labelledby="privacy-sections-title">
           <div class="ma-block pos-wide" data-ma-block>
             <h2 id="privacy-sections-title" class="sr-only">{privacyContent.heading}</h2>
-            <ol class="ma-list ma-privacy-list">
+            <ol class="ma-list ma-privacy-list" data-ma-node="before" data-ma-color={pastel(1)}>
               {privacyContent.sections.map((section) => (
                 <li>
                   <div>
@@ -1042,7 +1042,7 @@ const lensLabels = {
                 </li>
               ))}
             </ol>
-            <p class="ma-privacy-note ma-privacy-note-wide ma-privacy-boundary">{privacyContent.boundaryNote}</p>
+            <p class="ma-privacy-note ma-privacy-note-wide ma-privacy-boundary" data-ma-node="before" data-ma-color={pastel(2)}>{privacyContent.boundaryNote}</p>
             <div class="ma-actions">
               <a class="hz-btn" href={contactHref}>{locale === "es" ? "Pregunta por tus datos" : "Ask about your data"} <span class="arrow" aria-hidden="true">→</span></a>
             </div>
