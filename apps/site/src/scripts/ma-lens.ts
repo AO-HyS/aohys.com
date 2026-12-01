@@ -157,10 +157,19 @@ export function mountMaLens(el: HTMLElement) {
     if (!raf && running()) raf = requestAnimationFrame(frame);
   };
 
+  function restoreFallbackLabel() {
+    if (images[0]?.alt) {
+      el.setAttribute("aria-label", images[0].alt);
+    }
+  }
+
   function startGL() {
     if (lens || !motionOK() || !glCanvas) return;
     lens = createLens(glCanvas, {
-      onLost: () => el.setAttribute("data-gl", "off"),
+      onLost: () => {
+        el.setAttribute("data-gl", "off");
+        restoreFallbackLabel();
+      },
       onRestored: kick,
     });
     if (!lens) return;
@@ -203,6 +212,7 @@ export function mountMaLens(el: HTMLElement) {
       lens?.destroy();
       lens = null;
       el.setAttribute("data-gl", "off");
+      restoreFallbackLabel();
     }
   });
 
