@@ -481,6 +481,7 @@ body {
   font-weight: 250;
   letter-spacing: 0.14em;
   padding-left: 0.14em;
+  text-transform: uppercase;
 }
 .hz-intro .hz-byline {
   font-size: 1rem;
@@ -506,7 +507,7 @@ body {
 .hz-byline .role {
   font-size: 0.875rem;
   font-weight: 420;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.04em;
   color: var(--ink);
 }
 
@@ -756,7 +757,7 @@ body {
 }
 .hz-part .ver {
   font-size: 0.75rem;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 
@@ -785,18 +786,31 @@ body {
   background: transparent;
   color: var(--ink-soft);
   font: 400 0.875rem/1 var(--font);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   height: 38px;
   padding-inline: 16px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition:
-    color 240ms ease,
-    background-color 320ms ease;
+    color 180ms var(--ease-out),
+    background-color 240ms var(--ease-out),
+    transform 150ms var(--ease-out);
 }
-.hz-tab:hover {
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .hz-tab:hover {
+    color: var(--ink);
+  }
+}
+.hz-tab:active {
+  transform: scale(0.97);
+}
+.hz-tab:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 .hz-tab[aria-selected="true"] {
   color: var(--ink);
@@ -822,7 +836,7 @@ body {
 }
 .hz-caption .status {
   font-size: 0.75rem;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 .hz-caption .purpose {
@@ -878,27 +892,37 @@ body {
     display: none;
   }
   .hz-selector {
-    width: 100vw;
+    width: calc(100% + var(--gutter) * 2);
     margin-inline: calc(var(--gutter) * -1);
-    gap: 8px;
+    gap: 10px;
     margin-top: 10px;
   }
   .hz-tabs {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 6px;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
     max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
     border-radius: 0;
     border: 0;
-    padding-inline: var(--gutter);
+    padding: 4px var(--gutter);
     background: transparent;
   }
+  .hz-tabs::-webkit-scrollbar {
+    display: none;
+  }
   .hz-tab {
-    height: 34px;
-    padding-inline: 12px;
-    font-size: 0.8125rem;
+    min-height: 44px;
+    height: auto;
+    padding: 10px 14px;
+    font-size: 0.875rem;
     border: 1px solid var(--rule);
-    background: rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.78);
+    scroll-snap-align: center;
   }
   .hz-caption {
     padding-inline: var(--gutter);
@@ -908,8 +932,8 @@ body {
     display: block;
     font-size: 0.75rem;
     font-weight: 420;
-    letter-spacing: 0.06em;
-    color: var(--ink);
+    letter-spacing: 0.03em;
+    color: var(--ink-soft);
   }
 }
 
@@ -990,6 +1014,10 @@ body {
   align-items: center;
   column-gap: clamp(24px, 4vw, 56px);
 }
+.hz-work-row > * {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
 .hz-work-row .w-left {
   display: grid;
   justify-items: end;
@@ -1007,8 +1035,8 @@ body {
 .hz-meta {
   font-size: 0.8125rem;
   font-weight: 420;
-  letter-spacing: 0.06em;
-  color: var(--ink);
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
 }
 .hz-work-row .w-right {
   display: grid;
@@ -1034,6 +1062,18 @@ body {
   flex-wrap: wrap;
   gap: 4px 22px;
 }
+.hz-orb-link {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.hz-orb-link:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 6px;
+}
 .hz-orb {
   position: relative;
   display: block;
@@ -1046,7 +1086,7 @@ body {
     0 0 0 1px rgb(var(--ink-rgb) / 0.16),
     0 0 0 10px #fff,
     0 10px 44px 2px color-mix(in oklab, var(--tint) 70%, transparent);
-  transition: transform 500ms var(--ease-out);
+  transition: transform 280ms var(--ease-out);
 }
 .hz-orb img.cover {
   position: absolute;
@@ -1055,8 +1095,14 @@ body {
   height: 100%;
   object-fit: cover;
 }
-.hz-work-row:hover .hz-orb {
-  transform: scale(1.04);
+@media (hover: hover) and (pointer: fine) {
+  .hz-work-row:hover .hz-orb,
+  .hz-orb-link:hover .hz-orb {
+    transform: scale(1.04);
+  }
+}
+.hz-orb-link:active .hz-orb {
+  transform: scale(0.97);
 }
 
 @media (max-width: 760px) {
@@ -1070,7 +1116,7 @@ body {
     grid-template-columns: 1fr;
     justify-items: start;
     row-gap: 14px;
-    padding-block: 28px;
+    padding: 28px 0;
     text-align: left;
   }
   .hz-work-row + .hz-work-row {
@@ -1118,9 +1164,11 @@ body {
   justify-items: start;
   align-content: start;
   gap: 10px;
+  min-width: 0;
   padding: 20px 0 0;
   border-top: 1px solid var(--rule-strong);
   text-align: left;
+  overflow-wrap: break-word;
   counter-increment: stage;
 }
 .hz-build li::before {
@@ -1178,7 +1226,7 @@ body {
   margin-bottom: 6px;
   font-family: var(--sans);
   font-size: 0.75rem;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.05em;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
@@ -1261,6 +1309,15 @@ body {
 .hz-career-line li:nth-child(3n + 3)::before {
   background: var(--apricot);
 }
+.hz-career-line li[data-current="true"]::before {
+  box-shadow:
+    0 0 0 1px var(--ink),
+    0 0 0 4px color-mix(in oklab, var(--olive) 42%, transparent);
+}
+.hz-career-line li[data-current="true"] .hz-num {
+  color: var(--ink);
+  font-weight: 450;
+}
 .hz-career-line .co,
 .hz-founder .co {
   font-size: 1.2rem;
@@ -1274,7 +1331,7 @@ body {
 }
 .hz-num {
   font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
   color: var(--ink-soft);
@@ -1514,7 +1571,7 @@ body {
   margin: 0;
   font-size: 0.8125rem;
   font-weight: 420;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
   color: var(--ink-soft);
 }
 .ma-lede {
@@ -2198,7 +2255,7 @@ body {
 .ma-block .ma-kicker {
   font-size: 0.8125rem;
   font-weight: 400;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.05em;
   line-height: 1.4;
   color: var(--ink-soft);
 }
@@ -3024,6 +3081,10 @@ body {
   .hz-talk:active,
   .hz-lang:active,
   .hz-menu:active,
+  .hz-tab:active,
+  .hz-work-row:hover .hz-orb,
+  .hz-orb-link:hover .hz-orb,
+  .hz-orb-link:active .hz-orb,
   .ma-resume-project:hover .hz-orb,
   .ma-resume-orb-link:hover .hz-orb,
   .ma-resume-orb-link:active .hz-orb {
