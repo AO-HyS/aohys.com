@@ -90,6 +90,19 @@ const localizeDiagramSrc = (src: string, contentId?: string) => {
   return src;
 };
 const caseMedia = rawCaseMedia ? { ...rawCaseMedia, src: localizeDiagramSrc(rawCaseMedia.src, String(id)) } : undefined;
+const PROOF_IMAGE_DIMS: Record<string, readonly [number, number]> = {
+  "/images/proof/barber-central-live-hero.png": [1280, 700],
+  "/images/proof/barber-central-ops.png": [1185, 667],
+  "/images/proof/eteria-live-landing.png": [1440, 730],
+  "/images/proof/casa-roca-gallery-clean.png": [1432, 790],
+  "/images/proof/nutri-plan-table-clean.png": [1012, 444],
+  "/images/proof/nutri-plan-table-names.png": [255, 404],
+  "/images/proof/enterprise-systems-map-v2.svg": [257, 150],
+  "/images/proof/enterprise-systems-map-v2-es.svg": [257, 150],
+  "/images/proof/engineering-practice-release-cycle.svg": [257, 150],
+  "/images/proof/engineering-practice-release-cycle-es.svg": [257, 150],
+};
+const caseMediaDims = caseMedia ? PROOF_IMAGE_DIMS[caseMedia.src] : undefined;
 const isNutriLibraryImage = caseMedia?.src === "/images/proof/nutri-plan-table-clean.png";
 const normalizePath = (p: string) => p.replace(/\/+$/, "") || "/";
 const caseLiveLinks = caseStudyContent?.publicEvidence.filter((evidence) => evidence.href && normalizePath(evidence.href) !== normalizePath(route.path)) ?? [];
@@ -309,8 +322,8 @@ const lensLabels = {
           ) : (
             <figure class={`${caseProject ? "ma-hero-orb hz-fit" : "ma-hero-orb"}${isCasaRocaCase ? " ma-orb-warm" : ""}`} style={caseProject ? fitStyle(caseProject) : undefined}>
               {caseProject
-                ? <img src={caseProject.texture} alt={caseProject.alt[locale]} fetchpriority="high" />
-                : <img class={orbImageClass(caseMedia.kind)} src={caseMedia.src} alt={caseMedia.alt} fetchpriority="high" />}
+                ? <img src={caseProject.texture} alt={caseProject.alt[locale]} width={caseProject.size[0]} height={caseProject.size[1]} fetchpriority="high" />
+                : <img class={orbImageClass(caseMedia.kind)} src={caseMedia.src} alt={caseMedia.alt} width={caseMediaDims?.[0]} height={caseMediaDims?.[1]} fetchpriority="high" />}
             </figure>
           )}
         </header>
@@ -366,7 +379,7 @@ const lensLabels = {
               </>
             ) : isEngineeringCase ? (
               <div class="ma-cycle-wrap">
-                <ol class="ma-cycle" aria-label={caseMedia.alt}>
+                <ol class="ma-cycle" data-hz-inview aria-label={caseMedia.alt}>
                   {workedReleaseExample.map((step, i) => (
                     <li style={`--step-tint:${pastel(i)}`}>
                       <span class="ma-kicker">{step.label}</span>
@@ -388,11 +401,11 @@ const lensLabels = {
                 <figure class:list={["ma-frame", { "ma-frame-library": isNutriLibraryImage }]}>
                   {isNutriLibraryImage ? (
                     <picture>
-                      <source media="(max-width: 480px)" srcset="/images/proof/nutri-plan-table-names.png" />
-                      <img src={caseMedia.src} alt={caseMedia.alt} loading="eager" decoding="sync" />
+                      <source media="(max-width: 480px)" srcset="/images/proof/nutri-plan-table-names.png" width="255" height="404" />
+                      <img src={caseMedia.src} alt={caseMedia.alt} width={caseMediaDims?.[0]} height={caseMediaDims?.[1]} loading="eager" decoding="sync" />
                     </picture>
                   ) : (
-                    <img src={caseMedia.src} alt={caseMedia.alt} loading="eager" decoding="sync" />
+                    <img src={caseMedia.src} alt={caseMedia.alt} width={caseMediaDims?.[0]} height={caseMediaDims?.[1]} loading="eager" decoding="sync" />
                   )}
                   <figcaption>
                     {caseFigureCaption && <span>{caseFigureCaption}</span>}
@@ -406,7 +419,7 @@ const lensLabels = {
                 </figure>
                 {isBarberCase && (
                   <figure class="ma-frame ma-frame-secondary">
-                    <img src="/images/proof/barber-central-ops.png" alt={locale === "es" ? "Panel operativo sanitizado de The Barber Central con resumen de organizaciones y citas." : "Sanitized operations dashboard of The Barber Central showing organization and appointment metrics."} loading="eager" decoding="sync" />
+                    <img src="/images/proof/barber-central-ops.png" width="1185" height="667" alt={locale === "es" ? "Panel operativo sanitizado de The Barber Central con resumen de organizaciones y citas." : "Sanitized operations dashboard of The Barber Central showing organization and appointment metrics."} loading="eager" decoding="sync" />
                     <figcaption>
                       <span>{locale === "es" ? "Panel operativo interno (datos sanitizados): organizaciones, adopción y citas." : "Sanitized internal operations dashboard: organizations, adoption, and appointments (Spanish UI)."}</span>
                     </figcaption>
@@ -454,9 +467,9 @@ const lensLabels = {
               <h2 id="case-next-title" class="ma-kicker" data-ma-node="before" data-ma-color={pastel(2)}>{hz.next}</h2>
               <a class="ma-next" href={nextCase.path} data-vt-from="#ma-next-orb">
                 {nextProject
-                  ? <span class="hz-orb hz-fit" id="ma-next-orb" style={`--tint:${nextProject.tint};${fitStyle(nextProject)}`}><img src={nextProject.texture} alt="" loading="eager" decoding="sync" /></span>
-                  : <span class="hz-orb" id="ma-next-orb" style={`--tint:${HORIZONTE_PASTELS.honey}`}>{nextMedia && <img class={orbImageClass(nextMedia.kind)} src={nextMedia.src} alt="" loading="eager" decoding="sync" />}</span>}
-                <span><span class="n-name">{nextCase.title}</span><span class="n-purpose">{localizeLabel(nextCase.statusLabel)}</span></span>
+                  ? <span class="hz-orb hz-fit" id="ma-next-orb" style={`--tint:${nextProject.tint};${fitStyle(nextProject)}`}><img src={nextProject.texture} alt="" width={nextProject.size[0]} height={nextProject.size[1]} loading="eager" decoding="sync" /></span>
+                  : <span class="hz-orb" id="ma-next-orb" style={`--tint:${HORIZONTE_PASTELS.honey}`}>{nextMedia && <img class={orbImageClass(nextMedia.kind)} src={nextMedia.src} alt="" width={PROOF_IMAGE_DIMS[nextMedia.src]?.[0]} height={PROOF_IMAGE_DIMS[nextMedia.src]?.[1]} loading="eager" decoding="sync" />}</span>}
+                <span class="ma-next-body"><span class="n-name">{nextCase.title}</span><span class="n-purpose">{localizeLabel(nextCase.statusLabel)}</span></span>
               </a>
             </div>
           </section>
