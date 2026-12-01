@@ -438,16 +438,14 @@ const parseLanguage = (entry: string) => {
           const config = projectVisualsByTitle[project.title];
           const hasOverride = config?.targetId ? hasDashboardOverride(config.targetId) : false;
           const media =
-            config?.imageSrc && config.imageAlt
-              ? resolveProjectImage(config.targetId, config.imageSrc, config.imageAlt)
-              : config?.specimen === "nutriplan" && hasOverride
-                ? resolveProjectImage(
-                    config.targetId,
-                    "/images/proof/nutri-plan-table-clean.png",
-                    isEs
-                      ? "Interfaz clínica de NutriPlan Digital"
-                      : "NutriPlan Digital clinical interface",
-                  )
+            config?.targetId && hasOverride
+              ? resolveProjectImage(
+                  config.targetId,
+                  config.imageSrc ?? "/images/proof/aohys-system-map.svg",
+                  config.imageAlt ?? project.title,
+                )
+              : config?.imageSrc && config.imageAlt
+                ? resolveProjectImage(config.targetId, config.imageSrc, config.imageAlt)
                 : undefined;
           const isWide = Boolean(config?.wide);
           return (

@@ -318,11 +318,13 @@
   font-weight: 500;
   color: var(--ink);
   text-decoration: none;
+  visibility: visible;
   transition: opacity 220ms ease;
 }
 
 .cv-ribbon-shell[data-stuck="false"] .cv-ribbon-pdf {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
 }
 
@@ -344,7 +346,11 @@
 .cv-section {
   display: grid;
   gap: 26px;
-  scroll-margin-top: calc(var(--header-h) + 68px);
+  scroll-margin-top: calc(var(--header-h) + 74px);
+}
+
+.cv-sec-head h2[id] {
+  scroll-margin-top: calc(var(--header-h) + 74px);
 }
 
 .cv-sec-head {
