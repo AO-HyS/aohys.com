@@ -538,7 +538,7 @@ const lensLabels = {
         </section>
         <section class="ma-section ma-grid ma-close" aria-labelledby="work-close-title">
           <div class="ma-block pos-wide" data-ma-block>
-            <h2 id="work-close-title" data-ma-node="before" data-ma-color={pastel(1)}>{closeCtaCopy.heading}</h2>
+            <h2 id="work-close-title">{closeCtaCopy.heading}</h2>
             <p class="ma-muted">{closeCtaCopy.body}</p>
             <div class="ma-actions">
               <a class="hz-btn" href={contactHref}>{labels.talk} <span class="arrow" aria-hidden="true">→</span></a>
@@ -705,11 +705,11 @@ const lensLabels = {
             <div class="ma-jumps-wrap">
               <span class="ma-kicker">{locale === "es" ? "En esta página" : "On this page"}</span>
               <nav class="ma-jumps" aria-label={locale === "es" ? "En esta página" : "On this page"}>
-                <a href="#highlights-title">{locale === "es" ? "Contribuciones" : "Contributions"}</a>
-                <a href="#experience-title">{locale === "es" ? "Experiencia" : "Experience"}</a>
-                <a href="#projects-title">{locale === "es" ? "Proyectos" : "Projects"}</a>
-                <a href="#capabilities-title">{locale === "es" ? "Capacidades" : "Capabilities"}</a>
-                <a href="#education-title">{locale === "es" ? "Educación" : "Education"}</a>
+                <a href="#highlights-title">{resumeContent.highlightsTitle}</a>
+                <a href="#experience-title">{resumeContent.experienceTitle}</a>
+                <a href="#projects-title">{resumeContent.projectsTitle}</a>
+                <a href="#capabilities-title">{resumeContent.skillsTitle}</a>
+                <a href="#education-title">{resumeContent.educationTitle}</a>
               </nav>
             </div>
           </div>
@@ -766,7 +766,7 @@ const lensLabels = {
                       )}
                     </div>
                     <div class="card">
-                      <h3>{job.company.replace(/\/(?!\s)/g, " / ")}</h3>
+                      <h3>{job.company.replace(/\s*\/\s*/g, "\u00a0/ ")}</h3>
                       <span class="ti">{job.role}</span>
                       <ul>{job.bullets.map((bullet) => <li>{nbHyphen(bullet)}</li>)}</ul>
                     </div>
@@ -840,7 +840,7 @@ const lensLabels = {
                 </div>
               ))}
             </div>
-            <p class="ma-muted ma-languages">{resumeContent.languagesTitle}: {resumeContent.languages.map((lang) => lang.replace(" - ", " – ")).join(" · ")}</p>
+            <p class="ma-muted ma-languages">{resumeContent.languagesTitle}: {resumeContent.languages.map((lang) => lang.replace(/\s*[-–—]\s*/g, "\u00a0–\u00a0")).join("\u00a0· ")}</p>
           </div>
         </section>
 

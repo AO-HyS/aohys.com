@@ -99,7 +99,7 @@ const isFounderCompany = (company: string) => /^ao\s*hys\b/i.test(company.trim()
 const founder = resume.experience.find((job) => isFounderCompany(job.company));
 const career = resume.experience.filter((job) => job !== founder).slice().reverse();
 const periodLabel = (period: string) => period.replace(" - ", " – ");
-const companyLabel = (company: string) => company.replace(/\/(?!\s)/g, " / ");
+const companyLabel = (company: string) => company.replace(/\s*\/\s*/g, "\u00a0/ ");
 ---
 
 <section class="hz-hero" aria-labelledby="hz-title" data-home-content-id={contentId} data-hz-hero>
