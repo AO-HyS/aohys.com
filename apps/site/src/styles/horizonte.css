@@ -125,7 +125,7 @@ body {
 }
 .hz-wordmark span {
   font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 .hz-links {
@@ -221,7 +221,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font: 400 0.8125rem/1 var(--font);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   height: 36px;
   padding-inline: 14px;
   border-radius: 999px;
@@ -1547,7 +1547,7 @@ body {
 .ma-back {
   justify-self: start;
   font-size: 0.8125rem;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: var(--ink-soft);
   text-decoration: none;
 }
@@ -1571,7 +1571,7 @@ body {
   margin: 0;
   font-size: 0.8125rem;
   font-weight: 420;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 .ma-lede {
@@ -1726,7 +1726,7 @@ body {
   margin-bottom: 4px;
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 .ma-proof-before {
@@ -1763,7 +1763,7 @@ body {
 .ma-proof-domains dt {
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 .ma-proof-domains dd {
@@ -1877,18 +1877,48 @@ body {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
-  margin: 8px 0 36px;
+  margin: 12px 0 36px;
   padding: 0;
   list-style: none;
 }
 .ma-cycle li {
+  position: relative;
   display: grid;
   grid-template-rows: auto auto 1fr auto;
   align-content: stretch;
   gap: 6px;
-  padding: 14px 0 0;
+  min-width: 0;
+  padding: 20px 0 0;
   border-top: 1px solid var(--rule-strong);
   background: transparent;
+  overflow-wrap: break-word;
+}
+.ma-cycle li::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--rule-strong);
+  transition:
+    background-color 480ms var(--ease-out),
+    transform 480ms var(--ease-out);
+}
+.ma-cycle[data-on="true"] li::before {
+  background: var(--step-tint, var(--olive));
+  transform: scale(1.08);
+}
+.ma-cycle li:nth-child(2)::before {
+  transition-delay: 80ms;
+}
+.ma-cycle li:nth-child(3)::before {
+  transition-delay: 160ms;
+}
+.ma-cycle li:nth-child(4)::before {
+  transition-delay: 240ms;
 }
 .ma-cycle h3 {
   margin: 0;
@@ -2003,7 +2033,7 @@ body {
   border: 0;
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 @media (max-width: 760px) {
@@ -2289,7 +2319,7 @@ body {
 .ma-block .ma-kicker {
   font-size: 0.8125rem;
   font-weight: 400;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   line-height: 1.4;
   color: var(--ink-soft);
 }
@@ -2367,6 +2397,47 @@ body {
 .ma-pairs p + p {
   margin-top: 12px;
 }
+.ma-service-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 28px;
+  margin-top: 12px;
+}
+.ma-service-grid > div {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--rule);
+  overflow-wrap: break-word;
+}
+.ma-service-grid h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 340;
+  font-size: 1.2rem;
+  line-height: 1.24;
+  text-wrap: balance;
+}
+.ma-service-grid p {
+  margin: 0;
+  font-size: 0.975rem;
+  line-height: 1.62;
+  color: var(--ink-soft);
+}
+.ma-service-grid .ma-muted {
+  margin-top: 6px;
+  color: var(--ink);
+  font-weight: 410;
+}
+@media (max-width: 900px) {
+  .ma-service-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
 .ma-list {
   display: grid;
   margin: 8px 0 0;
@@ -2389,7 +2460,7 @@ body {
   padding-top: 0.25em;
   font-size: 0.8125rem;
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
@@ -2586,7 +2657,7 @@ body {
   font-family: var(--sans);
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
@@ -3101,11 +3172,16 @@ body {
   .hz-lens-dom .layer.incoming.reveal,
   .hz-lens-dom .layer.outgoing,
   .hz-build li::before,
-  .ma-contrib-grid > li::before {
+  .ma-contrib-grid > li::before,
+  .ma-cycle li::before {
     transition: none;
   }
   .ma-contrib-grid > li::before {
     background: var(--c);
+    transform: none;
+  }
+  .ma-cycle li::before {
+    background: var(--step-tint, var(--olive));
     transform: none;
   }
   .hz-btn:hover,
