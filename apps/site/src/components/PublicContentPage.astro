@@ -16,7 +16,6 @@ import { DASHBOARD_PUBLIC_SETTINGS } from "../generated/dashboard-public-setting
 import { getUiCopy } from "../i18n";
 import HorizonteHome from "./horizonte/HorizonteHome.astro";
 import MaLens from "./horizonte/MaLens.astro";
-import ResumeDossier from "./horizonte/ResumeDossier.astro";
 import { HORIZONTE_PASTELS, HORIZONTE_PROJECTS, PAGE_LENS_PHOTOS, fitStyle, getHorizonteProject } from "./horizonte/projects";
 import { resolveProofMedia } from "./horizonte/proof-media";
 
@@ -234,6 +233,14 @@ const caseFigureCaption = (() => {
   }
   return caseStudyContent?.publicEvidence[0]?.description ?? "";
 })();
+const resumeProjectCaseMap: Record<string, ContentId> = {
+  "The Barber Central": "case-study:the-barber-central",
+  NutriPlan: "case-study:nutri-plan",
+  ETERIA: "case-study:eteria",
+  "Casa Roca": "case-study:casa-roca",
+  "AOHYS website": "architecture",
+  "Sitio web de AOHYS": "architecture",
+};
 const splitParagraph = (text: string): string[] => {
   const markers = ["An anonymous identifier", "Un identificador anónimo"];
   for (const m of markers) {
@@ -659,17 +666,139 @@ const lensLabels = {
         </section>
       </>
     ) : isResume && resumeContent ? (
-      <ResumeDossier
-        contentId={id}
-        locale={locale}
-        resumeContent={resumeContent}
-        contactHref={contactHref}
-        workHref={workHref}
-        talkLabel={labels.talk}
-        downloadLabel={hz.download}
-        closeHeading={closeCtaCopy.heading}
-        closeBody={closeCtaCopy.body}
-      />
+      <>
+        <section class="ma-hero ma-grid solo" aria-labelledby="about-title" data-resume-content-id={id}>
+          <div class="ma-hero-text" data-ma-block>
+            <p class="ma-kicker" data-ma-node="before">{hz.role} · {resumeContent.location}</p>
+            <h1 id="about-title">{resumeContent.name}</h1>
+            <p class="ma-lede">{resumeContent.intro.replaceAll("'", "\u2019")}</p>
+            <div class="ma-actions">
+              <a class="hz-btn" href={resumeContent.pdf.href}>{hz.download} <span class="arrow" aria-hidden="true">↓</span></a>
+              <a class="hz-link" href={contactHref}>{labels.talk} <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="ma-jumps-wrap">
+              <span class="ma-kicker">{locale === "es" ? "En esta página" : "On this page"}</span>
+              <nav class="ma-jumps" aria-label={locale === "es" ? "En esta página" : "On this page"}>
+                <a href="#highlights-title">{locale === "es" ? "Contribuciones" : "Contributions"}</a>
+                <a href="#experience-title">{locale === "es" ? "Experiencia" : "Experience"}</a>
+                <a href="#projects-title">{locale === "es" ? "Proyectos" : "Projects"}</a>
+              </nav>
+            </div>
+          </div>
+          <MaLens photos={[PAGE_LENS_PHOTOS.resume]} locale={locale} />
+        </section>
+
+        {resumeContent.summary.length > 1 && (
+          <section class="ma-section ma-grid" aria-labelledby="profile-title">
+            <div class="ma-block pos-right" data-ma-block>
+              <h2 id="profile-title" data-ma-node="before" data-ma-color={pastel(0)}>{resumeContent.summaryTitle}</h2>
+              {resumeContent.summary.slice(1).map((paragraph) => <p>{paragraph}</p>)}
+            </div>
+          </section>
+        )}
+
+        <section class="ma-section ma-grid" aria-labelledby="highlights-title">
+          <div class="ma-block pos-left" data-ma-block>
+            <h2 id="highlights-title" data-ma-node="before" data-ma-color={pastel(1)}>{resumeContent.highlightsTitle}</h2>
+            <ol class="ma-list">
+              {resumeContent.highlights.map((highlight) => (
+                <li>
+                  <div>
+                    <h3>{highlight.label}</h3>
+                    <p>{highlight.text}</p>
+                    {highlight.text.includes("NutriPlan") && (
+                      <div class="ma-links">
+                        <a class="hz-link" href={getLocalizedPath("case-study:nutri-plan", locale)}>{locale === "es" ? "Ver caso NutriPlan" : "Read NutriPlan case study"} <span aria-hidden="true">→</span></a>
+                      </div>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section class="ma-section ma-grid" aria-labelledby="experience-title">
+          <div class="ma-block pos-left" data-ma-block>
+            <h2 id="experience-title" data-ma-node="before" data-ma-color={pastel(2)}>{resumeContent.experienceTitle}</h2>
+            <ol class="ma-timeline">
+              {resumeContent.experience.map((job) => (
+                <li class="ma-tl">
+                  <span class="hz-num">{job.period.replace(" - ", " – ")}</span>
+                  <div class="card">
+                    <h3>{job.company}</h3>
+                    <span class="ti">{job.role}</span>
+                    <ul>{job.bullets.map((bullet) => <li>{bullet}</li>)}</ul>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section class="ma-section ma-grid" aria-labelledby="projects-title">
+          <div class="ma-block pos-right" data-ma-block>
+            <h2 id="projects-title" data-ma-node="before" data-ma-color={pastel(0)}>{resumeContent.projectsTitle}</h2>
+            <div class="ma-pairs">
+              {resumeContent.projects.map((project) => {
+                const targetId = resumeProjectCaseMap[project.title];
+                return (
+                  <div>
+                    <h3>{project.title}</h3>
+                    <p>{project.summary}</p>
+                    <ul class="ma-bullets">{project.bullets.map((bullet) => <li>{bullet}</li>)}</ul>
+                    {targetId && (
+                      <div class="ma-links ma-project-link">
+                        <a class="hz-link" href={getLocalizedPath(targetId, locale)}>{targetId === "architecture" ? hz.readSystem : hz.readCase} <span aria-hidden="true">→</span></a>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section class="ma-section ma-grid" aria-labelledby="capabilities-title">
+          <div class="ma-block pos-wide" data-ma-block>
+            <h2 id="capabilities-title" data-ma-node="before" data-ma-color={pastel(1)}>{resumeContent.skillsTitle}</h2>
+            <dl class="ma-kv-list">
+              {resumeContent.skills.map((group) => (
+                <div class="ma-kv-row"><dt>{group.label}</dt><dd>{group.items.join("\u00a0· ")}</dd></div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        <section class="ma-section ma-grid" aria-labelledby="education-title">
+          <div class="ma-block pos-right" data-ma-block>
+            <h2 id="education-title" data-ma-node="before" data-ma-color={pastel(2)}>{resumeContent.educationTitle}</h2>
+            <div class="ma-pairs">
+              {resumeContent.education.map((item) => (
+                <div>
+                  <h3>{item.degree}</h3>
+                  <p class="ma-muted"><span class="hz-num">{item.period.replace(" - ", " – ")}</span> · {item.institution}</p>
+                </div>
+              ))}
+            </div>
+            <p class="ma-muted">{resumeContent.languagesTitle}: {resumeContent.languages.join(" · ")}</p>
+          </div>
+        </section>
+
+        <section class="ma-section ma-grid ma-close" aria-labelledby="resume-close-title">
+          <div class="ma-block pos-wide" data-ma-block>
+            <h2 id="resume-close-title">{closeCtaCopy.heading}</h2>
+            <p class="ma-muted">{closeCtaCopy.body}</p>
+            <div class="ma-actions">
+              <a class="hz-btn" href={contactHref}>{labels.talk} <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="hz-link" href={resumeContent.pdf.href}>{hz.download} <span aria-hidden="true">↓</span></a>
+            </div>
+            <div class="ma-links">
+              {resumeContent.contactLinks.map((link) => <a class="hz-link" href={link.href}>{link.label === "Linkedin" ? "LinkedIn" : link.label} <span aria-hidden="true">↗</span></a>)}
+            </div>
+          </div>
+        </section>
+      </>
     ) : isContact ? (
       <>
         <section class="ma-hero ma-grid solo" aria-labelledby="contact-title" data-contact-content-id={id}>
