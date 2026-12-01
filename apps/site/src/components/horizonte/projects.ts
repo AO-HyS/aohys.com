@@ -53,7 +53,7 @@ export const HORIZONTE_PROJECTS: HorizonteProject[] = [
     tint: brandPastels.apricot,
     texture: "/images/proof/barber-central-salon-art.png",
     size: [326, 326],
-    focus: { x: 0.5, y: 0.5, zoom: 0.96 },
+    focus: { x: 0.5, y: 0.43, zoom: 0.72 },
     short: {
       es: "Reservas, WhatsApp y la operación diaria de un negocio de belleza.",
       en: "Booking, WhatsApp and the daily operations of a beauty business.",

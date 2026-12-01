@@ -252,8 +252,12 @@ const resumeProjectCaseMap: Record<string, ContentId> = {
   ETERIA: "case-study:eteria",
   "Casa Roca": "case-study:casa-roca",
   "AOHYS website": "architecture",
+  "AOHYS Product Systems": "architecture",
   "Sitio web de AOHYS": "architecture",
 };
+const isFounderCompany = (company: string) => /^ao\s*hys\b/i.test(company.trim());
+const nbHyphen = (text: string) =>
+  text.replace(/\b(patient-care|e-commerce|E-commerce)\b/g, (m) => m.replace("-", "\u2011"));
 const splitParagraph = (text: string): string[] => {
   const markers = ["An anonymous identifier", "Un identificador anónimo"];
   for (const m of markers) {
@@ -469,7 +473,7 @@ const lensLabels = {
                 {nextProject
                   ? <span class="hz-orb hz-fit" id="ma-next-orb" style={`--tint:${nextProject.tint};${fitStyle(nextProject)}`}><img src={nextProject.texture} alt="" width={nextProject.size[0]} height={nextProject.size[1]} loading="eager" decoding="sync" /></span>
                   : <span class="hz-orb" id="ma-next-orb" style={`--tint:${HORIZONTE_PASTELS.honey}`}>{nextMedia && <img class={orbImageClass(nextMedia.kind)} src={nextMedia.src} alt="" width={PROOF_IMAGE_DIMS[nextMedia.src]?.[0]} height={PROOF_IMAGE_DIMS[nextMedia.src]?.[1]} loading="eager" decoding="sync" />}</span>}
-                <span class="ma-next-body"><span class="n-name">{nextCase.title}</span><span class="n-purpose">{localizeLabel(nextCase.statusLabel)}</span></span>
+                <span class="ma-next-body"><span class="n-name">{nbHyphen(nextCase.title)}</span><span class="n-purpose">{localizeLabel(nextCase.statusLabel)}</span></span>
               </a>
             </div>
           </section>
@@ -487,7 +491,7 @@ const lensLabels = {
         </section>
         <section class="ma-section ma-section-tight ma-grid" aria-label={labels.workArchive}>
           <div class="ma-block pos-wide" data-ma-block>
-            <ol class="hz-work hz-work-archive" data-ma-node="before" data-ma-color={pastel(0)}>
+            <ol class="hz-work hz-work-archive">
               {caseStudyIndexContent.entries.map((entry, idx) => {
                 const project = getHorizonteProject(String(entry.contentId));
                 const rawMedia = resolveProofMedia(String(entry.contentId));
@@ -596,13 +600,13 @@ const lensLabels = {
           );
         })}
         <section class="ma-section ma-grid" aria-labelledby="practice-process-title">
-          <div class="ma-block pos-right" data-ma-block>
+          <div class="ma-block pos-wide" data-ma-block>
             <h2 id="practice-process-title" data-ma-node="before" data-ma-color={pastel(1)}>{practiceContent.processHeading}</h2>
             <ol class="ma-list">{practiceContent.process.map((step) => <li><div><h3>{step.label}</h3><p>{step.text}</p></div></li>)}</ol>
           </div>
         </section>
         <section class="ma-section ma-grid" aria-labelledby="practice-deliverables-title">
-          <div class="ma-block pos-left" data-ma-block>
+          <div class="ma-block pos-wide" data-ma-block>
             <h2 id="practice-deliverables-title" data-ma-node="before" data-ma-color={pastel(2)}>{practiceContent.deliverablesHeading}</h2>
             <p class="ma-meta-line">{practiceContent.deliverables.join("\u00a0· ")}</p>
             <div class="ma-actions">
@@ -665,7 +669,7 @@ const lensLabels = {
         </section>
 
         <section class="ma-section ma-grid" aria-labelledby="architecture-notes-title">
-          <div class="ma-block pos-right" data-ma-block>
+          <div class="ma-block pos-wide" data-ma-block>
             <h2 id="architecture-notes-title" data-ma-node="before" data-ma-color={pastel(2)}>{labels.architectureNotes}</h2>
             <p class="ma-muted">{labels.architectureNotesIntro}</p>
             <ol class="ma-list">
@@ -693,7 +697,7 @@ const lensLabels = {
           <div class="ma-hero-text" data-ma-block>
             <p class="ma-kicker" data-ma-node="before">{hz.role} · {resumeContent.location}</p>
             <h1 id="about-title">{resumeContent.name}</h1>
-            <p class="ma-lede">{resumeContent.intro.replaceAll("'", "\u2019")}</p>
+            <p class="ma-lede">{nbHyphen(resumeContent.intro.replaceAll("'", "\u2019"))}</p>
             <div class="ma-actions">
               <a class="hz-btn" href={resumeContent.pdf.href}>{hz.download} <span class="arrow arrow-down" aria-hidden="true">↓</span></a>
               <a class="hz-link" href={contactHref}>{labels.talk} <span aria-hidden="true">→</span></a>
@@ -709,14 +713,14 @@ const lensLabels = {
               </nav>
             </div>
           </div>
-          <MaLens photos={[PAGE_LENS_PHOTOS.resume, ...HORIZONTE_PROJECTS.slice(0, 4)]} locale={locale} />
+          <MaLens photos={[PAGE_LENS_PHOTOS.resume]} locale={locale} />
         </section>
 
         {resumeContent.summary.length > 1 && (
           <section class="ma-section ma-grid" aria-labelledby="profile-title">
-            <div class="ma-block pos-right" data-ma-block>
+            <div class="ma-block pos-wide" data-ma-block>
               <h2 id="profile-title" data-ma-node="before" data-ma-color={pastel(0)}>{resumeContent.summaryTitle}</h2>
-              {resumeContent.summary.slice(1).map((paragraph) => <p>{paragraph}</p>)}
+              {resumeContent.summary.slice(1).map((paragraph) => <p>{nbHyphen(paragraph)}</p>)}
             </div>
           </section>
         )}
@@ -724,11 +728,11 @@ const lensLabels = {
         <section class="ma-section ma-grid" aria-labelledby="highlights-title">
           <div class="ma-block pos-wide" data-ma-block>
             <h2 id="highlights-title" data-ma-node="before" data-ma-color={pastel(1)}>{resumeContent.highlightsTitle}</h2>
-            <ol class="ma-contrib-grid" data-hz-inview>
+            <ol class="ma-contrib-grid" data-count={resumeContent.highlights.length} data-hz-inview>
               {resumeContent.highlights.map((highlight) => (
                 <li>
                   <h3>{highlight.label}</h3>
-                  <p>{highlight.text}</p>
+                  <p>{nbHyphen(highlight.text)}</p>
                   {highlight.text.includes("NutriPlan") && (
                     <div class="ma-links">
                       <a class="hz-link" href={getLocalizedPath("case-study:nutri-plan", locale)}>{locale === "es" ? "Ver caso NutriPlan" : "Read NutriPlan case study"} <span aria-hidden="true">→</span></a>
@@ -741,12 +745,12 @@ const lensLabels = {
         </section>
 
         <section class="ma-section ma-grid" aria-labelledby="experience-title">
-          <div class="ma-block pos-left" data-ma-block>
+          <div class="ma-block pos-wide" data-ma-block>
             <h2 id="experience-title" data-ma-node="before" data-ma-color={pastel(2)}>{resumeContent.experienceTitle}</h2>
             <ol class="ma-timeline">
               {resumeContent.experience.map((job) => {
                 const isCurrent = /Present/i.test(job.period);
-                const isFounder = job.company === "AOHYS";
+                const isFounder = isFounderCompany(job.company);
                 return (
                   <li class="ma-tl" data-current={isCurrent ? "true" : undefined} data-founder={isFounder ? "true" : undefined}>
                     <div class="ma-tl-meta">
@@ -762,9 +766,9 @@ const lensLabels = {
                       )}
                     </div>
                     <div class="card">
-                      <h3>{job.company}</h3>
+                      <h3>{job.company.replace(/\/(?!\s)/g, " / ")}</h3>
                       <span class="ti">{job.role}</span>
-                      <ul>{job.bullets.map((bullet) => <li>{bullet}</li>)}</ul>
+                      <ul>{job.bullets.map((bullet) => <li>{nbHyphen(bullet)}</li>)}</ul>
                     </div>
                   </li>
                 );
@@ -826,7 +830,7 @@ const lensLabels = {
         </section>
 
         <section class="ma-section ma-grid" aria-labelledby="education-title">
-          <div class="ma-block pos-right" data-ma-block>
+          <div class="ma-block pos-wide" data-ma-block>
             <h2 id="education-title" data-ma-node="before" data-ma-color={pastel(2)}>{resumeContent.educationTitle}</h2>
             <div class="ma-pairs">
               {resumeContent.education.map((item) => (
@@ -1032,9 +1036,9 @@ const lensLabels = {
         <section class="ma-section ma-section-tight ma-grid" id="privacy-details" aria-labelledby="privacy-sections-title">
           <div class="ma-block pos-wide" data-ma-block>
             <h2 id="privacy-sections-title" class="sr-only">{privacyContent.heading}</h2>
-            <ol class="ma-list ma-privacy-list" data-ma-node="before" data-ma-color={pastel(1)}>
-              {privacyContent.sections.map((section) => (
-                <li>
+            <ol class="ma-list ma-privacy-list">
+              {privacyContent.sections.map((section, idx) => (
+                <li data-ma-node="before" data-ma-color={pastel(idx)}>
                   <div>
                     <h3>{section.title}</h3>
                     {splitParagraph(section.body).map((para) => <p>{para}</p>)}
@@ -1042,7 +1046,7 @@ const lensLabels = {
                 </li>
               ))}
             </ol>
-            <p class="ma-privacy-note ma-privacy-note-wide ma-privacy-boundary" data-ma-node="before" data-ma-color={pastel(2)}>{privacyContent.boundaryNote}</p>
+            <p class="ma-privacy-note ma-privacy-note-wide ma-privacy-boundary"><span class="ma-measure">{privacyContent.boundaryNote}</span></p>
             <div class="ma-actions">
               <a class="hz-btn" href={contactHref}>{locale === "es" ? "Pregunta por tus datos" : "Ask about your data"} <span class="arrow" aria-hidden="true">→</span></a>
             </div>
