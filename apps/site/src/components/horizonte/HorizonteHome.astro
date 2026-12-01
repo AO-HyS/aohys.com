@@ -180,10 +180,10 @@ const periodLabel = (period: string) => period.replace(" - ", " – ");
     <div class="hz-lens" data-gl="off" data-hz-lens>
       <div class="hz-lens-dom">
         <div class="layer" style={fitStyle(first.project)}>
-          <img src={first.project.texture} alt={first.project.alt[locale]} data-i="0" fetchpriority="high" decoding="async" />
+          <img src={first.project.texture} alt={first.project.alt[locale]} width={first.project.size[0]} height={first.project.size[1]} data-i="0" fetchpriority="high" decoding="async" />
         </div>
         <div class="layer incoming" style={fitStyle(second.project)}>
-          <img src={second.project.texture} alt="" data-i="1" loading="lazy" decoding="async" />
+          <img src={second.project.texture} alt="" width={second.project.size[0]} height={second.project.size[1]} data-i="1" loading="lazy" decoding="async" />
         </div>
         <span class="shine" aria-hidden="true"></span>
       </div>
@@ -244,9 +244,16 @@ const periodLabel = (period: string) => period.replace(" - ", " – ");
           <span class="hz-meta">{entry.status}</span>
         </div>
         <div class="w-axis">
-          <span class="hz-orb hz-fit" id={`hz-orb-${entry.slug}`} style={`--tint:${entry.project.tint};${fitStyle(entry.project)}`}>
-            <img src={entry.project.texture} alt="" loading="lazy" decoding="async" />
-          </span>
+          <a
+            class="hz-orb-link"
+            href={entry.href}
+            data-vt-from={`#hz-orb-${entry.slug}`}
+            aria-label={`${entry.name} — ${entry.linkLabel}`}
+          >
+            <span class="hz-orb hz-fit" id={`hz-orb-${entry.slug}`} style={`--tint:${entry.project.tint};${fitStyle(entry.project)}`}>
+              <img src={entry.project.texture} alt="" width={entry.project.size[0]} height={entry.project.size[1]} decoding="async" />
+            </span>
+          </a>
         </div>
         <div class="w-right">
           <p class="purpose">{entry.project.short[locale]}</p>
@@ -291,7 +298,7 @@ const periodLabel = (period: string) => period.replace(" - ", " – ");
   <div class="hz-career">
     <ol class="hz-career-line" style={`--n:${career.length}`}>
       {career.map((job) => (
-        <li>
+        <li data-current={/Present/i.test(job.period) ? "true" : undefined}>
           <span class="hz-num">{periodLabel(job.period)}</span>
           <span class="co">{job.company}</span>
           <span class="ti">{job.role}</span>

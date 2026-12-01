@@ -104,6 +104,9 @@ export function mountMaLens(el: HTMLElement) {
           tr = null;
           nextAt = now - start + 5200;
           el.style.setProperty("--tint", images[current]!.tint);
+          if (images[current]?.alt) {
+            el.setAttribute("aria-label", images[current]!.alt);
+          }
         }
       } else {
         a = b = current;
