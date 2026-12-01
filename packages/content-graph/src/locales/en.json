@@ -1095,10 +1095,10 @@
         {
           "label": "Product delivery",
           "items": [
-            "Full stack development",
-            "server-side rendering",
-            "authentication",
-            "role-based access",
+            "Full-stack development",
+            "Server-side rendering",
+            "Authentication",
+            "Role-based access",
             "Docker",
             "CI/CD"
           ]

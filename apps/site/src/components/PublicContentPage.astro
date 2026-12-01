@@ -673,7 +673,7 @@ const lensLabels = {
             <h1 id="about-title">{resumeContent.name}</h1>
             <p class="ma-lede">{resumeContent.intro.replaceAll("'", "\u2019")}</p>
             <div class="ma-actions">
-              <a class="hz-btn" href={resumeContent.pdf.href}>{hz.download} <span class="arrow" aria-hidden="true">↓</span></a>
+              <a class="hz-btn" href={resumeContent.pdf.href}>{hz.download} <span class="arrow arrow-down" aria-hidden="true">↓</span></a>
               <a class="hz-link" href={contactHref}>{labels.talk} <span aria-hidden="true">→</span></a>
             </div>
             <div class="ma-jumps-wrap">
@@ -682,6 +682,8 @@ const lensLabels = {
                 <a href="#highlights-title">{locale === "es" ? "Contribuciones" : "Contributions"}</a>
                 <a href="#experience-title">{locale === "es" ? "Experiencia" : "Experience"}</a>
                 <a href="#projects-title">{locale === "es" ? "Proyectos" : "Projects"}</a>
+                <a href="#capabilities-title">{locale === "es" ? "Capacidades" : "Capabilities"}</a>
+                <a href="#education-title">{locale === "es" ? "Educación" : "Education"}</a>
               </nav>
             </div>
           </div>
@@ -777,11 +779,11 @@ const lensLabels = {
               {resumeContent.education.map((item) => (
                 <div>
                   <h3>{item.degree}</h3>
-                  <p class="ma-muted"><span class="hz-num">{item.period.replace(" - ", " – ")}</span> · {item.institution}</p>
+                  <p class="ma-muted"><span class="hz-num">{item.period.replace(" - ", " – ")}</span> · {item.institution.replace(" - ", " – ")}</p>
                 </div>
               ))}
             </div>
-            <p class="ma-muted">{resumeContent.languagesTitle}: {resumeContent.languages.join(" · ")}</p>
+            <p class="ma-muted ma-languages">{resumeContent.languagesTitle}: {resumeContent.languages.map((lang) => lang.replace(" - ", " – ")).join(" · ")}</p>
           </div>
         </section>
 
@@ -794,7 +796,7 @@ const lensLabels = {
               <a class="hz-link" href={resumeContent.pdf.href}>{hz.download} <span aria-hidden="true">↓</span></a>
             </div>
             <div class="ma-links">
-              {resumeContent.contactLinks.map((link) => <a class="hz-link" href={link.href}>{link.label === "Linkedin" ? "LinkedIn" : link.label} <span aria-hidden="true">↗</span></a>)}
+              {resumeContent.contactLinks.filter((link) => link.href !== "https://aohys.com").map((link) => <a class="hz-link" href={link.href}>{link.label === "Linkedin" ? "LinkedIn" : link.label} <span aria-hidden="true">↗</span></a>)}
             </div>
           </div>
         </section>
