@@ -695,7 +695,7 @@ const lensLabels = {
         </section>
         <section class="ma-section ma-grid ma-close ma-close-borderless" aria-labelledby="practice-deliverables-title">
           <div class="ma-block pos-wide" data-ma-block>
-            <h2 id="practice-deliverables-title" data-ma-node="before" data-ma-color={pastel(2)}>{practiceContent.deliverablesHeading}</h2>
+            <h2 id="practice-deliverables-title" data-ma-node="before" data-ma-color={pastel(2)}>{nbHyphen(localizeLabel(practiceContent.deliverablesHeading))}</h2>
             <ul class="ma-bullets ma-bullets-cols">
               {practiceContent.deliverables.map((item) => <li>{nbHyphen(localizeLabel(item))}</li>)}
             </ul>
