@@ -37,7 +37,11 @@ const localizeHomeLabel = (text: string) => {
     .replace("Preview de producto", "Vista previa del producto")
     .replace("Sitio en producción", "Sitio de Casa Roca");
 };
-const deckCopy = home.deck.replaceAll("'", "\u2019");
+const nbLanding = (text: string) =>
+  text
+    .replace(/(\p{L})-(\p{L})/gu, "$1\u2011$2")
+    .replace(/\b(Desde|desde) (\d{4})\b/g, "$1\u00a0$2");
+const deckCopy = nbLanding(home.deck.replaceAll("'", "\u2019"));
 
 const projects = HORIZONTE_PROJECTS.flatMap((project) => {
   if (project.contentId === "architecture") {
@@ -89,6 +93,17 @@ const stageData = {
     focus: entry.project.focus,
     alt: entry.project.alt[locale],
     parts: entry.project.parts.map((part) => ({ kind: part.kind, label: part.label[locale] })),
+    versions: [
+      locale === "es" ? "v1 · boceto" : "v1 · sketch",
+      locale === "es" ? "v2 · prototipo" : "v2 · prototype",
+      entry.project.live
+        ? locale === "es"
+          ? "entrega"
+          : "shipped"
+        : locale === "es"
+          ? "v3 · en curso"
+          : "v3 · in progress",
+    ] as [string, string, string],
   })),
   versions: locale === "es" ? ["v1 · boceto", "v2 · prototipo", "entrega"] : ["v1 · sketch", "v2 · prototype", "shipped"],
   dots: [HORIZONTE_PASTELS.honey, HORIZONTE_PASTELS.apricot, HORIZONTE_PASTELS.olive],
@@ -216,10 +231,11 @@ const companyLabel = (company: string) => company.replace(/\s*\/\s*/g, "\u00a0/ 
       <span class="purpose">{first.project.short[locale]}</span>
     </p>
     <span class="hz-swipe" aria-hidden="true">{copy.swipe}</span>
-    <a class="hz-btn hz-btn-secondary hz-hero-cta" href={first.href} data-vt-from="[data-hz-lens]" data-hz-cta>
-      <span>{copy.cta}</span> <span class="arrow" aria-hidden="true">→</span>
+    <a class="hz-link hz-hero-cta" href={first.href} data-vt-from="[data-hz-lens]" data-hz-cta>
+      <span>{copy.cta}</span>{"\u00a0"}<span class="arrow ma-nowrap" aria-hidden="true">→</span>
     </a>
   </div>
+  <span class="hz-axis-start" aria-hidden="true"></span>
   <p class="sr-only" aria-live="polite" aria-busy="false" data-hz-announce></p>
   <script is:inline type="application/json" data-hz-stage-data set:html={stageJson}></script>
 </section>
@@ -235,40 +251,60 @@ const companyLabel = (company: string) => company.replace(/\s*\/\s*/g, "\u00a0/ 
     <p>{copy.workIntro}</p>
   </div>
   <ol class="hz-work">
-    {projects.map((entry) => (
-      <li class="hz-work-row" data-content-id={entry.project.contentId}>
-        <div class="w-left">
-          <h3>{entry.name}</h3>
-          <span class="hz-meta">{entry.status}</span>
-        </div>
-        <div class="w-axis">
-          <a
-            class="hz-orb-link"
-            href={entry.href}
-            data-vt-from={`#hz-orb-${entry.slug}`}
-            aria-label={`${entry.name} — ${entry.linkLabel}`}
-          >
-            <span class="hz-orb hz-fit" id={`hz-orb-${entry.slug}`} style={`--tint:${entry.project.tint};${fitStyle(entry.project)}`}>
-              <img src={entry.project.texture} alt="" width={entry.project.size[0]} height={entry.project.size[1]} decoding="async" />
+    {projects.map((entry) => {
+      const statusParts = entry.status.split(" · ");
+      const hasCategory = statusParts.length > 1;
+      return (
+        <li class="hz-work-row" data-content-id={entry.project.contentId} style={`--row-tint:${entry.project.tint}`}>
+          <div class="w-left">
+            <h3>{entry.name}</h3>
+            <span class="hz-meta hz-meta-tinted">
+              {hasCategory ? (
+                <>
+                  <span class="hz-meta-cat">{statusParts[0]}</span>
+                  <span aria-hidden="true">·</span>
+                  <span class="hz-meta-state">
+                    <span class="hz-meta-dot" aria-hidden="true"></span>
+                    {statusParts.slice(1).join(" · ")}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span class="hz-meta-dot" aria-hidden="true"></span>
+                  {entry.status}
+                </>
+              )}
             </span>
-          </a>
-        </div>
-        <div class="w-right">
-          <p class="purpose">{entry.project.short[locale]}</p>
-          <p class="contrib">{entry.outcome}</p>
-          <div class="links">
-            <a class="hz-link" href={entry.href} data-vt-from={`#hz-orb-${entry.slug}`}>{entry.linkLabel} <span aria-hidden="true">→</span></a>
-            {entry.liveLinks.map((link) => (
-              <a class="hz-link" href={link.href} rel="noopener" target="_blank">{link.label} <span aria-hidden="true">↗</span></a>
-            ))}
           </div>
-        </div>
-      </li>
-    ))}
+          <div class="w-axis">
+            <a
+              class="hz-orb-link"
+              href={entry.href}
+              data-vt-from={`#hz-orb-${entry.slug}`}
+              aria-label={`${entry.name} — ${entry.linkLabel}`}
+            >
+              <span class="hz-orb hz-fit" id={`hz-orb-${entry.slug}`} style={`--tint:${entry.project.tint};${fitStyle(entry.project)}`}>
+                <img src={entry.project.texture} alt="" width={entry.project.size[0]} height={entry.project.size[1]} loading="eager" decoding="sync" />
+              </span>
+            </a>
+          </div>
+          <div class="w-right">
+            <p class="purpose">{nbLanding(entry.project.short[locale])}</p>
+            <p class="contrib">{nbLanding(entry.outcome)}</p>
+            <div class="links">
+              <a class="hz-link" href={entry.href} data-vt-from={`#hz-orb-${entry.slug}`}>{entry.linkLabel}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">→</span></a>
+              {entry.liveLinks.map((link) => (
+                <a class="hz-link" href={link.href} rel="noopener" target="_blank">{link.label}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">↗</span></a>
+              ))}
+            </div>
+          </div>
+        </li>
+      );
+    })}
   </ol>
 </section>
 
-<section class="hz-section" id="como-construyo" aria-labelledby="hz-build-title">
+<section class="hz-section hz-band-warm" id="como-construyo" aria-labelledby="hz-build-title">
   <div class="hz-head">
     <span class="hz-hairline" aria-hidden="true"></span>
     <h2 id="hz-build-title">{home.architectureHeading}</h2>
@@ -280,8 +316,8 @@ const companyLabel = (company: string) => company.replace(/\s*\/\s*/g, "\u00a0/ 
     ))}
   </ol>
   <div class="hz-center-links">
-    <a class="hz-link" href={getLocalizedPath("architecture", locale)}>{copy.buildSystem} <span aria-hidden="true">→</span></a>
-    <a class="hz-link" href={getLocalizedPath("case-study:engineering-practice", locale)}>{copy.buildAgents} <span aria-hidden="true">→</span></a>
+    <a class="hz-link" href={getLocalizedPath("architecture", locale)}>{copy.buildSystem}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">→</span></a>
+    <a class="hz-link" href={getLocalizedPath("case-study:engineering-practice", locale)}>{copy.buildAgents}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">→</span></a>
   </div>
 </section>
 
@@ -289,10 +325,10 @@ const companyLabel = (company: string) => company.replace(/\s*\/\s*/g, "\u00a0/ 
   <div class="hz-head">
     <span class="hz-hairline" aria-hidden="true"></span>
     <h2 id="hz-career-title">{copy.careerHeading}</h2>
-    <p>{copy.careerIntro}</p>
+    <p>{nbLanding(copy.careerIntro)}</p>
   </div>
   <div class="hz-career">
-    <ol class="hz-career-line" style={`--n:${career.length}`}>
+    <ol class="hz-career-line" style={`--n:${career.length}`} data-hz-inview>
       {career.map((job) => (
         <li data-current={/Present/i.test(job.period) ? "true" : undefined}>
           <span class="hz-num">{periodLabel(job.period)}</span>
@@ -309,9 +345,6 @@ const companyLabel = (company: string) => company.replace(/\s*\/\s*/g, "\u00a0/ 
         <p class="desc">{founder.role} · {copy.careerParallel}</p>
       </div>
     )}
-    <div class="hz-center-links">
-      <a class="hz-link" href={getLocalizedPath("resume", locale)}>{copy.careerMore} <span aria-hidden="true">→</span></a>
-    </div>
   </div>
 </section>
 
@@ -327,7 +360,7 @@ const companyLabel = (company: string) => company.replace(/\s*\/\s*/g, "\u00a0/ 
       <h3>{copy.teamHeading}</h3>
       <p>{copy.teamBody}</p>
       <div class="links">
-        <a class="hz-link" href={getLocalizedPath("resume", locale)}>{copy.teamLink} <span aria-hidden="true">→</span></a>
+        <a class="hz-link" href={getLocalizedPath("resume", locale)}>{copy.teamLink}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">→</span></a>
       </div>
     </div>
     <div class="hz-path">
@@ -335,8 +368,8 @@ const companyLabel = (company: string) => company.replace(/\s*\/\s*/g, "\u00a0/ 
       <h3>{copy.buildHeading}</h3>
       <p>{copy.buildBody}</p>
       <div class="links">
-        <a class="hz-btn" href={getLocalizedPath("contact", locale)}>{copy.buildLink} <span class="arrow" aria-hidden="true">→</span></a>
-        <a class="hz-link" href={home.emailHref} data-analytics-event="email_cta_clicked" data-analytics-target="home_close">{locale === "es" ? "Enviar correo" : home.emailLabel} <span aria-hidden="true">↗</span></a>
+        <a class="hz-btn" href={getLocalizedPath("contact", locale)}>{copy.buildLink}{"\u00a0"}<span class="arrow ma-nowrap" aria-hidden="true">→</span></a>
+        <a class="hz-link" href={home.emailHref} data-analytics-event="email_cta_clicked" data-analytics-target="home_close">{locale === "es" ? "Enviar correo" : home.emailLabel}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">↗</span></a>
       </div>
     </div>
   </div>

@@ -17,19 +17,24 @@ interface Anchor {
   y: number;
   bottom: number;
   c: string;
+  minor: boolean;
+  active: boolean;
 }
 
 export function mountMaLine(container: HTMLElement) {
   const svg = container.querySelector<SVGSVGElement>(":scope > .ma-line");
   if (!svg) return;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const track = document.createElementNS(NS, "path");
+  track.setAttribute("class", "track");
   const glow = document.createElementNS(NS, "path");
   glow.setAttribute("class", "glow");
   const ink = document.createElementNS(NS, "path");
   ink.setAttribute("class", "ink");
-  svg.append(glow, ink);
+  svg.append(track, glow, ink);
 
   let dots: SVGCircleElement[] = [];
+  let halos: Array<SVGCircleElement | null> = [];
   let samples: Array<[number, number]> = [];
   let total = 0;
   let anchors: Anchor[] = [];
@@ -51,8 +56,10 @@ export function mountMaLine(container: HTMLElement) {
         let y = r.top + r.height / 2 - box.top;
         if (mode === "before") {
           const inset = box.width <= 860 ? 14 : 28;
+          const lh = parseFloat(getComputedStyle(el).lineHeight);
+          const firstLineMid = Number.isFinite(lh) ? lh * 0.5 : 20;
           x = Math.max(14, r.left - box.left - inset);
-          y = r.top - box.top + Math.min(r.height / 2, 22);
+          y = r.top - box.top + Math.min(r.height / 2, firstLineMid);
         } else if (mode === "above") {
           y = r.top - box.top - 36;
         }
@@ -61,9 +68,12 @@ export function mountMaLine(container: HTMLElement) {
           y,
           bottom: block.getBoundingClientRect().bottom - box.top,
           c: el.dataset.maColor ?? "",
+          minor: el.dataset.maSize === "minor",
+          active: el.dataset.maActive === "true",
         };
       });
     if (anchors.length < 2) return;
+    container.setAttribute("data-ma-mounted", "true");
     const f = (n: number) => n.toFixed(1);
     const first = anchors[0]!;
     let d = `M${f(first.x)} ${f(first.y)}`;
@@ -84,6 +94,7 @@ export function mountMaLine(container: HTMLElement) {
       d += ` C${f(a.x)} ${f(y0 + band * 0.55)} ${f(b.x)} ${f(y1 - band * 0.55)} ${f(b.x)} ${f(y1)}`;
       d += ` L${f(b.x)} ${f(b.y)}`;
     }
+    track.setAttribute("d", d);
     glow.setAttribute("d", d);
     ink.setAttribute("d", d);
     total = ink.getTotalLength();
@@ -95,12 +106,32 @@ export function mountMaLine(container: HTMLElement) {
       samples.push([len, ink.getPointAtLength(len).y]);
     }
     dots.forEach((n) => n.remove());
+    halos.forEach((n) => n?.remove());
+    halos = [];
     dots = anchors.map((p, idx) => {
+      if (idx > 0 && p.active) {
+        const halo = document.createElementNS(NS, "circle");
+        halo.setAttribute("class", "node-halo");
+        halo.setAttribute("cx", String(p.x));
+        halo.setAttribute("cy", String(p.y));
+        halo.setAttribute("r", "10");
+        if (p.c) halo.style.setProperty("--c", p.c);
+        svg!.appendChild(halo);
+        halos.push(halo);
+      } else {
+        halos.push(null);
+      }
       const c = document.createElementNS(NS, "circle");
-      c.setAttribute("class", "node");
+      c.setAttribute(
+        "class",
+        `node${p.minor ? " minor" : ""}${p.active ? " active" : ""}`,
+      );
       c.setAttribute("cx", String(p.x));
       c.setAttribute("cy", String(p.y));
-      c.setAttribute("r", idx === 0 ? "0" : "5");
+      c.setAttribute(
+        "r",
+        idx === 0 ? "0" : p.active ? "5" : p.minor ? "3.5" : "5",
+      );
       if (p.c) c.style.setProperty("--c", p.c);
       svg!.appendChild(c);
       return c;
@@ -140,9 +171,11 @@ export function mountMaLine(container: HTMLElement) {
     const len = reduced ? total : lengthAtY(reachY);
     ink.style.strokeDashoffset = String(total - len);
     glow.style.strokeDashoffset = String(total - len);
-    anchors.forEach((p, i) =>
-      dots[i]?.setAttribute("data-on", String(reduced || p.y <= reachY)),
-    );
+    anchors.forEach((p, i) => {
+      const on = String(reduced || p.active || p.y <= reachY);
+      dots[i]?.setAttribute("data-on", on);
+      halos[i]?.setAttribute("data-on", on);
+    });
   }
 
   const onScroll = () => {
@@ -160,13 +193,14 @@ export function mountMaLine(container: HTMLElement) {
   window.addEventListener("load", layout);
 }
 
-/* Reveal helpers used by the home "How I build" line. */
+/* Reveal helpers used by the home "How I build" line and interior Ma grids. */
 export function mountInViewFlags(root: ParentNode = document) {
   const targets = Array.from(
     root.querySelectorAll<HTMLElement>("[data-hz-inview]"),
   );
   if (!targets.length) return;
-  if (!("IntersectionObserver" in window)) {
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (reducedMotion.matches || !("IntersectionObserver" in window)) {
     targets.forEach((el) => el.setAttribute("data-on", "true"));
     return;
   }
@@ -179,7 +213,7 @@ export function mountInViewFlags(root: ParentNode = document) {
         }
       }
     },
-    { threshold: 0.4 },
+    { threshold: 0.15 },
   );
   targets.forEach((el) => io.observe(el));
 }

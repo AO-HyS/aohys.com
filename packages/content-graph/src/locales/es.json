@@ -105,7 +105,7 @@
           }
         }
       ],
-      "architectureHeading": "Empezar por el proceso.",
+      "architectureHeading": "Empezar por el proceso",
       "architectureBody": "Primero entiendo el problema. Defino el producto y la arquitectura, construyo en pasos que puedo revisar y compruebo que el resultado sirva para el proceso previsto.",
       "architectureStages": [
         {
