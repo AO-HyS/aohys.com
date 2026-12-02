@@ -2246,7 +2246,7 @@ body {
   line-height: 1.35;
 }
 .hz-meta-seg {
-  white-space: nowrap;
+  text-wrap: balance;
 }
 .hz-meta-sep {
   display: none;

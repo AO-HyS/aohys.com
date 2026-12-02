@@ -118,7 +118,7 @@ const closeCtaCopy = locale === "es"
 const releaseCycleSteps = locale === "es"
   ? [
       { label: "Alcance", title: "Intención y reglas", body: "Criterios escritos antes de editar.", owner: "Responsable: humano" },
-      { label: "Cambio", title: "PR acotado", body: "Lint, tipos y build en cada edición.", owner: "Responsable: agente + revisión" },
+      { label: "Cambio", title: "PR acotado", body: "Revisión estática, tipos y compilación en cada cambio.", owner: "Responsable: agente + revisión" },
       { label: "Evidencia", title: "Pruebas reales", body: "Navegador y pruebas de humo en la vista previa.", owner: "Responsable: verificador" },
       { label: "Publicación", title: "Promoción", body: "develop → main con reversión lista.", owner: "Responsable: aprobación humana" },
     ]
@@ -204,15 +204,18 @@ const heroTitleParts = splitBrandTitle(variant.title);
 const localizeLabel = (text: string) => {
   if (locale !== "es") {
     return text
-      .replace("Live hospitality experience", "Hospitality · In production")
+      .replace("Live hospitality experience", "Hospitality · In\u00a0production")
       .replace(/^Live website$/, "Live Casa Roca website")
+      .replace(/\bIn production\b/g, "In\u00a0production")
+      .replace(/\bproduction preparation\b/g, "production\u00a0preparation")
       .replaceAll("'", "\u2019");
   }
   return text
-    .replace("Acercándose a producción", "Próximamente en producción")
-    .replace("Testing y preparación para producción", "Pruebas y preparación para producción")
+    .replace("Acercándose a producción", "Próximamente en\u00a0producción")
+    .replace("Testing y preparación para producción", "Pruebas y preparación para\u00a0producción")
     .replace("Testing y preparación", "Pruebas y preparación")
-    .replace("Experiencia de hospitalidad en producción", "Hospitalidad · En producción")
+    .replace("Experiencia de hospitalidad en producción", "Hospitalidad · En\u00a0producción")
+    .replace(/\bEn producción\b/g, "En\u00a0producción")
     .replace("Landing ETERIA en producción", "Sitio público de ETERIA")
     .replace("Preview de producto", "Vista previa del producto")
     .replace("Preview de desarrollo", "Vista previa de desarrollo")
@@ -235,7 +238,9 @@ const localizeLabel = (text: string) => {
     .replace(/\bchecks de producción\b/g, "verificaciones de producción")
     .replace(/\bRollout incremental\b/g, "Despliegue incremental")
     .replace(/\bplaybook operativo\b/g, "guía operativa")
-    .replace(/\bBrief de producto\b/g, "Resumen de producto");
+    .replace(/\bBrief de producto\b/g, "Resumen de producto")
+    .replace(/\bweb app\b/g, "aplicación web")
+    .replace(/\bno solo\b/g, "no\u00a0solo");
 };
 const caseFigureCaption = (() => {
   if (isEteriaCase) {
@@ -607,7 +612,7 @@ const lensLabels = {
         <section class="ma-hero ma-hero-compact ma-grid solo" aria-labelledby="practice-title" data-practice-content-id={id}>
           <div class="ma-hero-text" data-ma-block>
             <p class="ma-kicker" data-ma-node="before">{labels.practice}</p>
-            <h1 id="practice-title">{nbHyphen(practiceContent.heading)}</h1>
+            <h1 id="practice-title">{nbHyphen(localizeLabel(practiceContent.heading))}</h1>
             <p class="ma-lede">{nbHyphen(practiceContent.deck)}</p>
             <div class="ma-actions">
               <a class="hz-btn" href={contactHref}>{labels.talk}{"\u00a0"}<span class="arrow ma-nowrap" aria-hidden="true">→</span></a>
