@@ -193,13 +193,14 @@ export function mountMaLine(container: HTMLElement) {
   window.addEventListener("load", layout);
 }
 
-/* Reveal helpers used by the home "How I build" line. */
+/* Reveal helpers used by the home "How I build" line and interior Ma grids. */
 export function mountInViewFlags(root: ParentNode = document) {
   const targets = Array.from(
     root.querySelectorAll<HTMLElement>("[data-hz-inview]"),
   );
   if (!targets.length) return;
-  if (!("IntersectionObserver" in window)) {
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (reducedMotion.matches || !("IntersectionObserver" in window)) {
     targets.forEach((el) => el.setAttribute("data-on", "true"));
     return;
   }
@@ -212,7 +213,7 @@ export function mountInViewFlags(root: ParentNode = document) {
         }
       }
     },
-    { threshold: 0.4 },
+    { threshold: 0.15 },
   );
   targets.forEach((el) => io.observe(el));
 }
