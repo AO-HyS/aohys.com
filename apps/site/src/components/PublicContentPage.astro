@@ -110,8 +110,6 @@ const caseOrder = caseStudyIndexContent.entries;
 const caseIndex = caseOrder.findIndex((entry) => entry.contentId === id);
 const nextCase = caseIndex >= 0 ? caseOrder[(caseIndex + 1) % caseOrder.length] : undefined;
 const nextProject = nextCase ? getHorizonteProject(String(nextCase.contentId)) : undefined;
-const rawNextMedia = nextCase ? resolveProofMedia(String(nextCase.contentId)) : undefined;
-const nextMedia = rawNextMedia ? { ...rawNextMedia, src: localizeDiagramSrc(rawNextMedia.src, String(nextCase?.contentId ?? "")) } : undefined;
 const closeCtaCopy = locale === "es"
   ? { heading: "¿Tienes un sistema o producto en mente?", body: "Cuéntame el contexto y te respondo personalmente con un siguiente paso concreto." }
   : { heading: "Have a product or system in mind?", body: "Share the context and I will reply personally with a practical next step." };
@@ -207,7 +205,7 @@ const localizeLabel = (text: string) => {
       .replace("Live hospitality experience", "Hospitality · In\u00a0production")
       .replace(/^Live website$/, "Live Casa Roca website")
       .replace(/\bIn production\b/g, "In\u00a0production")
-      .replace(/\bproduction preparation\b/g, "production\u00a0preparation")
+      .replace(/\bTesting & production preparation\b/g, "Testing\u00a0&\u00a0production preparation")
       .replaceAll("'", "\u2019");
   }
   return text
@@ -280,7 +278,9 @@ const nbHyphen = (text: string) =>
     .replace(/(\p{L})-(\p{L})/gu, "$1\u2011$2")
     .replace(/\b(NOM)-(\d+)/g, "$1\u2011$2")
     .replace(/(\S)—(\S)/g, "$1\u2060—\u2060$2")
-    .replace(/\bBoca del R(i|í)o\b/g, (m) => m.replaceAll(" ", "\u00a0"));
+    .replace(/\bBoca del R(i|í)o\b/g, (m) => m.replaceAll(" ", "\u00a0"))
+    .replace(/\bCiudad de México\b/g, "Ciudad\u00a0de\u00a0México")
+    .replace(/\bI will\b/g, "I\u00a0will");
 const splitParagraph = (text: string): string[] => {
   const markers = ["An anonymous identifier", "Un identificador anónimo"];
   for (const m of markers) {
@@ -323,11 +323,11 @@ const lensLabels = {
           <div class="ma-hero-text" data-ma-block>
             <a class="ma-back" href={workHref} data-ma-node="before"><span aria-hidden="true">←</span> {hz.back}</a>
             <p class="ma-kicker">{localizeLabel(caseStudyContent.statusLabel)}</p>
-            <h1>{heroTitleParts.brand ? <><span class="ma-nowrap">{heroTitleParts.brand}</span> {heroTitleParts.rest}</> : heroTitleParts.rest}</h1>
-            <p class="ma-lede">{caseStudyContent.overview}</p>
+            <h1>{heroTitleParts.brand ? <><span class="ma-nowrap">{heroTitleParts.brand}</span> {nbHyphen(heroTitleParts.rest)}</> : nbHyphen(heroTitleParts.rest)}</h1>
+            <p class="ma-lede">{nbHyphen(localizeLabel(caseStudyContent.overview))}</p>
             <nav class="ma-actions" aria-label={hz.caseLinks}>
               {caseLiveLinks.map((evidence) => (
-                <a class="hz-link" href={evidence.href} rel="noopener" target="_blank" aria-label={evidence.altText}>{localizeLabel(evidence.label)} <span aria-hidden="true">↗</span></a>
+                <a class="hz-link" href={evidence.href} rel="noopener" target="_blank" aria-label={evidence.altText}>{localizeLabel(evidence.label)}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">↗</span></a>
               ))}
               <a class="ma-cue" href="#case-need">{hz.scrollCue}</a>
             </nav>
@@ -335,14 +335,14 @@ const lensLabels = {
           {isEnterpriseCase ? (
             <div class="ma-hero-proof" aria-label={caseMedia.alt}>
               <span class="ma-kicker">{enterpriseFlow.domainsKicker}</span>
-              <dl class="ma-proof-domains">{enterpriseFlow.domains.map((d) => <div><dt>{d.name}</dt><dd>{d.work}</dd></div>)}</dl>
+              <dl class="ma-proof-domains">{enterpriseFlow.domains.map((d) => <div><dt>{nbHyphen(d.name)}</dt><dd>{nbHyphen(d.work)}</dd></div>)}</dl>
             </div>
           ) : isEngineeringCase ? (
             <div class="ma-hero-proof" aria-label={caseMedia.alt}>
               <span class="ma-kicker">{locale === "es" ? "Ciclo de entrega" : "Delivery cycle"}</span>
-              <ol class="ma-proof-steps">
+              <ol class="ma-proof-steps ma-proof-steps-compact">
                 {releaseCycleSteps.map((step, i) => (
-                  <li><span class="hz-num">{`0${i + 1}`}</span><strong>{step.title}</strong><span>{step.body}</span></li>
+                  <li><span class="hz-num">{`0${i + 1}`}</span><strong>{nbHyphen(step.title)}</strong></li>
                 ))}
               </ol>
             </div>
@@ -356,123 +356,145 @@ const lensLabels = {
         </header>
 
         <section class="ma-section ma-grid" id="case-need" aria-labelledby="case-need-title">
-          <div class="ma-block pos-left" data-ma-block>
+          <div class="ma-block pos-wide" data-ma-block>
             <h2 id="case-need-title" class="ma-kicker" data-ma-node="before" data-ma-color={pastel(0)}>{labels.businessNeed}</h2>
-            <p class="ma-statement">{caseStudyContent.problem.body}</p>
+            <p class="ma-statement ma-statement-case">{nbHyphen(localizeLabel(caseStudyContent.problem.body))}</p>
           </div>
         </section>
 
         <section class="ma-section ma-grid" aria-labelledby="case-built-title">
-          <div class="ma-block pos-right" data-ma-block>
+          <div class="ma-block pos-wide" data-ma-block>
             <h2 id="case-built-title" data-ma-node="before" data-ma-color={pastel(1)}>{caseStudyContent.businessOutcome.title}</h2>
-            <p>{caseStudyContent.businessOutcome.body}</p>
-            <div class="ma-pairs">
-              <div><h3>{caseStudyContent.role.title}</h3><p>{caseStudyContent.role.body}</p></div>
+            <div class="ma-axis-list">
+              <p class="ma-axis-lead">{nbHyphen(localizeLabel(caseStudyContent.businessOutcome.body))}</p>
+              <div class="ma-axis-row">
+                <h3 data-ma-node="before" data-ma-size="minor" data-ma-color={pastel(1)}>{caseStudyContent.role.title}</h3>
+                <p>{nbHyphen(localizeLabel(caseStudyContent.role.body))}</p>
+              </div>
             </div>
           </div>
         </section>
 
-        <section class="ma-section ma-grid" aria-labelledby="case-interface-title">
-          <div class="ma-block pos-wide" data-ma-block>
-            <h2 id="case-interface-title" data-ma-node="before" data-ma-color={pastel(0)}>
-              {isEnterpriseCase
-                ? (locale === "es" ? "Antes y después" : "Before and after")
-                : isEngineeringCase
-                  ? (locale === "es" ? "Un cambio real en producción (aohys.com)" : "One worked release on aohys.com")
-                  : (caseLiveLinks.length > 0 ? caseStudyContent.publicEvidenceTitle : (locale === "es" ? "Evidencia del sistema" : "System evidence"))}
-            </h2>
-            {isEnterpriseCase ? (
-              <>
-                <div class="ma-flow-pairs" aria-label={caseMedia.alt}>
-                  <div class="ma-flow-head" aria-hidden="true">
-                    <span class="ma-kicker">{enterpriseFlow.beforeLabel}</span>
-                    <span class="ma-kicker">{enterpriseFlow.afterLabel}</span>
-                  </div>
-                  {enterpriseFlow.pairs.map((pair, i) => (
-                    <div class="ma-flow-row">
-                      <span class="hz-num">{`0${i + 1}`}</span>
-                      <div class="ma-flow-cell">
-                        <span class="ma-flow-mobile-label">{locale === "es" ? "Antes" : "Before"}</span>
-                        <p>{pair.before}</p>
-                      </div>
-                      <div class="ma-flow-cell ma-flow-cell-after">
-                        <span class="ma-flow-mobile-label">{locale === "es" ? "Después" : "After"}</span>
-                        <p>{pair.after}</p>
-                      </div>
+        <section class="ma-section ma-band-warm" aria-labelledby="case-interface-title">
+          <div class="ma-grid">
+            <div class="ma-block pos-wide" data-ma-block>
+              <h2 id="case-interface-title" data-ma-node="before" data-ma-active="true" data-ma-color={pastel(0)}>
+                {isEnterpriseCase
+                  ? (locale === "es" ? "Antes y después" : "Before and after")
+                  : isEngineeringCase
+                    ? (locale === "es" ? "Un cambio real en producción (aohys.com)" : "One worked release on aohys.com")
+                    : (caseLiveLinks.length > 0 ? caseStudyContent.publicEvidenceTitle : (locale === "es" ? "Evidencia del sistema" : "System evidence"))}
+              </h2>
+              {isEnterpriseCase ? (
+                <>
+                  <div class="ma-flow-pairs" aria-label={caseMedia.alt}>
+                    <div class="ma-flow-head" aria-hidden="true">
+                      <span class="ma-kicker">{enterpriseFlow.beforeLabel}</span>
+                      <span class="ma-kicker">{enterpriseFlow.afterLabel}</span>
                     </div>
-                  ))}
-                </div>
-                <p class="ma-privacy-note ma-privacy-note-wide">{caseStudyContent.confidentialityNote.body}</p>
-              </>
-            ) : isEngineeringCase ? (
-              <div class="ma-cycle-wrap">
-                <ol class="ma-cycle" data-hz-inview aria-label={caseMedia.alt}>
-                  {workedReleaseExample.map((step, i) => (
-                    <li style={`--step-tint:${pastel(i)}`}>
-                      <span class="ma-kicker">{step.label}</span>
-                      <h3>{step.title}</h3>
-                      <p>{step.body}</p>
-                      <span class="ma-cycle-owner">{step.artifact}</span>
-                    </li>
-                  ))}
-                </ol>
-                <div class="ma-links ma-cycle-link">
-                  <a class="hz-link" href="https://github.com/AO-HyS/aohys.com/pull/240" rel="noopener" target="_blank">{locale === "es" ? "Ver PR público #240 en GitHub" : "Inspect public release PR #240 on GitHub"} <span aria-hidden="true">↗</span></a>
-                  {caseLiveLinks[0] && (
-                    <a class="hz-link" href={caseLiveLinks[0].href} rel="noopener" target="_blank">{locale === "es" ? "Repositorio en GitHub" : "Public repository"} <span aria-hidden="true">↗</span></a>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <>
-                <figure class:list={["ma-frame", { "ma-frame-library": isNutriLibraryImage }]}>
-                  {isNutriLibraryImage ? (
-                    <picture>
-                      <source media="(max-width: 480px)" srcset="/images/proof/nutri-plan-table-names.png" width="255" height="404" />
-                      <img src={caseMedia.src} alt={caseMedia.alt} width={caseMediaDims?.[0]} height={caseMediaDims?.[1]} loading="eager" decoding="sync" />
-                    </picture>
-                  ) : (
-                    <img src={caseMedia.src} alt={caseMedia.alt} width={caseMediaDims?.[0]} height={caseMediaDims?.[1]} loading="eager" decoding="sync" />
-                  )}
-                  <figcaption>
-                    {caseFigureCaption && <span>{caseFigureCaption}</span>}
-                    {isNutriLibraryImage && (
-                      <a class="hz-link ma-frame-full-link" href={caseMedia.src} target="_blank" rel="noopener">{locale === "es" ? "Ver la captura completa" : "View the full screenshot"} <span aria-hidden="true">↗</span></a>
-                    )}
+                    {enterpriseFlow.pairs.map((pair, i) => (
+                      <div class="ma-flow-row">
+                        <span class="hz-num">{`0${i + 1}`}</span>
+                        <div class="ma-flow-cell">
+                          <span class="ma-flow-mobile-label">{locale === "es" ? "Antes" : "Before"}</span>
+                          <p>{nbHyphen(pair.before)}</p>
+                        </div>
+                        <div class="ma-flow-cell ma-flow-cell-after">
+                          <span class="ma-flow-mobile-label">{locale === "es" ? "Después" : "After"}</span>
+                          <p>{nbHyphen(pair.after)}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ) : isEngineeringCase ? (
+                <div class="ma-cycle-wrap">
+                  <ol class="ma-cycle" data-hz-inview aria-label={caseMedia.alt}>
+                    {workedReleaseExample.map((step, i) => (
+                      <li style={`--step-tint:${pastel(i)}`}>
+                        <span class="ma-kicker">{step.label}</span>
+                        <h3>{nbHyphen(step.title)}</h3>
+                        <p>{nbHyphen(localizeLabel(step.body))}</p>
+                        <span class="ma-cycle-owner">{nbHyphen(step.artifact)}</span>
+                      </li>
+                    ))}
+                  </ol>
+                  <div class="ma-links ma-cycle-link">
+                    <a class="hz-link" href="https://github.com/AO-HyS/aohys.com/pull/240" rel="noopener" target="_blank">{locale === "es" ? "Ver PR público #240 en GitHub" : "Inspect public release PR #240 on GitHub"}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">↗</span></a>
                     {caseLiveLinks[0] && (
-                      <a class="hz-link" href={caseLiveLinks[0].href} rel="noopener" target="_blank">{localizeLabel(caseLiveLinks[0].label)} <span aria-hidden="true">↗</span></a>
+                      <a class="hz-link" href={caseLiveLinks[0].href} rel="noopener" target="_blank">{locale === "es" ? "Repositorio en GitHub" : "Public repository"}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">↗</span></a>
                     )}
-                  </figcaption>
-                </figure>
-                {isBarberCase && (
-                  <figure class="ma-frame ma-frame-secondary">
-                    <img src="/images/proof/barber-central-ops.png" width="1185" height="667" alt={locale === "es" ? "Panel operativo sanitizado de The Barber Central con resumen de organizaciones y citas." : "Sanitized operations dashboard of The Barber Central showing organization and appointment metrics."} loading="eager" decoding="sync" />
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <figure class:list={["ma-frame", { "ma-frame-library": isNutriLibraryImage }]}>
+                    {isNutriLibraryImage ? (
+                      <picture>
+                        <source media="(max-width: 480px)" srcset="/images/proof/nutri-plan-table-names.png" width="255" height="404" />
+                        <img src={caseMedia.src} alt={caseMedia.alt} width={caseMediaDims?.[0]} height={caseMediaDims?.[1]} loading="eager" decoding="sync" />
+                      </picture>
+                    ) : (
+                      <img src={caseMedia.src} alt={caseMedia.alt} width={caseMediaDims?.[0]} height={caseMediaDims?.[1]} loading="eager" decoding="sync" />
+                    )}
                     <figcaption>
-                      <span>{locale === "es" ? "Panel operativo interno (datos sanitizados): organizaciones, adopción y citas." : "Sanitized internal operations dashboard: organizations, adoption, and appointments (Spanish UI)."}</span>
+                      <span class="hz-num">01</span>
+                      <div class="ma-frame-caption-body">
+                        {caseFigureCaption && <span>{nbHyphen(caseFigureCaption)}</span>}
+                        <div class="ma-frame-caption-links">
+                          <a class="hz-link ma-frame-full-link" href={caseMedia.src} target="_blank" rel="noopener">{locale === "es" ? "Ver la captura completa" : "View the full screenshot"}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">↗</span></a>
+                          {caseLiveLinks[0] && (
+                            <a class="hz-link" href={caseLiveLinks[0].href} rel="noopener" target="_blank">{localizeLabel(caseLiveLinks[0].label)}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">↗</span></a>
+                          )}
+                        </div>
+                      </div>
                     </figcaption>
                   </figure>
-                )}
-              </>
-            )}
+                  {isBarberCase && (
+                    <figure class="ma-frame ma-frame-secondary">
+                      <img src="/images/proof/barber-central-ops.png" width="1185" height="667" alt={locale === "es" ? "Panel operativo sanitizado de The Barber Central con resumen de organizaciones y citas." : "Sanitized operations dashboard of The Barber Central showing organization and appointment metrics."} loading="eager" decoding="sync" />
+                      <figcaption>
+                        <span class="hz-num">02</span>
+                        <div class="ma-frame-caption-body">
+                          <span>{nbHyphen(locale === "es" ? "Panel operativo interno (datos sanitizados): organizaciones, adopción y citas." : "Sanitized internal operations dashboard: organizations, adoption, and appointments (Spanish UI).")}</span>
+                          <div class="ma-frame-caption-links">
+                            <a class="hz-link ma-frame-full-link" href="/images/proof/barber-central-ops.png" target="_blank" rel="noopener">{locale === "es" ? "Ver la captura completa" : "View the full screenshot"}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">↗</span></a>
+                          </div>
+                        </div>
+                      </figcaption>
+                    </figure>
+                  )}
+                </>
+              )}
+            </div>
           </div>
         </section>
 
         <section class="ma-section ma-grid" aria-labelledby="case-decisions-title">
-          <div class="ma-block pos-left" data-ma-block>
+          <div class="ma-block pos-wide" data-ma-block>
             <h2 id="case-decisions-title" data-ma-node="before" data-ma-color={pastel(2)}>{caseStudyContent.architectureDecisions.title}</h2>
-            <div class="ma-pairs">
-              <div><h3>{labels.considerations}</h3><p>{caseStudyContent.constraints.body}</p></div>
-              <div><h3>{locale === "es" ? "Decisiones clave" : "Key decisions"}</h3><p>{caseStudyContent.architectureDecisions.body}</p></div>
+            <div class="ma-axis-list">
+              <div class="ma-axis-row">
+                <h3 data-ma-node="before" data-ma-size="minor" data-ma-color={pastel(2)}>{labels.considerations}</h3>
+                <p>{nbHyphen(localizeLabel(caseStudyContent.constraints.body))}</p>
+              </div>
+              <div class="ma-axis-row">
+                <h3 data-ma-node="before" data-ma-size="minor" data-ma-color={pastel(0)}>{locale === "es" ? "Decisiones clave" : "Key decisions"}</h3>
+                <p>{nbHyphen(localizeLabel(caseStudyContent.architectureDecisions.body))}</p>
+              </div>
             </div>
           </div>
         </section>
 
         <section class="ma-section ma-grid" aria-labelledby="case-delivery-title">
-          <div class="ma-block pos-right" data-ma-block>
+          <div class="ma-block pos-wide" data-ma-block>
             <h2 id="case-delivery-title" data-ma-node="before" data-ma-color={pastel(1)}>{caseStudyContent.executionHighlights.title}</h2>
-            <p>{caseStudyContent.executionHighlights.body}</p>
-            <div class="ma-pairs">
-              <div><h3>{caseStudyContent.qualitySecurityPerformance.title}</h3><p>{caseStudyContent.qualitySecurityPerformance.body}</p></div>
+            <div class="ma-axis-list">
+              <p class="ma-axis-lead">{nbHyphen(localizeLabel(caseStudyContent.executionHighlights.body))}</p>
+              <div class="ma-axis-row">
+                <h3 data-ma-node="before" data-ma-size="minor" data-ma-color={pastel(1)}>{caseStudyContent.qualitySecurityPerformance.title}</h3>
+                <p>{nbHyphen(localizeLabel(caseStudyContent.qualitySecurityPerformance.body))}</p>
+              </div>
             </div>
           </div>
         </section>
@@ -480,22 +502,25 @@ const lensLabels = {
         <section class="ma-section ma-grid ma-close" aria-labelledby="case-close-title">
           <div class="ma-block pos-wide" data-ma-block>
             <h2 id="case-close-title">{closeCtaCopy.heading}</h2>
-            <p class="ma-muted">{closeCtaCopy.body}</p>
+            <p class="ma-muted">{nbHyphen(closeCtaCopy.body)}</p>
+            {isEnterpriseCase && (
+              <p class="ma-privacy-note ma-privacy-note-plain">{nbHyphen(caseStudyContent.confidentialityNote.body)}</p>
+            )}
             <div class="ma-actions">
-              <a class="hz-btn" href={contactHref}>{labels.talk} <span class="arrow" aria-hidden="true">→</span></a>
-              <a class="hz-link" href={workHref}>{labels.work} <span aria-hidden="true">→</span></a>
+              <a class="hz-btn" href={contactHref}>{labels.talk}{"\u00a0"}<span class="arrow ma-nowrap" aria-hidden="true">→</span></a>
+              <a class="hz-link" href={workHref}>{labels.work}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">→</span></a>
             </div>
           </div>
         </section>
 
         {nextCase && (
           <section class="ma-section ma-grid" aria-labelledby="case-next-title">
-            <div class="ma-block pos-left" data-ma-block>
+            <div class="ma-block pos-wide" data-ma-block>
               <h2 id="case-next-title" class="ma-kicker" data-ma-node="before" data-ma-color={pastel(2)}>{hz.next}</h2>
               <a class="ma-next" href={nextCase.path} data-vt-from="#ma-next-orb">
                 {nextProject
                   ? <span class="hz-orb hz-fit" id="ma-next-orb" style={`--tint:${nextProject.tint};${fitStyle(nextProject)}`}><img src={nextProject.texture} alt="" width={nextProject.size[0]} height={nextProject.size[1]} loading="eager" decoding="sync" /></span>
-                  : <span class="hz-orb" id="ma-next-orb" style={`--tint:${HORIZONTE_PASTELS.honey}`}>{nextMedia && <img class={orbImageClass(nextMedia.kind)} src={nextMedia.src} alt="" width={PROOF_IMAGE_DIMS[nextMedia.src]?.[0]} height={PROOF_IMAGE_DIMS[nextMedia.src]?.[1]} loading="eager" decoding="sync" />}</span>}
+                  : <span class="hz-orb hz-orb-index" id="ma-next-orb" style={`--tint:${pastel(caseIndex + 1)}`} aria-hidden="true"><span class="hz-num">{String(((caseIndex + 1) % caseOrder.length) + 1).padStart(2, "0")}</span></span>}
                 <span class="ma-next-body"><span class="n-name">{nbHyphen(nextCase.title)}</span><span class="n-purpose">{localizeLabel(nextCase.statusLabel)}</span></span>
               </a>
             </div>
@@ -1052,107 +1077,118 @@ const lensLabels = {
             </div>
           </div>
         </section>
-
-        <script>
-          if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-            for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-copy-email]")) {
-              btn.hidden = false;
-              const announce = btn.querySelector<HTMLElement>("[data-copy-announce]");
-              let timer: number | undefined;
-              btn.addEventListener("click", async () => {
-                const email = btn.dataset.copyEmail;
-                if (!email) return;
-                try {
-                  await navigator.clipboard.writeText(email);
-                  btn.dataset.copied = "true";
-                  if (announce) announce.textContent = announce.dataset.doneText ?? "";
-                  window.clearTimeout(timer);
-                  timer = window.setTimeout(() => {
-                    btn.dataset.copied = "false";
-                    if (announce) announce.textContent = "";
-                  }, 1800);
-                } catch {
-                  btn.dataset.copied = "false";
-                }
-              });
-            }
-          }
-        </script>
       </>
     ) : isContact ? (
       <>
-        <section class="ma-hero ma-grid solo" aria-labelledby="contact-title" data-contact-content-id={id}>
+        <section class="ma-hero ma-hero-compact ma-grid solo" aria-labelledby="contact-title" data-contact-content-id={id}>
           <div class="ma-hero-text" data-ma-block>
             <p class="ma-kicker" data-ma-node="before">{labels.contactRail}</p>
-            <h1 id="contact-title">{variant.title}</h1>
-            <p class="ma-lede">{variant.summary}</p>
+            <h1 id="contact-title">{nbHyphen(variant.title)}</h1>
+            <p class="ma-lede">{nbHyphen(variant.summary)}</p>
             <div class="ma-actions">
-              <a class="hz-btn" href="#contact-form">{locale === "es" ? "Ir al formulario" : "Use the form"} <span class="arrow-down" aria-hidden="true">↓</span></a>
-              <a class="hz-link" href={publicWhatsAppUrl} data-analytics-event="whatsapp_cta_clicked" data-analytics-target="contact_direct_panel">WhatsApp <span aria-hidden="true">↗</span></a>
-              <a class="hz-link" href={directEmailHref} data-analytics-event="email_cta_clicked" data-analytics-target="contact_direct_panel">{locale === "es" ? "Correo" : "Email"} <span aria-hidden="true">↗</span></a>
+              <a class="hz-btn" href="#contact-form">{locale === "es" ? "Ir al formulario" : "Use the form"}{"\u00a0"}<span class="arrow-down ma-nowrap" aria-hidden="true">↓</span></a>
+              <a class="hz-link" href={publicWhatsAppUrl} data-analytics-event="whatsapp_cta_clicked" data-analytics-target="contact_direct_panel">WhatsApp{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">↗</span></a>
             </div>
-            <p class="ma-meta-line">{locale === "es" ? "Respondo en menos de un día hábil (hora de Ciudad de México)." : "Replies within one business day (Mexico City time)."}</p>
           </div>
           <MaLens photos={[PAGE_LENS_PHOTOS.contact]} locale={locale} />
         </section>
 
-        <section class="ma-section ma-section-tight ma-grid" id="contact-form" aria-label={contactCopy.formTitle}>
-          <div class="ma-block pos-aside" data-ma-block>
-            <h2 data-ma-node="before" data-ma-color={pastel(1)}>{contactCopy.formTitle}</h2>
-            <p>{contactCopy.formIntro}</p>
-          </div>
-          <form
-            class="ma-form pos-form"
-            method="post"
-            action={contactEndpoint || directEmailHref}
-            data-contact-form
-            data-contact-endpoint={contactEndpoint}
-            data-success-message={contactCopy.successMessage}
-            data-degraded-success-message={contactCopy.degradedSuccessMessage}
-            data-error-message={contactCopy.errorMessage}
-            data-validation-message={contactCopy.validationMessage}
-            data-rate-limited-message={contactCopy.rateLimitedMessage}
-            data-email-error-message={contactCopy.emailErrorMessage}
-            data-backend-error-message={contactCopy.backendErrorMessage}
-            data-endpoint-missing={contactCopy.endpointMissing}
-            data-retry-label={contactCopy.retryLabel}
-            data-analytics-view="contact_form_viewed"
-            data-analytics-submit="contact_form_submit_attempted"
-            data-analytics-target="contact_form"
-          >
-            <label><span>{contactCopy.nameLabel}</span><input name="name" type="text" autocomplete="name" required /></label>
-            <div class="grid-2">
-              <label><span>{contactCopy.emailLabel}</span><input name="email" type="email" autocomplete="email" required aria-required="true" /></label>
-              <label>
-                <span>{contactCopy.phoneLabel}</span>
-                <input name="phone" type="tel" autocomplete="tel" data-contact-phone aria-required="false" aria-describedby="contact-phone-requirement contact-path-help" />
-                <small class="field-hint" id="contact-phone-requirement" data-phone-requirement data-optional-label={contactCopy.phoneOptionalHint} data-required-label={contactCopy.phoneRequiredHint}>{contactCopy.phoneOptionalHint}</small>
-              </label>
-            </div>
-            <label><span>{contactCopy.companyLabel}</span><input name="company" type="text" autocomplete="organization" /></label>
-            <label><span>{contactCopy.intentLabel}</span><select name="intent" required>{LEAD_INTENTS.map((intent) => <option value={intent}>{leadIntentLabels[intent]}</option>)}</select></label>
-            <fieldset aria-describedby="contact-path-help">
-              <legend>{contactCopy.preferredContactLabel}</legend>
-              <div class="radios">
-                <label><input name="preferredContactPath" type="radio" value="email" required checked /><span>{contactCopy.preferredEmail}</span></label>
-                <label><input name="preferredContactPath" type="radio" value="whatsapp" required /><span>{contactCopy.preferredWhatsApp}</span></label>
+        <section class="ma-section ma-band-warm" id="contact-form" aria-labelledby="contact-form-title">
+          <div class="ma-grid">
+            <aside class="ma-block pos-aside" data-ma-block>
+              <h2 id="contact-form-title" data-ma-node="before" data-ma-active="true" data-ma-color={pastel(1)}>{contactCopy.formTitle}</h2>
+              <p>{nbHyphen(contactCopy.formIntro)}</p>
+              <dl class="ma-contact-direct">
+                <div>
+                  <dt>{locale === "es" ? "Correo" : "Email"}</dt>
+                  <dd>
+                    <span class="ma-contact-email-pair">
+                      <a class="hz-link" href={directEmailHref} data-analytics-event="email_cta_clicked" data-analytics-target="contact_direct_panel">{publicContactEmail}</a>
+                      <button
+                        type="button"
+                        class="hz-copy-btn"
+                        data-copy-email={publicContactEmail}
+                        data-copied="false"
+                        aria-label={locale === "es" ? "Copiar correo electrónico" : "Copy email address"}
+                        hidden
+                      >
+                        <span class="copy-idle" aria-hidden="true">{locale === "es" ? "Copiar" : "Copy"}</span>
+                        <span class="copy-done" aria-hidden="true">{locale === "es" ? "Copiado" : "Copied"}</span>
+                        <span class="sr-only" aria-live="polite" data-copy-announce data-done-text={locale === "es" ? "Correo copiado" : "Email copied"}></span>
+                      </button>
+                    </span>
+                  </dd>
+                </div>
+                <div>
+                  <dt>WhatsApp</dt>
+                  <dd>
+                    <a class="hz-link" href={publicWhatsAppUrl} data-analytics-event="whatsapp_cta_clicked" data-analytics-target="contact_direct_panel">{contactCopy.whatsappLabel}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">↗</span></a>
+                  </dd>
+                </div>
+              </dl>
+              <p class="ma-meta-line">{nbHyphen(locale === "es" ? "Respondo en menos de un día hábil (hora de Ciudad de México)." : "Replies within one business day (Mexico City time).")}</p>
+              <details class="ma-contact-prompts">
+                <summary>{labels.contactBriefTitle}</summary>
+                <ol class="ma-list">{labels.contactBriefPrompts.map(([term, description]) => <li><div><strong>{term}</strong><span class="ma-muted">{nbHyphen(description ?? "")}</span></div></li>)}</ol>
+              </details>
+            </aside>
+            <form
+              class="ma-form pos-form"
+              method="post"
+              action={contactEndpoint || directEmailHref}
+              data-contact-form
+              data-contact-endpoint={contactEndpoint}
+              data-success-message={contactCopy.successMessage}
+              data-degraded-success-message={contactCopy.degradedSuccessMessage}
+              data-error-message={contactCopy.errorMessage}
+              data-validation-message={contactCopy.validationMessage}
+              data-rate-limited-message={contactCopy.rateLimitedMessage}
+              data-email-error-message={contactCopy.emailErrorMessage}
+              data-backend-error-message={contactCopy.backendErrorMessage}
+              data-endpoint-missing={contactCopy.endpointMissing}
+              data-retry-label={contactCopy.retryLabel}
+              data-analytics-view="contact_form_viewed"
+              data-analytics-submit="contact_form_submit_attempted"
+              data-analytics-target="contact_form"
+            >
+              <label><span>{contactCopy.nameLabel}</span><input name="name" type="text" autocomplete="name" required /></label>
+              <div class="grid-2">
+                <label><span>{contactCopy.emailLabel}</span><input name="email" type="email" autocomplete="email" required aria-required="true" /></label>
+                <label>
+                  <span>{contactCopy.phoneLabel}</span>
+                  <input name="phone" type="tel" autocomplete="tel" data-contact-phone aria-required="false" aria-describedby="contact-phone-requirement contact-path-help" />
+                  <small class="field-hint" id="contact-phone-requirement" data-phone-requirement data-optional-label={contactCopy.phoneOptionalHint} data-required-label={contactCopy.phoneRequiredHint}>{contactCopy.phoneOptionalHint}</small>
+                </label>
               </div>
-              <p id="contact-path-help">{contactCopy.preferredContactHelp}</p>
-            </fieldset>
-            <details class="ma-contact-prompts">
-              <summary>{labels.contactBriefTitle}</summary>
-              <ol class="ma-list">{labels.contactBriefPrompts.map(([term, description]) => <li><div><strong>{term}</strong><span class="ma-muted">{description}</span></div></li>)}</ol>
-            </details>
-            <label><span>{contactCopy.messageLabel}</span><textarea name="message" rows="6" placeholder={contactCopy.messagePlaceholder} required></textarea></label>
-            <label class="consent"><input name="consentToContact" type="checkbox" value="true" required /><span>{contactCopy.consentLabel} <a class="hz-link hz-link-inline" href={getLocalizedPath("privacy", locale)}>{locale === "es" ? "Privacidad" : "Privacy policy"}</a></span></label>
-            <label class="honeypot" aria-hidden="true"><span>{contactCopy.honeypotLabel}</span><input name="website" type="text" autocomplete="off" tabindex="-1" /></label>
-            <input name="formStartedAt" type="hidden" value="" />
-            <input name="sourcePath" type="hidden" value={route.path} />
-            <input name="locale" type="hidden" value={locale} />
-            <input name="referrer" type="hidden" value="" />
-            <div class="submit"><button class="hz-btn" type="submit" data-submit-label={contactCopy.submitLabel} data-sending-label={contactCopy.sendingLabel}>{contactCopy.submitLabel}</button><p>{contactCopy.fallbackText} <a class="ma-nowrap" href={publicWhatsAppUrl} data-analytics-event="whatsapp_cta_clicked" data-analytics-target="contact_form_error_fallback">{contactCopy.whatsappLabel}</a></p></div>
-            <p class="ma-status" role="status" aria-live="polite" data-contact-status></p>
-          </form>
+              <label><span>{contactCopy.companyLabel}</span><input name="company" type="text" autocomplete="organization" /></label>
+              <label>
+                <span>{contactCopy.intentLabel}</span>
+                <span class="ma-select-wrap">
+                  <select name="intent" required>{LEAD_INTENTS.map((intent) => <option value={intent}>{leadIntentLabels[intent]}</option>)}</select>
+                  <svg class="ma-select-chevron" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true" focusable="false">
+                    <path d="M1 1.5L6 6.5L11 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+              </label>
+              <fieldset aria-describedby="contact-path-help">
+                <legend>{contactCopy.preferredContactLabel}</legend>
+                <div class="radios">
+                  <label><input name="preferredContactPath" type="radio" value="email" required checked /><span>{contactCopy.preferredEmail}</span></label>
+                  <label><input name="preferredContactPath" type="radio" value="whatsapp" required /><span>{contactCopy.preferredWhatsApp}</span></label>
+                </div>
+                <p id="contact-path-help">{contactCopy.preferredContactHelp}</p>
+              </fieldset>
+              <label><span>{contactCopy.messageLabel}</span><textarea name="message" rows="6" placeholder={contactCopy.messagePlaceholder} required></textarea></label>
+              <label class="consent"><input name="consentToContact" type="checkbox" value="true" required /><span>{contactCopy.consentLabel} <a class="hz-link hz-link-inline" href={getLocalizedPath("privacy", locale)}>{locale === "es" ? "Privacidad" : "Privacy policy"}</a></span></label>
+              <label class="honeypot" aria-hidden="true"><span>{contactCopy.honeypotLabel}</span><input name="website" type="text" autocomplete="off" tabindex="-1" /></label>
+              <input name="formStartedAt" type="hidden" value="" />
+              <input name="sourcePath" type="hidden" value={route.path} />
+              <input name="locale" type="hidden" value={locale} />
+              <input name="referrer" type="hidden" value="" />
+              <div class="submit"><button class="hz-btn" type="submit" data-submit-label={contactCopy.submitLabel} data-sending-label={contactCopy.sendingLabel}>{contactCopy.submitLabel}</button><p>{contactCopy.fallbackText} <a class="ma-nowrap" href={publicWhatsAppUrl} data-analytics-event="whatsapp_cta_clicked" data-analytics-target="contact_form_error_fallback">{contactCopy.whatsappLabel}</a></p></div>
+              <p class="ma-status" role="status" aria-live="polite" data-contact-status></p>
+            </form>
+          </div>
         </section>
 
         <script>
@@ -1245,31 +1281,49 @@ const lensLabels = {
       <>
         <section class="ma-hero ma-hero-compact ma-grid solo" aria-labelledby="privacy-title" data-privacy-content-id={id}>
           <div class="ma-hero-text" data-ma-block>
-            <p class="ma-kicker" data-ma-node="before">{labels.privacyRail.replace(/\.$/, "")} · 2026-11</p>
-            <h1 id="privacy-title">{privacyContent.heading}</h1>
-            <p class="ma-lede">{privacyContent.intro}</p>
+            <p class="ma-kicker" data-ma-node="before">
+              {labels.privacyRail.replace(/\.$/, "")} ·{" "}
+              <time datetime="2026-11">
+                {new Intl.DateTimeFormat(locale === "es" ? "es-MX" : "en-US", {
+                  month: "long",
+                  year: "numeric",
+                  timeZone: "UTC",
+                }).format(new Date(Date.UTC(2026, 10, 1)))}
+              </time>
+            </p>
+            <h1 id="privacy-title">{nbHyphen(privacyContent.heading)}</h1>
+            <p class="ma-lede">{nbHyphen(privacyContent.intro)}</p>
             <div class="ma-actions">
               <a class="ma-cue" href="#privacy-details">{locale === "es" ? "Ver qué se recopila" : "See what is collected"}</a>
             </div>
           </div>
           <MaLens photos={[PAGE_LENS_PHOTOS.privacy]} locale={locale} />
         </section>
-        <section class="ma-section ma-section-tight ma-grid" id="privacy-details" aria-labelledby="privacy-sections-title">
-          <div class="ma-block pos-wide" data-ma-block>
-            <h2 id="privacy-sections-title" class="sr-only">{privacyContent.heading}</h2>
-            <ol class="ma-list ma-privacy-list">
-              {privacyContent.sections.map((section, idx) => (
-                <li data-ma-node="before" data-ma-color={pastel(idx)}>
-                  <div>
-                    <h3>{section.title}</h3>
-                    {splitParagraph(section.body).map((para) => <p>{para}</p>)}
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <p class="ma-privacy-note ma-privacy-note-wide ma-privacy-boundary"><span class="ma-measure">{privacyContent.boundaryNote}</span></p>
-            <div class="ma-actions">
-              <a class="hz-btn" href={contactHref}>{locale === "es" ? "Pregunta por tus datos" : "Ask about your data"} <span class="arrow" aria-hidden="true">→</span></a>
+        <section class="ma-section ma-band-warm" id="privacy-details" aria-labelledby="privacy-sections-title">
+          <div class="ma-grid">
+            <div class="ma-block pos-wide" data-ma-block>
+              <h2 id="privacy-sections-title" class="sr-only">{privacyContent.heading}</h2>
+              <ol class="ma-axis-list ma-privacy-ledger">
+                {privacyContent.sections.map((section, idx) => (
+                  <li class="ma-privacy-row">
+                    <span
+                      class="hz-num"
+                      data-ma-node="before"
+                      data-ma-size="minor"
+                      data-ma-active={idx === 1 ? "true" : undefined}
+                      data-ma-color={pastel(idx)}
+                    >{String(idx + 1).padStart(2, "0")}</span>
+                    <div class="ma-privacy-body">
+                      <h3>{nbHyphen(section.title)}</h3>
+                      {splitParagraph(section.body).map((para) => <p>{nbHyphen(para)}</p>)}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <p class="ma-privacy-note ma-axis-offset">{nbHyphen(privacyContent.boundaryNote)}</p>
+              <div class="ma-actions ma-axis-offset">
+                <a class="hz-btn" href={contactHref}>{locale === "es" ? "Pregunta por tus datos" : "Ask about your data"}{"\u00a0"}<span class="arrow ma-nowrap" aria-hidden="true">→</span></a>
+              </div>
             </div>
           </div>
         </section>
@@ -1286,11 +1340,13 @@ const lensLabels = {
 )}
 
 <script>
+  import { mountCopyEmail } from "../scripts/copy-email";
   import { mountInViewFlags, mountLensViewTransitionSource, mountMaLine } from "../scripts/ma-line";
   import { mountMaLens } from "../scripts/ma-lens";
 
   for (const container of document.querySelectorAll<HTMLElement>("[data-ma]")) mountMaLine(container);
   mountLensViewTransitionSource();
   mountInViewFlags();
+  mountCopyEmail();
   for (const lens of document.querySelectorAll<HTMLElement>("[data-ma-lens]")) mountMaLens(lens);
 </script>
