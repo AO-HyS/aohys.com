@@ -2148,14 +2148,14 @@ body {
 }
 .ma-hero-proof {
   grid-column: 7 / span 5;
-  align-self: start;
+  align-self: center;
   display: grid;
   gap: 14px;
   min-width: 0;
   padding: clamp(20px, 2.5vw, 28px);
   border-top: 1px solid var(--rule-strong);
   border-bottom: 1px solid var(--rule);
-  background: var(--paper-warm);
+  background: var(--paper);
   overflow-wrap: break-word;
 }
 .ma-proof-pair {
@@ -2262,6 +2262,9 @@ body {
   font-weight: 400;
   font-size: 1.05rem;
   color: var(--ink);
+}
+.ma-proof-steps-compact li {
+  align-items: baseline;
 }
 .ma-proof-steps li span:last-child {
   grid-column: 2;
@@ -3162,12 +3165,15 @@ body {
   }
 }
 
-/* Unified 176px Ma reading axis + single warm tonal peak across interior pages */
+/* Unified 176px Ma reading axis + single warm tonal peak across all interior pages */
 .ma:is(
   [data-page="resume"],
   [data-page="work"],
   [data-page="practice"],
-  [data-page="architecture"]
+  [data-page="architecture"],
+  [data-page="case-study"],
+  [data-page="contact"],
+  [data-page="privacy"]
 ) {
   --axis: 176px;
   --axis-gap: 28px;
@@ -3176,7 +3182,10 @@ body {
     [data-page="resume"],
     [data-page="work"],
     [data-page="practice"],
-    [data-page="architecture"]
+    [data-page="architecture"],
+    [data-page="case-study"],
+    [data-page="contact"],
+    [data-page="privacy"]
   )
   .ma-section {
   padding-block: clamp(56px, 6.5vw, 96px);
@@ -3185,11 +3194,182 @@ body {
     [data-page="resume"],
     [data-page="work"],
     [data-page="practice"],
-    [data-page="architecture"]
+    [data-page="architecture"],
+    [data-page="case-study"],
+    [data-page="contact"],
+    [data-page="privacy"]
   )
   .ma-section
   + .ma-section {
   padding-top: clamp(72px, 8.5vw, 120px);
+}
+#case-need,
+#contact-form,
+#privacy-details {
+  scroll-margin-top: calc(var(--header-h) + 24px);
+}
+
+/* Shared subgrid axis primitive for Case Studies & Privacy */
+.ma-axis-list {
+  display: grid;
+  grid-template-columns: var(--axis, 176px) minmax(0, 68ch);
+  column-gap: var(--axis-gap, 28px);
+  justify-content: start;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ma-axis-list > :not(.ma-axis-lead) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: start;
+}
+.ma-axis-list > .ma-axis-lead {
+  grid-column: 2;
+  margin: 0 0 22px;
+  max-width: 68ch;
+  font-size: 1.0625rem;
+  line-height: 1.68;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.ma-axis-row {
+  padding: 24px 0;
+  border-top: 1px solid var(--rule);
+}
+.ma-axis-row h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 340;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  color: var(--ink);
+  text-wrap: balance;
+  hyphens: none;
+}
+.ma-axis-row p {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.ma-block .ma-axis-offset {
+  margin-inline-start: calc(var(--axis, 176px) + var(--axis-gap, 28px));
+  max-width: 68ch;
+}
+
+/* Case study editorial gallery & index orb */
+.ma-statement-case {
+  max-inline-size: 30ch;
+}
+[data-page="case-study"] .ma-frame {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  gap: 12px;
+}
+[data-page="case-study"] .ma-frame img {
+  border-radius: 6px;
+  box-shadow: none;
+  outline: 1px solid var(--rule);
+  outline-offset: -1px;
+}
+[data-page="case-study"] .ma-frame figcaption {
+  display: grid;
+  grid-template-columns: var(--axis, 176px) minmax(0, 1fr);
+  column-gap: var(--axis-gap, 28px);
+  align-items: baseline;
+  padding: 0;
+}
+.ma-frame-caption-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+  min-width: 0;
+}
+.ma-frame-caption-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+}
+@media (min-width: 861px) {
+  [data-page="case-study"] .ma-frame-secondary {
+    margin-inline-start: calc(var(--axis, 176px) + var(--axis-gap, 28px));
+    margin-top: 28px;
+  }
+  [data-page="case-study"] .ma-frame-secondary figcaption {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 16px;
+  }
+}
+.hz-orb-index {
+  display: inline-grid;
+  place-items: center;
+  background: color-mix(in oklab, var(--tint, var(--honey)) 58%, var(--paper));
+}
+.hz-orb-index .hz-num {
+  position: relative;
+  z-index: 1;
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-weight: 320;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+}
+
+/* Privacy ledger */
+.ma-privacy-ledger {
+  width: fit-content;
+  max-width: 100%;
+}
+.ma-privacy-row {
+  padding: 32px 0;
+  border-top: 1px solid var(--rule);
+}
+.ma-privacy-row:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.ma-privacy-row .hz-num {
+  margin-top: 0.52em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.ma-privacy-body {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  max-width: 68ch;
+}
+.ma-privacy-body h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.75rem);
+  font-weight: 320;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.ma-privacy-body p {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+[data-page="privacy"] .ma-privacy-note {
+  border-top: 0;
+  padding-top: 4px;
+  margin-top: 20px;
+  max-width: 68ch;
 }
 [data-page="practice"] .ma-hero h1 {
   max-inline-size: 22ch;
@@ -3888,6 +4068,49 @@ body {
   [data-page="architecture"] .ma-kv-row {
     padding: 13px 0;
   }
+  .ma-axis-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ma-axis-list > :not(.ma-axis-lead) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+  }
+  .ma-axis-list > .ma-axis-lead {
+    grid-column: 1;
+  }
+  .ma-block .ma-axis-offset {
+    margin-inline-start: 0;
+  }
+  .ma-privacy-row {
+    padding: 24px 0;
+  }
+  .ma-privacy-row .hz-num {
+    margin-top: 0;
+  }
+  [data-page="case-study"] .ma-hero-orb {
+    box-shadow:
+      0 0 0 1px rgb(var(--ink-rgb) / 0.16),
+      0 24px 60px -18px
+        color-mix(in oklab, var(--tint, var(--wash)) 65%, transparent);
+  }
+  [data-page="case-study"] .ma-frame {
+    margin-inline-end: -16px;
+  }
+  [data-page="case-study"] .ma-frame figcaption {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  [data-page="contact"] .ma-hero {
+    padding-block: 16px 14px;
+    row-gap: 14px;
+  }
+  [data-page="contact"] .ma-hero.solo .ma-lens {
+    width: min(40vw, 160px);
+    margin-top: 0;
+  }
+  [data-page="contact"] .pos-form {
+    margin-top: 28px;
+  }
 }
 
 /* Tactile Copy email button (zero-CLS grid-area swap) */
@@ -3993,6 +4216,49 @@ body {
     top: calc(var(--header-h) + 36px);
     align-self: start;
   }
+  [data-page="contact"] .pos-form {
+    padding-top: 12px;
+  }
+}
+.ma-contact-direct {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 16px;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.ma-contact-direct > div {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 0;
+  border-top: 1px solid var(--rule);
+}
+.ma-contact-direct > div:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.ma-contact-direct dt {
+  font-size: 0.8125rem;
+  font-weight: 420;
+  letter-spacing: 0.03em;
+  color: var(--ink-soft);
+}
+.ma-contact-direct dd {
+  margin: 0;
+  min-width: 0;
+}
+.ma-contact-direct .hz-link {
+  font-size: 0.875rem;
+}
+[data-page="contact"]
+  .ma-band-warm
+  .ma-form
+  :is(input:not([type="radio"], [type="checkbox"]), select, textarea) {
+  background: var(--paper);
+  min-height: 46px;
+  font-size: 1rem;
 }
 .ma-form {
   display: grid;
@@ -4333,6 +4599,13 @@ body {
     justify-content: center;
     padding-inline: 20px;
     font-size: 0.9375rem;
+  }
+  .ma-form .submit {
+    justify-items: stretch;
+  }
+  .ma-form .submit .hz-btn {
+    inline-size: 100%;
+    justify-content: center;
   }
   .ma-jumps {
     gap: 0 18px;
