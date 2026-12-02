@@ -33,6 +33,7 @@ interface StageProject {
   focus: { x: number; y: number; zoom: number };
   alt: string;
   parts: { kind: GhostKind; label: string }[];
+  versions?: [string, string, string];
 }
 
 interface StageData {
@@ -814,7 +815,7 @@ export function mountHorizonteStage(hero: HTMLElement) {
 
   function swapContent(i: number) {
     const p = P[i]!;
-    document.documentElement.style.setProperty("--wash", p.tint);
+    hero.style.setProperty("--wash", p.tint);
     captionEl!.setAttribute("data-swap", "out");
     window.setTimeout(
       () => {
@@ -832,7 +833,7 @@ export function mountHorizonteStage(hero: HTMLElement) {
       ghost.el.setAttribute("data-stage", String(k));
       part.name.textContent = spec.label;
       part.w = 0;
-      part.ver.textContent = data.versions[k] ?? "";
+      part.ver.textContent = p.versions?.[k] ?? data.versions[k] ?? "";
       part.dot.style.setProperty("--dot", data.dots[k] ?? brandPastels.honey);
     });
     stage!.setAttribute("aria-labelledby", tabs[i]?.id ?? "");
@@ -1050,6 +1051,7 @@ export function mountHorizonteStage(hero: HTMLElement) {
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((entries) => {
       inView = entries[0]?.isIntersecting ?? true;
+      hero.toggleAttribute("data-offscreen", !inView);
       kick();
     }).observe(hero);
   }

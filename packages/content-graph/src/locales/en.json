@@ -105,7 +105,7 @@
           }
         }
       ],
-      "architectureHeading": "Start with the workflow.",
+      "architectureHeading": "Start with the workflow",
       "architectureBody": "Understanding the problem comes first. I work through the product and architecture, build in steps I can review, and check that the result supports the intended workflow.",
       "architectureStages": [
         {
