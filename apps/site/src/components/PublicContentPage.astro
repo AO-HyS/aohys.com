@@ -144,7 +144,7 @@ const workedReleaseExample = locale === "es"
 const enterpriseFlow = locale === "es"
   ? {
       scopeKicker: "Ejemplo anonimizado · Crédito y soporte",
-      scopeDomains: "Crédito · Salud · Comercio electrónico · Despacho de emergencias",
+      scopeDomains: "Crédito · Salud · Comercio · Emergencias",
       domainsKicker: "Dónde corrió este trabajo · clientes anonimizados",
       domains: [
         { name: "Crédito y atención", work: "Revisión de correcciones de préstamos, acceso y roles para socios" },
@@ -224,7 +224,18 @@ const localizeLabel = (text: string) => {
     .replace(/^Public Content Graph$/, "Grafo de contenido público")
     .replace(/^Production Deployment$/, "Despliegue a producción")
     .replace(/^Code review$/, "Revisión de código")
-    .replace(/\btype checks\b/g, "verificación de tipos");
+    .replace(/\btype checks\b/g, "verificación de tipos")
+    .replace(/\bContexto de stakeholders\b/g, "Contexto de negocio y equipo")
+    .replace(/\bfeedback de stakeholders\b/g, "retroalimentación de negocio y equipo")
+    .replace(/\bFeedback de producción\b/g, "Señales de producción")
+    .replace(/\bentornos de coding\b/g, "entornos de programación")
+    .replace(/\bno open source ni template comercial\b/g, "no código abierto ni plantilla comercial")
+    .replace(/\bUn build verde\b/g, "Una compilación en verde")
+    .replace(/\blinting\b/g, "revisión estática")
+    .replace(/\bchecks de producción\b/g, "verificaciones de producción")
+    .replace(/\bRollout incremental\b/g, "Despliegue incremental")
+    .replace(/\bplaybook operativo\b/g, "guía operativa")
+    .replace(/\bBrief de producto\b/g, "Resumen de producto");
 };
 const caseFigureCaption = (() => {
   if (isEteriaCase) {
@@ -263,13 +274,8 @@ const nbHyphen = (text: string) =>
   text
     .replace(/(\p{L})-(\p{L})/gu, "$1\u2011$2")
     .replace(/\b(NOM)-(\d+)/g, "$1\u2011$2")
+    .replace(/(\S)—(\S)/g, "$1\u2060—\u2060$2")
     .replace(/\bBoca del R(i|í)o\b/g, (m) => m.replaceAll(" ", "\u00a0"));
-const splitTrailingWord = (text: string): { head: string; tail: string } => {
-  const clean = nbHyphen(text).trim();
-  const idx = clean.lastIndexOf(" ");
-  if (idx < 0) return { head: "", tail: clean };
-  return { head: `${clean.slice(0, idx)} `, tail: clean.slice(idx + 1) };
-};
 const splitParagraph = (text: string): string[] => {
   const markers = ["An anonymous identifier", "Un identificador anónimo"];
   for (const m of markers) {
@@ -511,17 +517,24 @@ const lensLabels = {
                 const isStructuredCard = entry.contentId === "case-study:engineering-practice" || entry.contentId === "case-study:enterprise-systems";
                 const slug = String(entry.contentId).replace("case-study:", "");
                 const rowTint = project?.tint ?? pastel(idx);
+                const statusParts = localizeLabel(entry.statusLabel).split(" · ");
                 return (
                   <li class="hz-work-row" data-content-id={entry.contentId} style={`--row-tint:${rowTint}`}>
                     <div class="w-axis">
                       <span
-                        class="hz-meta hz-meta-tinted"
+                        class="hz-meta hz-meta-tinted hz-meta-stack"
                         data-ma-node="before"
                         data-ma-size="minor"
                         data-ma-color={rowTint}
                       >
                         <span class="hz-meta-dot" aria-hidden="true"></span>
-                        {nbHyphen(localizeLabel(entry.statusLabel))}
+                        <span class="hz-meta-segs">
+                          {statusParts.map((part, pIdx) => (
+                            <span class="hz-meta-seg">
+                              {nbHyphen(part)}{pIdx < statusParts.length - 1 && <span class="hz-meta-sep" aria-hidden="true">{" ·"}</span>}
+                            </span>
+                          ))}
+                        </span>
                       </span>
                     </div>
                     <div class="w-body">
@@ -560,7 +573,13 @@ const lensLabels = {
                             <span class="hz-plate-meta">{nbHyphen(enterpriseFlow.scopeDomains)}</span>
                           </div>
                         ) : (
-                          <img src={media.src} alt="" loading="eager" decoding="sync" />
+                          <img
+                            class={entry.contentId === "case-study:nutri-plan" ? "hz-plate-left" : undefined}
+                            src={media.src}
+                            alt=""
+                            loading="eager"
+                            decoding="sync"
+                          />
                         )}
                       </a>
                     </div>
@@ -616,21 +635,21 @@ const lensLabels = {
                 <dl class="ma-kv-list">
                   <div class="ma-kv-row">
                     <dt>{labels.serviceFit}</dt>
-                    <dd>{nbHyphen(service.problem)}</dd>
+                    <dd>{nbHyphen(localizeLabel(service.problem))}</dd>
                   </div>
                   <div class="ma-kv-row">
                     <dt>{labels.serviceResult}</dt>
-                    <dd>{nbHyphen(service.result)}</dd>
+                    <dd>{nbHyphen(localizeLabel(service.result))}</dd>
                   </div>
                   <div class="ma-kv-row">
                     <dt>{labels.serviceCollaboration}</dt>
-                    <dd>{nbHyphen(service.engagement)}</dd>
+                    <dd>{nbHyphen(localizeLabel(service.engagement))}</dd>
                   </div>
-                  <div class="ma-kv-row">
+                  <div class="ma-kv-row ma-kv-row-bullets">
                     <dt>{labels.serviceOutputs}</dt>
                     <dd>
                       <ul class="ma-bullets ma-bullets-cols">
-                        {service.deliverables.map((item) => <li>{nbHyphen(item)}</li>)}
+                        {service.deliverables.map((item) => <li>{nbHyphen(localizeLabel(item))}</li>)}
                       </ul>
                     </dd>
                   </div>
@@ -661,8 +680,8 @@ const lensLabels = {
               <ol class="ma-contrib-grid" data-count={practiceContent.process.length} data-rows="2" data-hz-inview>
                 {practiceContent.process.map((step) => (
                   <li>
-                    <h3>{nbHyphen(step.label)}</h3>
-                    <p>{nbHyphen(step.text)}</p>
+                    <h3>{nbHyphen(localizeLabel(step.label))}</h3>
+                    <p>{nbHyphen(localizeLabel(step.text))}</p>
                   </li>
                 ))}
               </ol>
@@ -673,7 +692,7 @@ const lensLabels = {
           <div class="ma-block pos-wide" data-ma-block>
             <h2 id="practice-deliverables-title" data-ma-node="before" data-ma-color={pastel(2)}>{practiceContent.deliverablesHeading}</h2>
             <ul class="ma-bullets ma-bullets-cols">
-              {practiceContent.deliverables.map((item) => <li>{nbHyphen(item)}</li>)}
+              {practiceContent.deliverables.map((item) => <li>{nbHyphen(localizeLabel(item))}</li>)}
             </ul>
             <div class="ma-actions">
               <a class="hz-btn" href={contactHref}>{labels.talk}{"\u00a0"}<span class="arrow ma-nowrap" aria-hidden="true">→</span></a>
@@ -686,24 +705,24 @@ const lensLabels = {
       </>
     ) : isArchitecture && architectureContent ? (
       <>
-        <section class="ma-hero ma-grid" aria-labelledby="architecture-title" data-architecture-content-id={id} style={`--tint:${HORIZONTE_PROJECTS.find((p) => p.contentId === "architecture")?.tint ?? HORIZONTE_PASTELS.honey}`}>
+        <section class="ma-hero ma-hero-compact ma-grid solo" aria-labelledby="architecture-title" data-architecture-content-id={id} style={`--tint:${HORIZONTE_PROJECTS.find((p) => p.contentId === "architecture")?.tint ?? HORIZONTE_PASTELS.honey}`}>
           <div class="ma-hero-text" data-ma-block>
             <p class="ma-kicker" data-ma-node="before">{labels.architecture}</p>
             <h1 id="architecture-title">{nbHyphen(architectureContent.heading)}</h1>
-            <p class="ma-lede">{nbHyphen(architectureContent.deck)}</p>
+            <p class="ma-lede">{nbHyphen(localizeLabel(architectureContent.deck))}</p>
             <div class="ma-actions">
               <a class="hz-btn" href={contactHref}>{labels.talk}{"\u00a0"}<span class="arrow ma-nowrap" aria-hidden="true">→</span></a>
               <a class="hz-link" href={getLocalizedPath("case-study:engineering-practice", locale)}>{hz.buildAgents}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">→</span></a>
               <a class="ma-cue" href="#architecture-system">{locale === "es" ? "Ver las seis etapas" : "See the six stages"}</a>
             </div>
           </div>
-          <MaLens photos={[PAGE_LENS_PHOTOS.architecture]} locale={locale} class="wide" />
+          <MaLens photos={[PAGE_LENS_PHOTOS.architecture]} locale={locale} />
         </section>
 
         <section class="ma-section ma-grid" id="architecture-system" aria-labelledby="system-map-title">
           <div class="ma-block pos-wide" data-ma-block>
             <h2 id="system-map-title" data-ma-node="before" data-ma-color={pastel(0)}>{nbHyphen(architectureContent.systemHeading)}</h2>
-            <p>{nbHyphen(architectureContent.systemBody)}</p>
+            <p>{nbHyphen(localizeLabel(architectureContent.systemBody))}</p>
             <ol class="ma-stages">
               {architectureContent.layers.map((layer, i) => {
                 const techs = layer.technologies
@@ -720,24 +739,14 @@ const lensLabels = {
                       >{String(i + 1).padStart(2, "0")}</span>
                     </div>
                     <div class="ma-stage-body">
-                      <h3>{nbHyphen(layer.label)}</h3>
+                      <h3>{nbHyphen(localizeLabel(layer.label))}</h3>
                       <p>{nbHyphen(localizeLabel(layer.body))}</p>
                       {techs.length > 0 && (
-                        <p class="ma-meta-line">
-                          {techs.map((tech, tIdx) => {
-                            const { head, tail } = splitTrailingWord(tech);
-                            return (
-                              <>
-                                {tIdx > 0 && " "}
-                                {head}
-                                <span class="ma-nowrap">
-                                  {tail}
-                                  {tIdx < techs.length - 1 && <span class="ma-sep" aria-hidden="true">{"\u00a0·"}</span>}
-                                </span>
-                              </>
-                            );
-                          })}
-                        </p>
+                        <div class="ma-stage-techs-wrap">
+                          <ul class="ma-stage-techs">
+                            {techs.map((tech) => <li>{nbHyphen(tech)}</li>)}
+                          </ul>
+                        </div>
                       )}
                     </div>
                   </li>
@@ -765,9 +774,9 @@ const lensLabels = {
               <ol class="ma-contrib-grid ma-tradeoffs-grid" data-count={architectureContent.tradeoffs.length} data-hz-inview>
                 {architectureContent.tradeoffs.map((tradeoff) => (
                   <li>
-                    <h3>{nbHyphen(tradeoff.title)}</h3>
-                    <p class="ma-tradeoff-reason">{nbHyphen(tradeoff.reason)}</p>
-                    <p class="ma-tradeoff-result">{nbHyphen(tradeoff.result)}</p>
+                    <h3>{nbHyphen(localizeLabel(tradeoff.title))}</h3>
+                    <p class="ma-tradeoff-reason">{nbHyphen(localizeLabel(tradeoff.reason))}</p>
+                    <p class="ma-tradeoff-result">{nbHyphen(localizeLabel(tradeoff.result))}</p>
                   </li>
                 ))}
               </ol>
@@ -778,13 +787,13 @@ const lensLabels = {
         <section class="ma-section ma-grid ma-arch-notes-section" aria-labelledby="architecture-notes-title">
           <div class="ma-block pos-wide" data-ma-block>
             <h2 id="architecture-notes-title" data-ma-node="before" data-ma-color={pastel(2)}>{labels.architectureNotes}</h2>
-            <p class="ma-muted">{nbHyphen(labels.architectureNotesIntro)}</p>
+            <p class="ma-muted">{nbHyphen(localizeLabel(labels.architectureNotesIntro))}</p>
             <dl class="ma-kv-list ma-kv-list-closed">
               {architectureContent.sections.map((section) => (
                 <div class="ma-kv-row">
-                  <dt>{nbHyphen(section.title)}</dt>
+                  <dt>{nbHyphen(localizeLabel(section.title))}</dt>
                   <dd>
-                    <p>{nbHyphen(section.body)}</p>
+                    <p>{nbHyphen(localizeLabel(section.body))}</p>
                     {section.links && (
                       <div class="ma-links ma-kv-links">
                         {section.links.map((link) => (
@@ -807,7 +816,7 @@ const lensLabels = {
                 <a class="hz-link" href={link.href}>{localizeLabel(link.label)}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">↗</span></a>
               ))}
             </div>
-            <p class="ma-privacy-note ma-privacy-note-plain">{nbHyphen(architectureContent.boundaryNote)}</p>
+            <p class="ma-privacy-note ma-privacy-note-plain">{nbHyphen(localizeLabel(architectureContent.boundaryNote))}</p>
             <div class="ma-actions">
               <a class="hz-btn" href={contactHref}>{labels.talk}{"\u00a0"}<span class="arrow ma-nowrap" aria-hidden="true">→</span></a>
             </div>
