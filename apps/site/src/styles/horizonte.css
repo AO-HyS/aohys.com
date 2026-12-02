@@ -2007,6 +2007,10 @@ body {
   font-weight: 420;
   letter-spacing: 0.04em;
   color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.ma-kicker time {
+  white-space: nowrap;
 }
 .ma-lede {
   margin: 6px 0 0;
@@ -2475,6 +2479,9 @@ body {
   color: var(--ink-soft);
 }
 @media (min-width: 761px) {
+  .ma-flow-head span:last-child {
+    padding-left: 20px;
+  }
   .ma-flow-cell-after {
     padding: 0 0 0 20px;
     border-left: 1px solid var(--rule);
@@ -3106,6 +3113,7 @@ body {
   display: block;
   margin-top: 6px;
   color: var(--ink-soft);
+  text-wrap: pretty;
 }
 @media (hover: hover) and (pointer: fine) {
   .ma-next:hover .hz-orb {
@@ -3303,12 +3311,20 @@ body {
 }
 @media (min-width: 861px) {
   [data-page="case-study"] .ma-frame-secondary {
-    margin-inline-start: calc(var(--axis, 176px) + var(--axis-gap, 28px));
+    grid-template-columns: var(--axis, 176px) minmax(0, 1fr);
+    column-gap: var(--axis-gap, 28px);
     margin-top: 28px;
   }
+  [data-page="case-study"] .ma-frame-secondary > img,
+  [data-page="case-study"] .ma-frame-secondary > picture {
+    grid-column: 2;
+  }
   [data-page="case-study"] .ma-frame-secondary figcaption {
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 16px;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  [data-page="case-study"] .ma-close .ma-block {
+    max-width: calc(var(--axis, 176px) + var(--axis-gap, 28px) + 68ch);
   }
 }
 .hz-orb-index {
@@ -4259,6 +4275,24 @@ body {
   background: var(--paper);
   min-height: 46px;
   font-size: 1rem;
+}
+.ma-select-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.ma-select-wrap select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+}
+.ma-select-chevron {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--ink-soft);
 }
 .ma-form {
   display: grid;

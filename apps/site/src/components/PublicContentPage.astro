@@ -205,7 +205,7 @@ const localizeLabel = (text: string) => {
       .replace("Live hospitality experience", "Hospitality · In\u00a0production")
       .replace(/^Live website$/, "Live Casa Roca website")
       .replace(/\bIn production\b/g, "In\u00a0production")
-      .replace(/\bproduction preparation\b/g, "production\u00a0preparation")
+      .replace(/\bTesting & production preparation\b/g, "Testing\u00a0&\u00a0production preparation")
       .replaceAll("'", "\u2019");
   }
   return text
@@ -278,7 +278,9 @@ const nbHyphen = (text: string) =>
     .replace(/(\p{L})-(\p{L})/gu, "$1\u2011$2")
     .replace(/\b(NOM)-(\d+)/g, "$1\u2011$2")
     .replace(/(\S)—(\S)/g, "$1\u2060—\u2060$2")
-    .replace(/\bBoca del R(i|í)o\b/g, (m) => m.replaceAll(" ", "\u00a0"));
+    .replace(/\bBoca del R(i|í)o\b/g, (m) => m.replaceAll(" ", "\u00a0"))
+    .replace(/\bCiudad de México\b/g, "Ciudad\u00a0de\u00a0México")
+    .replace(/\bI will\b/g, "I\u00a0will");
 const splitParagraph = (text: string): string[] => {
   const markers = ["An anonymous identifier", "Un identificador anónimo"];
   for (const m of markers) {
@@ -404,7 +406,6 @@ const lensLabels = {
                       </div>
                     ))}
                   </div>
-                  <p class="ma-privacy-note ma-privacy-note-wide">{nbHyphen(caseStudyContent.confidentialityNote.body)}</p>
                 </>
               ) : isEngineeringCase ? (
                 <div class="ma-cycle-wrap">
@@ -502,6 +503,9 @@ const lensLabels = {
           <div class="ma-block pos-wide" data-ma-block>
             <h2 id="case-close-title">{closeCtaCopy.heading}</h2>
             <p class="ma-muted">{nbHyphen(closeCtaCopy.body)}</p>
+            {isEnterpriseCase && (
+              <p class="ma-privacy-note ma-privacy-note-plain">{nbHyphen(caseStudyContent.confidentialityNote.body)}</p>
+            )}
             <div class="ma-actions">
               <a class="hz-btn" href={contactHref}>{labels.talk}{"\u00a0"}<span class="arrow ma-nowrap" aria-hidden="true">→</span></a>
               <a class="hz-link" href={workHref}>{labels.work}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">→</span></a>
@@ -1122,7 +1126,7 @@ const lensLabels = {
                   </dd>
                 </div>
               </dl>
-              <p class="ma-meta-line">{locale === "es" ? "Respondo en menos de un día hábil (hora de Ciudad de México)." : "Replies within one business day (Mexico City time)."}</p>
+              <p class="ma-meta-line">{nbHyphen(locale === "es" ? "Respondo en menos de un día hábil (hora de Ciudad de México)." : "Replies within one business day (Mexico City time).")}</p>
               <details class="ma-contact-prompts">
                 <summary>{labels.contactBriefTitle}</summary>
                 <ol class="ma-list">{labels.contactBriefPrompts.map(([term, description]) => <li><div><strong>{term}</strong><span class="ma-muted">{nbHyphen(description ?? "")}</span></div></li>)}</ol>
@@ -1157,7 +1161,15 @@ const lensLabels = {
                 </label>
               </div>
               <label><span>{contactCopy.companyLabel}</span><input name="company" type="text" autocomplete="organization" /></label>
-              <label><span>{contactCopy.intentLabel}</span><select name="intent" required>{LEAD_INTENTS.map((intent) => <option value={intent}>{leadIntentLabels[intent]}</option>)}</select></label>
+              <label>
+                <span>{contactCopy.intentLabel}</span>
+                <span class="ma-select-wrap">
+                  <select name="intent" required>{LEAD_INTENTS.map((intent) => <option value={intent}>{leadIntentLabels[intent]}</option>)}</select>
+                  <svg class="ma-select-chevron" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true" focusable="false">
+                    <path d="M1 1.5L6 6.5L11 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+              </label>
               <fieldset aria-describedby="contact-path-help">
                 <legend>{contactCopy.preferredContactLabel}</legend>
                 <div class="radios">
