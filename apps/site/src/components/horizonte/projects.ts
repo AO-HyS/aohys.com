@@ -26,6 +26,7 @@ export type GhostKind =
 
 export interface HorizonteProject {
   contentId: string;
+  live: boolean;
   tint: string;
   texture: string;
   size: [number, number];
@@ -50,6 +51,7 @@ export const HORIZONTE_PASTELS = {
 export const HORIZONTE_PROJECTS: HorizonteProject[] = [
   {
     contentId: "case-study:the-barber-central",
+    live: false,
     tint: brandPastels.apricot,
     texture: "/images/proof/barber-central-salon-art.png",
     size: [326, 326],
@@ -70,6 +72,7 @@ export const HORIZONTE_PROJECTS: HorizonteProject[] = [
   },
   {
     contentId: "case-study:nutri-plan",
+    live: false,
     tint: brandPastels.olive,
     texture: "/images/proof/nutri-plan-hero-art.png",
     size: [316, 208],
@@ -90,6 +93,7 @@ export const HORIZONTE_PROJECTS: HorizonteProject[] = [
   },
   {
     contentId: "case-study:eteria",
+    live: true,
     tint: brandPastels.honey,
     texture: "/images/horizonte/lens-eteria.jpg",
     size: [1200, 630],
@@ -113,6 +117,7 @@ export const HORIZONTE_PROJECTS: HorizonteProject[] = [
   },
   {
     contentId: "case-study:casa-roca",
+    live: true,
     tint: brandPastels.lime,
     texture: "/images/proof/casa-roca-value-v2.jpg",
     size: [1432, 960],
@@ -136,6 +141,7 @@ export const HORIZONTE_PROJECTS: HorizonteProject[] = [
   },
   {
     contentId: "architecture",
+    live: true,
     tint: brandPastels.sand,
     texture: "/images/horizonte/lens-architecture.jpg",
     size: [1024, 1024],
