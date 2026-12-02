@@ -428,10 +428,18 @@ body {
   z-index: 0;
   -webkit-mask-image: linear-gradient(
     180deg,
-    var(--ink) 0 76%,
+    transparent 0,
+    var(--ink) 96px,
+    var(--ink) 76%,
     transparent 100%
   );
-  mask-image: linear-gradient(180deg, var(--ink) 0 76%, transparent 100%);
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0,
+    var(--ink) 96px,
+    var(--ink) 76%,
+    transparent 100%
+  );
 }
 [data-hz-hero][data-offscreen] .hz-daylight svg {
   animation-play-state: paused;
@@ -1032,7 +1040,7 @@ body {
   padding: 0 var(--gutter) var(--gap-out);
 }
 .hz-band-warm {
-  background: var(--paper-warm);
+  background: color-mix(in oklab, var(--olive) 12%, var(--paper));
 }
 .hz-section-statement {
   --gap-in: var(--gap-m);
@@ -1797,8 +1805,8 @@ body {
       var(--honey) 50%,
       var(--apricot)
     );
-    opacity: 0.72;
-    z-index: 0;
+    opacity: 1;
+    z-index: 2;
   }
   .hz-founder .desc {
     grid-column: 1 / -1;
@@ -1824,7 +1832,7 @@ body {
   .hz-career-line li::before {
     left: 1px;
     top: 4px;
-    z-index: 2;
+    z-index: 3;
   }
   .hz-paths {
     grid-template-columns: 1fr;

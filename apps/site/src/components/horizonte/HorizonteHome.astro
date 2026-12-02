@@ -37,7 +37,11 @@ const localizeHomeLabel = (text: string) => {
     .replace("Preview de producto", "Vista previa del producto")
     .replace("Sitio en producción", "Sitio de Casa Roca");
 };
-const deckCopy = home.deck.replaceAll("'", "\u2019");
+const nbLanding = (text: string) =>
+  text
+    .replace(/(\p{L})-(\p{L})/gu, "$1\u2011$2")
+    .replace(/\b(Desde|desde) (\d{4})\b/g, "$1\u00a0$2");
+const deckCopy = nbLanding(home.deck.replaceAll("'", "\u2019"));
 
 const projects = HORIZONTE_PROJECTS.flatMap((project) => {
   if (project.contentId === "architecture") {
@@ -285,8 +289,8 @@ const companyLabel = (company: string) => company.replace(/\s*\/\s*/g, "\u00a0/ 
             </a>
           </div>
           <div class="w-right">
-            <p class="purpose">{entry.project.short[locale]}</p>
-            <p class="contrib">{entry.outcome}</p>
+            <p class="purpose">{nbLanding(entry.project.short[locale])}</p>
+            <p class="contrib">{nbLanding(entry.outcome)}</p>
             <div class="links">
               <a class="hz-link" href={entry.href} data-vt-from={`#hz-orb-${entry.slug}`}>{entry.linkLabel}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">→</span></a>
               {entry.liveLinks.map((link) => (
@@ -321,7 +325,7 @@ const companyLabel = (company: string) => company.replace(/\s*\/\s*/g, "\u00a0/ 
   <div class="hz-head">
     <span class="hz-hairline" aria-hidden="true"></span>
     <h2 id="hz-career-title">{copy.careerHeading}</h2>
-    <p>{copy.careerIntro}</p>
+    <p>{nbLanding(copy.careerIntro)}</p>
   </div>
   <div class="hz-career">
     <ol class="hz-career-line" style={`--n:${career.length}`} data-hz-inview>
