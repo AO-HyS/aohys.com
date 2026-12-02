@@ -118,7 +118,7 @@ const closeCtaCopy = locale === "es"
 const releaseCycleSteps = locale === "es"
   ? [
       { label: "Alcance", title: "Intención y reglas", body: "Criterios escritos antes de editar.", owner: "Responsable: humano" },
-      { label: "Cambio", title: "PR acotado", body: "Lint, tipos y build en cada edición.", owner: "Responsable: agente + revisión" },
+      { label: "Cambio", title: "PR acotado", body: "Revisión estática, tipos y compilación en cada cambio.", owner: "Responsable: agente + revisión" },
       { label: "Evidencia", title: "Pruebas reales", body: "Navegador y pruebas de humo en la vista previa.", owner: "Responsable: verificador" },
       { label: "Publicación", title: "Promoción", body: "develop → main con reversión lista.", owner: "Responsable: aprobación humana" },
     ]
@@ -144,7 +144,7 @@ const workedReleaseExample = locale === "es"
 const enterpriseFlow = locale === "es"
   ? {
       scopeKicker: "Ejemplo anonimizado · Crédito y soporte",
-      scopeDomains: "Crédito · Salud · E-commerce · Despacho de emergencias",
+      scopeDomains: "Crédito · Salud · Comercio · Emergencias",
       domainsKicker: "Dónde corrió este trabajo · clientes anonimizados",
       domains: [
         { name: "Crédito y atención", work: "Revisión de correcciones de préstamos, acceso y roles para socios" },
@@ -204,15 +204,18 @@ const heroTitleParts = splitBrandTitle(variant.title);
 const localizeLabel = (text: string) => {
   if (locale !== "es") {
     return text
-      .replace("Live hospitality experience", "Hospitality · In production")
+      .replace("Live hospitality experience", "Hospitality · In\u00a0production")
       .replace(/^Live website$/, "Live Casa Roca website")
+      .replace(/\bIn production\b/g, "In\u00a0production")
+      .replace(/\bproduction preparation\b/g, "production\u00a0preparation")
       .replaceAll("'", "\u2019");
   }
   return text
-    .replace("Acercándose a producción", "Próximamente en producción")
-    .replace("Testing y preparación para producción", "Pruebas y preparación para producción")
+    .replace("Acercándose a producción", "Próximamente en\u00a0producción")
+    .replace("Testing y preparación para producción", "Pruebas y preparación para\u00a0producción")
     .replace("Testing y preparación", "Pruebas y preparación")
-    .replace("Experiencia de hospitalidad en producción", "Hospitalidad · En producción")
+    .replace("Experiencia de hospitalidad en producción", "Hospitalidad · En\u00a0producción")
+    .replace(/\bEn producción\b/g, "En\u00a0producción")
     .replace("Landing ETERIA en producción", "Sitio público de ETERIA")
     .replace("Preview de producto", "Vista previa del producto")
     .replace("Preview de desarrollo", "Vista previa de desarrollo")
@@ -221,7 +224,23 @@ const localizeLabel = (text: string) => {
     .replace("Revisar el source", "Revisar el código")
     .replace(/^Release Train$/, "Tren de entregas")
     .replace(/^Environment Contract$/, "Contrato de entorno")
-    .replace(/^Public Content Graph$/, "Grafo de contenido público");
+    .replace(/^Public Content Graph$/, "Grafo de contenido público")
+    .replace(/^Production Deployment$/, "Despliegue a producción")
+    .replace(/^Code review$/, "Revisión de código")
+    .replace(/\btype checks\b/g, "verificación de tipos")
+    .replace(/\bContexto de stakeholders\b/g, "Contexto de negocio y equipo")
+    .replace(/\bfeedback de stakeholders\b/g, "retroalimentación de negocio y equipo")
+    .replace(/\bFeedback de producción\b/g, "Señales de producción")
+    .replace(/\bentornos de coding\b/g, "entornos de programación")
+    .replace(/\bno open source ni template comercial\b/g, "no código abierto ni plantilla comercial")
+    .replace(/\bUn build verde\b/g, "Una compilación en verde")
+    .replace(/\blinting\b/g, "revisión estática")
+    .replace(/\bchecks de producción\b/g, "verificaciones de producción")
+    .replace(/\bRollout incremental\b/g, "Despliegue incremental")
+    .replace(/\bplaybook operativo\b/g, "guía operativa")
+    .replace(/\bBrief de producto\b/g, "Resumen de producto")
+    .replace(/\bweb app\b/g, "aplicación web")
+    .replace(/\bno solo\b/g, "no\u00a0solo");
 };
 const caseFigureCaption = (() => {
   if (isEteriaCase) {
@@ -258,10 +277,9 @@ const resumeProjectCaseMap: Record<string, ContentId> = {
 const isFounderCompany = (company: string) => /^ao\s*hys\b/i.test(company.trim());
 const nbHyphen = (text: string) =>
   text
-    .replace(
-      /\b(patient-care|e-commerce|E-commerce|NOM-004|NOM-024|Server-side|Role-based|Event-business)\b/g,
-      (m) => m.replace("-", "\u2011"),
-    )
+    .replace(/(\p{L})-(\p{L})/gu, "$1\u2011$2")
+    .replace(/\b(NOM)-(\d+)/g, "$1\u2011$2")
+    .replace(/(\S)—(\S)/g, "$1\u2060—\u2060$2")
     .replace(/\bBoca del R(i|í)o\b/g, (m) => m.replaceAll(" ", "\u00a0"));
 const splitParagraph = (text: string): string[] => {
   const markers = ["An anonymous identifier", "Un identificador anónimo"];
@@ -296,7 +314,7 @@ const lensLabels = {
 {isHome ? (
   <HorizonteHome locale={locale} contentId={String(id)} />
 ) : (
-  <div class="ma" data-ma data-page={isResume ? "resume" : isContact ? "contact" : isPractice ? "practice" : node.type}>
+  <div class="ma" data-ma data-page={isResume ? "resume" : isContact ? "contact" : isPractice ? "practice" : isArchitecture ? "architecture" : isWorkIndex ? "work" : node.type}>
     <svg class="ma-line" aria-hidden="true" focusable="false"></svg>
 
     {isCaseStudy && caseStudyContent && caseMedia ? (
@@ -489,12 +507,12 @@ const lensLabels = {
         <section class="ma-hero ma-hero-compact ma-grid solo" aria-labelledby="work-title" data-case-study-index-content-id={id}>
           <div class="ma-hero-text" data-ma-block>
             <p class="ma-kicker" data-ma-node="before">{labels.workArchive}</p>
-            <h1 id="work-title">{caseStudyIndexContent.heading}</h1>
-            <p class="ma-lede">{caseStudyIndexContent.intro}</p>
+            <h1 id="work-title">{nbHyphen(caseStudyIndexContent.heading)}</h1>
+            <p class="ma-lede">{nbHyphen(caseStudyIndexContent.intro)}</p>
           </div>
           <MaLens photos={HORIZONTE_PROJECTS} locale={locale} label={lensLabels.work} />
         </section>
-        <section class="ma-section ma-section-tight ma-grid" aria-label={labels.workArchive}>
+        <section class="ma-section ma-section-tight ma-work-section ma-grid" aria-label={labels.workArchive}>
           <div class="ma-block pos-wide" data-ma-block>
             <ol class="hz-work hz-work-archive">
               {caseStudyIndexContent.entries.map((entry, idx) => {
@@ -504,12 +522,47 @@ const lensLabels = {
                 const isStructuredCard = entry.contentId === "case-study:engineering-practice" || entry.contentId === "case-study:enterprise-systems";
                 const slug = String(entry.contentId).replace("case-study:", "");
                 const rowTint = project?.tint ?? pastel(idx);
+                const statusParts = localizeLabel(entry.statusLabel).split(" · ");
                 return (
                   <li class="hz-work-row" data-content-id={entry.contentId} style={`--row-tint:${rowTint}`}>
+                    <div class="w-axis">
+                      <span
+                        class="hz-meta hz-meta-tinted hz-meta-stack"
+                        data-ma-node="before"
+                        data-ma-size="minor"
+                        data-ma-color={rowTint}
+                      >
+                        <span class="hz-meta-dot" aria-hidden="true"></span>
+                        <span class="hz-meta-segs">
+                          {statusParts.map((part, pIdx) => (
+                            <span class="hz-meta-seg">
+                              {nbHyphen(part)}{pIdx < statusParts.length - 1 && <span class="hz-meta-sep" aria-hidden="true">{" ·"}</span>}
+                            </span>
+                          ))}
+                        </span>
+                      </span>
+                    </div>
+                    <div class="w-body">
+                      <h2 class="ma-index-title">{nbHyphen(cleanDisplayTitle(entry.title))}</h2>
+                      <p class="contrib">{nbHyphen(entry.summary)}</p>
+                      <div class="links">
+                        <a class="hz-link" href={entry.path} data-vt-from={`#hz-orb-${slug}`} aria-label={`${hz.readCase}: ${entry.title}`}>
+                          {hz.readCase}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">→</span>
+                        </a>
+                      </div>
+                    </div>
                     <div class="w-plate">
-                      <a class={`hz-plate${isStructuredCard ? " hz-plate-structured" : ""}`} href={entry.path} id={`hz-orb-${slug}`} style={`--tint:${rowTint}`} data-vt-from={`#hz-orb-${slug}`} aria-label={entry.title}>
+                      <a
+                        class={`hz-plate${isStructuredCard ? " hz-plate-structured" : ""}`}
+                        href={entry.path}
+                        id={`hz-orb-${slug}`}
+                        style={`--tint:${rowTint}`}
+                        data-vt-from={`#hz-orb-${slug}`}
+                        tabindex="-1"
+                        aria-hidden="true"
+                      >
                         {entry.contentId === "case-study:engineering-practice" ? (
-                          <div class="hz-plate-card" aria-hidden="true">
+                          <div class="hz-plate-card">
                             <span class="hz-plate-kicker">{locale === "es" ? "Ciclo de entrega" : "Delivery cycle"}</span>
                             <ol class="hz-plate-steps">
                               {releaseCycleSteps.map((step, i) => (
@@ -518,22 +571,22 @@ const lensLabels = {
                             </ol>
                           </div>
                         ) : entry.contentId === "case-study:enterprise-systems" ? (
-                          <div class="hz-plate-card" aria-hidden="true">
+                          <div class="hz-plate-card">
                             <span class="hz-plate-kicker">{enterpriseFlow.scopeKicker}</span>
-                            <p class="hz-plate-before">{locale === "es" ? "Antes: hojas de cálculo y correos aislados" : "Before: spreadsheets & scattered handoffs"}</p>
-                            <p class="hz-plate-after">{locale === "es" ? "→ Flujo validado con aprobación por rol y auditoría" : "→ Validated in-app review with role audit trail"}</p>
-                            <span class="hz-plate-meta">{enterpriseFlow.scopeDomains}</span>
+                            <p class="hz-plate-before">{nbHyphen(locale === "es" ? "Antes: hojas de cálculo y correos aislados" : "Before: spreadsheets & scattered handoffs")}</p>
+                            <p class="hz-plate-after">{nbHyphen(locale === "es" ? "→ Flujo validado con aprobación por rol y auditoría" : "→ Validated in-app review with role audit trail")}</p>
+                            <span class="hz-plate-meta">{nbHyphen(enterpriseFlow.scopeDomains)}</span>
                           </div>
                         ) : (
-                          <img src={media.src} alt="" loading="eager" decoding="sync" />
+                          <img
+                            class={entry.contentId === "case-study:nutri-plan" ? "hz-plate-left" : undefined}
+                            src={media.src}
+                            alt=""
+                            loading="eager"
+                            decoding="sync"
+                          />
                         )}
                       </a>
-                    </div>
-                    <div class="w-body">
-                      <span class="hz-meta hz-meta-tinted"><span class="hz-meta-dot" aria-hidden="true"></span>{localizeLabel(entry.statusLabel)}</span>
-                      <h2 class="ma-index-title">{cleanDisplayTitle(entry.title)}</h2>
-                      <p class="contrib">{entry.summary}</p>
-                      <div class="links"><a class="hz-link" href={entry.path} data-vt-from={`#hz-orb-${slug}`} aria-label={`${hz.readCase}: ${entry.title}`}>{hz.readCase} <span aria-hidden="true">→</span></a></div>
                     </div>
                   </li>
                 );
@@ -541,83 +594,115 @@ const lensLabels = {
             </ol>
           </div>
         </section>
-        <section class="ma-section ma-grid ma-close" aria-labelledby="work-close-title">
-          <div class="ma-block pos-wide" data-ma-block>
-            <h2 id="work-close-title">{closeCtaCopy.heading}</h2>
-            <p class="ma-muted">{closeCtaCopy.body}</p>
-            <div class="ma-actions">
-              <a class="hz-btn" href={contactHref}>{labels.talk} <span class="arrow" aria-hidden="true">→</span></a>
-              <a class="hz-link" href={getLocalizedPath("resume", locale)}>{labels.about} <span aria-hidden="true">→</span></a>
+        <section class="ma-section ma-band-warm ma-close ma-close-borderless" aria-labelledby="work-close-title">
+          <div class="ma-grid">
+            <div class="ma-block pos-wide" data-ma-block>
+              <h2 id="work-close-title" data-ma-node="before" data-ma-active="true" data-ma-color={pastel(0)}>{closeCtaCopy.heading}</h2>
+              <p class="ma-muted">{nbHyphen(closeCtaCopy.body)}</p>
+              <div class="ma-actions">
+                <a class="hz-btn" href={contactHref}>{labels.talk}{"\u00a0"}<span class="arrow ma-nowrap" aria-hidden="true">→</span></a>
+                <a class="hz-link" href={getLocalizedPath("resume", locale)}>{labels.about}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">→</span></a>
+              </div>
             </div>
           </div>
         </section>
       </>
     ) : isPractice && practiceContent ? (
       <>
-        <section class="ma-hero ma-grid solo" aria-labelledby="practice-title" data-practice-content-id={id}>
+        <section class="ma-hero ma-hero-compact ma-grid solo" aria-labelledby="practice-title" data-practice-content-id={id}>
           <div class="ma-hero-text" data-ma-block>
             <p class="ma-kicker" data-ma-node="before">{labels.practice}</p>
-            <h1 id="practice-title">{practiceContent.heading}</h1>
-            <p class="ma-lede">{practiceContent.deck}</p>
+            <h1 id="practice-title">{nbHyphen(localizeLabel(practiceContent.heading))}</h1>
+            <p class="ma-lede">{nbHyphen(practiceContent.deck)}</p>
             <div class="ma-actions">
-              <a class="hz-btn" href={contactHref}>{labels.talk} <span class="arrow" aria-hidden="true">→</span></a>
-              {secondaryRouteActions.map((action) => <a class="hz-link" href={action.href}>{action.label} <span aria-hidden="true">→</span></a>)}
-            </div>
-            <div class="ma-jumps-wrap">
-              <span class="ma-kicker">{locale === "es" ? "En esta página" : "On this page"}</span>
-              <nav class="ma-jumps" aria-label={locale === "es" ? "En esta página" : "On this page"}>
-                {practiceContent.services.map((service) => (
-                  <a href={`#${service.id}`}>{service.title}</a>
-                ))}
-                <a href="#practice-process-title">{locale === "es" ? "Cómo trabajo" : "Process"}</a>
-              </nav>
+              <a class="hz-btn" href={contactHref}>{labels.talk}{"\u00a0"}<span class="arrow ma-nowrap" aria-hidden="true">→</span></a>
+              {secondaryRouteActions.map((action) => <a class="hz-link" href={action.href}>{action.label}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">→</span></a>)}
             </div>
           </div>
           <MaLens photos={[PAGE_LENS_PHOTOS.practice]} locale={locale} />
         </section>
+        <nav class="ma-grid ma-resume-jumps-bar" aria-label={locale === "es" ? "En esta página" : "On this page"}>
+          <div class="pos-wide">
+            <div class="ma-resume-jumps">
+              {practiceContent.services.map((service) => (
+                <a href={`#${service.id}`}>{service.title}</a>
+              ))}
+              <a href="#practice-process-title">{locale === "es" ? "Cómo trabajo" : "Process"}</a>
+            </div>
+          </div>
+        </nav>
         {practiceContent.services.map((service, index) => {
           const proof = practiceProofCases[index];
           return (
             <section class="ma-section ma-grid" id={service.id} aria-labelledby={`${service.id}-title`}>
               <div class="ma-block pos-wide" data-ma-block>
-                <h2 id={`${service.id}-title`} data-ma-node="before" data-ma-color={pastel(index)}>{service.title}</h2>
-                <div class="ma-service-grid">
-                  <div><h3>{labels.serviceFit}</h3><p>{service.problem}</p></div>
-                  <div><h3>{labels.serviceResult}</h3><p>{service.result}</p></div>
-                  <div><h3>{labels.serviceCollaboration}</h3><p>{service.engagement}</p></div>
-                </div>
+                <h2 id={`${service.id}-title`} data-ma-node="before" data-ma-color={pastel(index)}>{nbHyphen(service.title)}</h2>
+                <dl class="ma-kv-list">
+                  <div class="ma-kv-row">
+                    <dt>{labels.serviceFit}</dt>
+                    <dd>{nbHyphen(localizeLabel(service.problem))}</dd>
+                  </div>
+                  <div class="ma-kv-row">
+                    <dt>{labels.serviceResult}</dt>
+                    <dd>{nbHyphen(localizeLabel(service.result))}</dd>
+                  </div>
+                  <div class="ma-kv-row">
+                    <dt>{labels.serviceCollaboration}</dt>
+                    <dd>{nbHyphen(localizeLabel(service.engagement))}</dd>
+                  </div>
+                  <div class="ma-kv-row ma-kv-row-bullets">
+                    <dt>{labels.serviceOutputs}</dt>
+                    <dd>
+                      <ul class="ma-bullets ma-bullets-cols">
+                        {service.deliverables.map((item) => <li>{nbHyphen(localizeLabel(item))}</li>)}
+                      </ul>
+                    </dd>
+                  </div>
+                </dl>
                 {index === 0 && (
-                  <figure class="ma-frame ma-practice-proof">
+                  <figure class="ma-practice-proof">
                     <img src="/images/proof/barber-central-live-hero.png" width="1280" height="700" alt={locale === "es" ? "Captura en producción de Central Belleza (marca pública de The Barber Central) mostrando agenda, reservas y WhatsApp." : "Live capture of Central Belleza (public brand of The Barber Central) showing booking, schedule, and WhatsApp flow."} loading="eager" decoding="sync" />
                     <figcaption>
-                      <span>{locale === "es" ? "Central Belleza (marca pública de The Barber Central): reservas, agenda y WhatsApp en una sola interfaz." : "Central Belleza (public brand of The Barber Central): booking, schedule, and WhatsApp in one live system."}</span>
+                      {nbHyphen(locale === "es" ? "Central Belleza (marca pública de The Barber Central): reservas, agenda y WhatsApp en una sola interfaz." : "Central Belleza (public brand of The Barber Central): booking, schedule, and WhatsApp in one live system.")}
                     </figcaption>
                   </figure>
                 )}
-                <p class="ma-meta-line" aria-label={labels.serviceOutputs}>{service.deliverables.join("\u00a0· ")}</p>
                 {proof && (
-                  <div class="ma-links">
-                    <a class="hz-link hz-link-inline" href={getLocalizedPath(proof.id, locale)}>{proof.label} <span class="ma-nowrap" aria-hidden="true">→</span></a>
+                  <div class="ma-links ma-axis-indent">
+                    <a class="hz-link hz-link-inline" href={getLocalizedPath(proof.id, locale)}>
+                      {nbHyphen(proof.label)}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">→</span>
+                    </a>
                   </div>
                 )}
               </div>
             </section>
           );
         })}
-        <section class="ma-section ma-grid" aria-labelledby="practice-process-title">
-          <div class="ma-block pos-wide" data-ma-block>
-            <h2 id="practice-process-title" data-ma-node="before" data-ma-color={pastel(1)}>{practiceContent.processHeading}</h2>
-            <ol class="ma-list">{practiceContent.process.map((step) => <li><div><h3>{step.label}</h3><p>{step.text}</p></div></li>)}</ol>
+        <section class="ma-section ma-band-warm" aria-labelledby="practice-process-title">
+          <div class="ma-grid">
+            <div class="ma-block pos-wide" data-ma-block>
+              <h2 id="practice-process-title" data-ma-node="before" data-ma-active="true" data-ma-color={pastel(1)}>{practiceContent.processHeading}</h2>
+              <ol class="ma-contrib-grid" data-count={practiceContent.process.length} data-rows="2" data-hz-inview>
+                {practiceContent.process.map((step) => (
+                  <li>
+                    <h3>{nbHyphen(localizeLabel(step.label))}</h3>
+                    <p>{nbHyphen(localizeLabel(step.text))}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
         </section>
-        <section class="ma-section ma-grid" aria-labelledby="practice-deliverables-title">
+        <section class="ma-section ma-grid ma-close ma-close-borderless" aria-labelledby="practice-deliverables-title">
           <div class="ma-block pos-wide" data-ma-block>
-            <h2 id="practice-deliverables-title" data-ma-node="before" data-ma-color={pastel(2)}>{practiceContent.deliverablesHeading}</h2>
-            <p class="ma-meta-line">{practiceContent.deliverables.join("\u00a0· ")}</p>
+            <h2 id="practice-deliverables-title" data-ma-node="before" data-ma-color={pastel(2)}>{nbHyphen(localizeLabel(practiceContent.deliverablesHeading))}</h2>
+            <ul class="ma-bullets ma-bullets-cols">
+              {practiceContent.deliverables.map((item) => <li>{nbHyphen(localizeLabel(item))}</li>)}
+            </ul>
             <div class="ma-actions">
-              <a class="hz-btn" href={contactHref}>{labels.talk} <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="hz-btn" href={contactHref}>{labels.talk}{"\u00a0"}<span class="arrow ma-nowrap" aria-hidden="true">→</span></a>
               {practiceContent.relatedContentIds.map((contentId) => (
-                <a class="hz-link" href={getLocalizedPath(contentId, locale)}>{contentId === "architecture" ? labels.architecture : labels.work} <span aria-hidden="true">→</span></a>
+                <a class="hz-link" href={getLocalizedPath(contentId, locale)}>{contentId === "architecture" ? labels.architecture : labels.work}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">→</span></a>
               ))}
             </div>
           </div>
@@ -625,73 +710,120 @@ const lensLabels = {
       </>
     ) : isArchitecture && architectureContent ? (
       <>
-        <section class="ma-hero ma-grid" aria-labelledby="architecture-title" data-architecture-content-id={id} style={`--tint:${HORIZONTE_PROJECTS.find((p) => p.contentId === "architecture")?.tint ?? HORIZONTE_PASTELS.honey}`}>
+        <section class="ma-hero ma-hero-compact ma-grid solo" aria-labelledby="architecture-title" data-architecture-content-id={id} style={`--tint:${HORIZONTE_PROJECTS.find((p) => p.contentId === "architecture")?.tint ?? HORIZONTE_PASTELS.honey}`}>
           <div class="ma-hero-text" data-ma-block>
             <p class="ma-kicker" data-ma-node="before">{labels.architecture}</p>
-            <h1 id="architecture-title">{architectureContent.heading}</h1>
-            <p class="ma-lede">{architectureContent.deck}</p>
+            <h1 id="architecture-title">{nbHyphen(architectureContent.heading)}</h1>
+            <p class="ma-lede">{nbHyphen(localizeLabel(architectureContent.deck))}</p>
             <div class="ma-actions">
-              <a class="hz-btn" href={contactHref}>{labels.talk} <span class="arrow" aria-hidden="true">→</span></a>
-              <a class="hz-link" href={getLocalizedPath("case-study:engineering-practice", locale)}>{hz.buildAgents} <span aria-hidden="true">→</span></a>
+              <a class="hz-btn" href={contactHref}>{labels.talk}{"\u00a0"}<span class="arrow ma-nowrap" aria-hidden="true">→</span></a>
+              <a class="hz-link" href={getLocalizedPath("case-study:engineering-practice", locale)}>{hz.buildAgents}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">→</span></a>
               <a class="ma-cue" href="#architecture-system">{locale === "es" ? "Ver las seis etapas" : "See the six stages"}</a>
             </div>
           </div>
-          <MaLens photos={[PAGE_LENS_PHOTOS.architecture]} locale={locale} class="wide" />
+          <MaLens photos={[PAGE_LENS_PHOTOS.architecture]} locale={locale} />
         </section>
 
         <section class="ma-section ma-grid" id="architecture-system" aria-labelledby="system-map-title">
           <div class="ma-block pos-wide" data-ma-block>
-            <h2 id="system-map-title" data-ma-node="before" data-ma-color={pastel(0)}>{architectureContent.systemHeading}</h2>
-            <p>{architectureContent.systemBody}</p>
-            <p class="ma-kicker ma-cycle-label">{locale === "es" ? "Puntos de control de entrega" : "Delivery checkpoints"}</p>
+            <h2 id="system-map-title" data-ma-node="before" data-ma-color={pastel(0)}>{nbHyphen(architectureContent.systemHeading)}</h2>
+            <p>{nbHyphen(localizeLabel(architectureContent.systemBody))}</p>
+            <ol class="ma-stages">
+              {architectureContent.layers.map((layer, i) => {
+                const techs = layer.technologies
+                  .map((t) => localizeLabel(t))
+                  .filter((t) => t.trim().toLowerCase() !== layer.label.trim().toLowerCase());
+                return (
+                  <li class="ma-stage" data-layer={layer.id}>
+                    <div class="ma-stage-meta">
+                      <span
+                        class="hz-num"
+                        data-ma-node="before"
+                        data-ma-size="minor"
+                        data-ma-color={pastel(i)}
+                      >{String(i + 1).padStart(2, "0")}</span>
+                    </div>
+                    <div class="ma-stage-body">
+                      <h3>{nbHyphen(localizeLabel(layer.label))}</h3>
+                      <p>{nbHyphen(localizeLabel(layer.body))}</p>
+                      {techs.length > 0 && (
+                        <div class="ma-stage-techs-wrap">
+                          <ul class="ma-stage-techs">
+                            {techs.map((tech) => <li>{nbHyphen(tech)}</li>)}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            <h3 class="ma-kicker ma-cycle-label">{locale === "es" ? "Puntos de control de entrega" : "Delivery checkpoints"}</h3>
             <ol class="ma-cycle" data-hz-inview aria-label={locale === "es" ? "Puntos de control de entrega" : "Delivery checkpoints"}>
               {releaseCycleSteps.map((step, i) => (
                 <li style={`--step-tint:${pastel(i)}`}>
                   <span class="ma-kicker">{step.label}</span>
-                  <h3>{step.title}</h3>
-                  <p>{step.body}</p>
-                  <span class="ma-cycle-owner">{step.owner}</span>
+                  <h3>{nbHyphen(step.title)}</h3>
+                  <p>{nbHyphen(step.body)}</p>
+                  <span class="ma-cycle-owner">{nbHyphen(step.owner)}</span>
                 </li>
-              ))}
-            </ol>
-            <ol class="ma-list">
-              {architectureContent.layers.map((layer) => (
-                <li data-layer={layer.id}><div><h3>{layer.label}</h3><p>{layer.body}</p><p class="ma-meta-line">{layer.technologies.join(" · ")}</p></div></li>
               ))}
             </ol>
           </div>
         </section>
 
-        <section class="ma-section ma-grid" aria-labelledby="tradeoffs-title">
-          <div class="ma-block pos-wide" data-ma-block>
-            <h2 id="tradeoffs-title" data-ma-node="before" data-ma-color={pastel(1)}>{architectureContent.tradeoffsHeading}</h2>
-            <div class="ma-service-grid">
-              {architectureContent.tradeoffs.map((tradeoff) => (
-                <div><h3>{tradeoff.title}</h3><p>{tradeoff.reason}</p><p class="ma-muted">{tradeoff.result}</p></div>
-              ))}
+        <section class="ma-section ma-band-warm" aria-labelledby="tradeoffs-title">
+          <div class="ma-grid">
+            <div class="ma-block pos-wide" data-ma-block>
+              <h2 id="tradeoffs-title" data-ma-node="before" data-ma-active="true" data-ma-color={pastel(1)}>{nbHyphen(architectureContent.tradeoffsHeading)}</h2>
+              <ol class="ma-contrib-grid ma-tradeoffs-grid" data-count={architectureContent.tradeoffs.length} data-hz-inview>
+                {architectureContent.tradeoffs.map((tradeoff) => (
+                  <li>
+                    <h3>{nbHyphen(localizeLabel(tradeoff.title))}</h3>
+                    <p class="ma-tradeoff-reason">{nbHyphen(localizeLabel(tradeoff.reason))}</p>
+                    <p class="ma-tradeoff-result">{nbHyphen(localizeLabel(tradeoff.result))}</p>
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
         </section>
 
-        <section class="ma-section ma-grid" aria-labelledby="architecture-notes-title">
+        <section class="ma-section ma-grid ma-arch-notes-section" aria-labelledby="architecture-notes-title">
           <div class="ma-block pos-wide" data-ma-block>
             <h2 id="architecture-notes-title" data-ma-node="before" data-ma-color={pastel(2)}>{labels.architectureNotes}</h2>
-            <p class="ma-muted">{labels.architectureNotesIntro}</p>
-            <ol class="ma-list">
+            <p class="ma-muted">{nbHyphen(localizeLabel(labels.architectureNotesIntro))}</p>
+            <dl class="ma-kv-list ma-kv-list-closed">
               {architectureContent.sections.map((section) => (
-                <li><div><h3>{section.title}</h3><p>{section.body}</p>{section.links && <div class="ma-links">{section.links.map((link) => <a class="hz-link" href={link.href}>{localizeLabel(link.label)} <span aria-hidden="true">↗</span></a>)}</div>}</div></li>
+                <div class="ma-kv-row">
+                  <dt>{nbHyphen(localizeLabel(section.title))}</dt>
+                  <dd>
+                    <p>{nbHyphen(localizeLabel(section.body))}</p>
+                    {section.links && (
+                      <div class="ma-links ma-kv-links">
+                        {section.links.map((link) => (
+                          <a class="hz-link" href={link.href}>{localizeLabel(link.label)}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">↗</span></a>
+                        ))}
+                      </div>
+                    )}
+                  </dd>
+                </div>
               ))}
-            </ol>
+            </dl>
           </div>
         </section>
 
-        <section class="ma-section ma-grid ma-close" aria-labelledby="architecture-sources-title">
+        <section class="ma-section ma-grid ma-close ma-close-borderless" aria-labelledby="architecture-sources-title">
           <div class="ma-block pos-wide" data-ma-block>
             <h2 id="architecture-sources-title" data-ma-node="before" data-ma-color={pastel(0)}>{localizeLabel(architectureContent.sourceLabel)}</h2>
-            <div class="ma-source-grid">{architectureContent.sourceLinks.map((link) => <a class="hz-link" href={link.href}>{localizeLabel(link.label)} <span aria-hidden="true">↗</span></a>)}</div>
-            <p class="ma-privacy-note ma-privacy-note-plain">{architectureContent.boundaryNote}</p>
+            <div class="ma-links ma-source-links">
+              {architectureContent.sourceLinks.map((link) => (
+                <a class="hz-link" href={link.href}>{localizeLabel(link.label)}{"\u00a0"}<span class="ma-nowrap" aria-hidden="true">↗</span></a>
+              ))}
+            </div>
+            <p class="ma-privacy-note ma-privacy-note-plain">{nbHyphen(localizeLabel(architectureContent.boundaryNote))}</p>
             <div class="ma-actions">
-              <a class="hz-btn" href={contactHref}>{labels.talk} <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="hz-btn" href={contactHref}>{labels.talk}{"\u00a0"}<span class="arrow ma-nowrap" aria-hidden="true">→</span></a>
             </div>
           </div>
         </section>
