@@ -104,6 +104,9 @@ export function mountMaLens(el: HTMLElement) {
           tr = null;
           nextAt = now - start + 5200;
           el.style.setProperty("--tint", images[current]!.tint);
+          if (images[current]?.alt) {
+            el.setAttribute("aria-label", images[current]!.alt);
+          }
         }
       } else {
         a = b = current;
@@ -154,13 +157,36 @@ export function mountMaLens(el: HTMLElement) {
     if (!raf && running()) raf = requestAnimationFrame(frame);
   };
 
+  function setLabel(alt: string | undefined) {
+    if (alt && el.getAttribute("aria-label") !== alt) {
+      el.setAttribute("aria-label", alt);
+    }
+  }
+
+  function syncCurrentLabel() {
+    const active = images[current];
+    setLabel(active?.alt);
+  }
+
+  function restoreFallbackLabel() {
+    const first = images[0];
+    setLabel(first?.alt);
+  }
+
   function startGL() {
     if (lens || !motionOK() || !glCanvas) return;
     lens = createLens(glCanvas, {
-      onLost: () => el.setAttribute("data-gl", "off"),
-      onRestored: kick,
+      onLost: () => {
+        el.setAttribute("data-gl", "off");
+        restoreFallbackLabel();
+      },
+      onRestored: () => {
+        syncCurrentLabel();
+        kick();
+      },
     });
     if (!lens) return;
+    syncCurrentLabel();
     resize();
     images.forEach((image, i) => {
       const img = new Image();
@@ -200,6 +226,7 @@ export function mountMaLens(el: HTMLElement) {
       lens?.destroy();
       lens = null;
       el.setAttribute("data-gl", "off");
+      restoreFallbackLabel();
     }
   });
 

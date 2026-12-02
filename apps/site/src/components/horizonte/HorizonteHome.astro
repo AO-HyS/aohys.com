@@ -22,6 +22,23 @@ const resume = getResumePageContent(locale);
 const outcomes = new Map(home.selectedOutcomes.map((outcome) => [String(outcome.contentId), outcome]));
 const architecture = getLocaleVariant("architecture", locale);
 
+const localizeHomeLabel = (text: string) => {
+  if (locale !== "es") {
+    return text
+      .replace("Live hospitality experience", "Hospitality · In production")
+      .replace("Live website", "Live Casa Roca website");
+  }
+  return text
+    .replace("Acercándose a producción", "Próximamente en producción")
+    .replace("Testing y preparación para producción", "Pruebas y preparación para producción")
+    .replace("Experiencia de hospitalidad en producción", "Hospitalidad · En producción")
+    .replace("Landing ETERIA en producción", "Sitio público de ETERIA")
+    .replace("Preview de desarrollo", "Vista previa de desarrollo")
+    .replace("Preview de producto", "Vista previa del producto")
+    .replace("Sitio en producción", "Sitio de Casa Roca");
+};
+const deckCopy = home.deck.replaceAll("'", "\u2019");
+
 const projects = HORIZONTE_PROJECTS.flatMap((project) => {
   if (project.contentId === "architecture") {
     return [{
@@ -42,12 +59,12 @@ const projects = HORIZONTE_PROJECTS.flatMap((project) => {
   const liveLinks = (detail?.publicEvidence ?? [])
     .filter((evidence) => /^https?:\/\//.test(evidence.href))
     .slice(0, 1)
-    .map((evidence) => ({ label: evidence.label, href: evidence.href }));
+    .map((evidence) => ({ label: localizeHomeLabel(evidence.label), href: evidence.href }));
   return [{
     project,
     slug: project.contentId.replace("case-study:", ""),
     name: outcome.title,
-    status: outcome.label,
+    status: localizeHomeLabel(outcome.label),
     href: outcome.path,
     outcome: outcome.outcome,
     role: outcome.role,
@@ -78,9 +95,11 @@ const stageData = {
 };
 const stageJson = JSON.stringify(stageData).replaceAll("<", "\\u003c");
 
-const founder = resume.experience.find((job) => job.company === "AOHYS");
+const isFounderCompany = (company: string) => /^ao\s*hys\b/i.test(company.trim());
+const founder = resume.experience.find((job) => isFounderCompany(job.company));
 const career = resume.experience.filter((job) => job !== founder).slice().reverse();
 const periodLabel = (period: string) => period.replace(" - ", " – ");
+const companyLabel = (company: string) => company.replace(/\s*\/\s*/g, "\u00a0/ ");
 ---
 
 <section class="hz-hero" aria-labelledby="hz-title" data-home-content-id={contentId} data-hz-hero>
@@ -160,10 +179,10 @@ const periodLabel = (period: string) => period.replace(" - ", " – ");
     <div class="hz-lens" data-gl="off" data-hz-lens>
       <div class="hz-lens-dom">
         <div class="layer" style={fitStyle(first.project)}>
-          <img src={first.project.texture} alt={first.project.alt[locale]} data-i="0" fetchpriority="high" decoding="async" />
+          <img src={first.project.texture} alt={first.project.alt[locale]} width={first.project.size[0]} height={first.project.size[1]} data-i="0" fetchpriority="high" decoding="async" />
         </div>
         <div class="layer incoming" style={fitStyle(second.project)}>
-          <img src={second.project.texture} alt="" data-i="1" loading="lazy" decoding="async" />
+          <img src={second.project.texture} alt="" width={second.project.size[0]} height={second.project.size[1]} data-i="1" loading="lazy" decoding="async" />
         </div>
         <span class="shine" aria-hidden="true"></span>
       </div>
@@ -205,8 +224,8 @@ const periodLabel = (period: string) => period.replace(" - ", " – ");
   <script is:inline type="application/json" data-hz-stage-data set:html={stageJson}></script>
 </section>
 
-<section class="hz-section" aria-label={copy.homeTitle}>
-  <p class="hz-statement">{home.deck}</p>
+<section class="hz-section hz-section-statement" aria-label={copy.homeTitle}>
+  <p class="hz-statement">{deckCopy}</p>
 </section>
 
 <section class="hz-section" id="trabajo" aria-labelledby="hz-work-title">
@@ -223,9 +242,16 @@ const periodLabel = (period: string) => period.replace(" - ", " – ");
           <span class="hz-meta">{entry.status}</span>
         </div>
         <div class="w-axis">
-          <span class="hz-orb hz-fit" id={`hz-orb-${entry.slug}`} style={`--tint:${entry.project.tint};${fitStyle(entry.project)}`}>
-            <img src={entry.project.texture} alt="" loading="lazy" decoding="async" />
-          </span>
+          <a
+            class="hz-orb-link"
+            href={entry.href}
+            data-vt-from={`#hz-orb-${entry.slug}`}
+            aria-label={`${entry.name} — ${entry.linkLabel}`}
+          >
+            <span class="hz-orb hz-fit" id={`hz-orb-${entry.slug}`} style={`--tint:${entry.project.tint};${fitStyle(entry.project)}`}>
+              <img src={entry.project.texture} alt="" width={entry.project.size[0]} height={entry.project.size[1]} decoding="async" />
+            </span>
+          </a>
         </div>
         <div class="w-right">
           <p class="purpose">{entry.project.short[locale]}</p>
@@ -245,7 +271,6 @@ const periodLabel = (period: string) => period.replace(" - ", " – ");
 <section class="hz-section" id="como-construyo" aria-labelledby="hz-build-title">
   <div class="hz-head">
     <span class="hz-hairline" aria-hidden="true"></span>
-    <p>{copy.buildLabel}</p>
     <h2 id="hz-build-title">{home.architectureHeading}</h2>
     <p>{home.architectureBody}</p>
   </div>
@@ -269,9 +294,9 @@ const periodLabel = (period: string) => period.replace(" - ", " – ");
   <div class="hz-career">
     <ol class="hz-career-line" style={`--n:${career.length}`}>
       {career.map((job) => (
-        <li>
+        <li data-current={/Present/i.test(job.period) ? "true" : undefined}>
           <span class="hz-num">{periodLabel(job.period)}</span>
-          <span class="co">{job.company}</span>
+          <span class="co">{companyLabel(job.company)}</span>
           <span class="ti">{job.role}</span>
         </li>
       ))}
@@ -311,7 +336,7 @@ const periodLabel = (period: string) => period.replace(" - ", " – ");
       <p>{copy.buildBody}</p>
       <div class="links">
         <a class="hz-btn" href={getLocalizedPath("contact", locale)}>{copy.buildLink} <span class="arrow" aria-hidden="true">→</span></a>
-        <a class="hz-link" href={home.emailHref} data-analytics-event="email_cta_clicked" data-analytics-target="home_close">{home.emailLabel} <span aria-hidden="true">↗</span></a>
+        <a class="hz-link" href={home.emailHref} data-analytics-event="email_cta_clicked" data-analytics-target="home_close">{locale === "es" ? "Enviar correo" : home.emailLabel} <span aria-hidden="true">↗</span></a>
       </div>
     </div>
   </div>

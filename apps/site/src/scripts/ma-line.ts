@@ -34,6 +34,7 @@ export function mountMaLine(container: HTMLElement) {
   let total = 0;
   let anchors: Anchor[] = [];
   let ticking = false;
+  let lag = 0;
 
   function layout() {
     const box = container.getBoundingClientRect();
@@ -49,7 +50,8 @@ export function mountMaLine(container: HTMLElement) {
         let x = r.left + r.width / 2 - box.left;
         let y = r.top + r.height / 2 - box.top;
         if (mode === "before") {
-          x = Math.max(10, r.left - box.left - 28);
+          const inset = box.width <= 860 ? 14 : 28;
+          x = Math.max(14, r.left - box.left - inset);
           y = r.top - box.top + Math.min(r.height / 2, 22);
         } else if (mode === "above") {
           y = r.top - box.top - 36;
@@ -103,6 +105,12 @@ export function mountMaLine(container: HTMLElement) {
       svg!.appendChild(c);
       return c;
     });
+    const box0 = container.getBoundingClientRect();
+    const pageTop = box0.top + window.scrollY;
+    lag = Math.max(
+      0,
+      window.innerHeight * 0.66 - pageTop - (anchors[0]?.bottom ?? 0),
+    );
     update();
   }
 
@@ -123,7 +131,12 @@ export function mountMaLine(container: HTMLElement) {
     if (!total) return;
     const reduced = reducedMotion.matches;
     const box = container.getBoundingClientRect();
-    const reachY = reduced ? Infinity : window.innerHeight * 0.66 - box.top;
+    const reachY = reduced
+      ? Infinity
+      : Math.max(
+          window.innerHeight * 0.66 - box.top - lag,
+          anchors[0]?.bottom ?? 0,
+        );
     const len = reduced ? total : lengthAtY(reachY);
     ink.style.strokeDashoffset = String(total - len);
     glow.style.strokeDashoffset = String(total - len);
