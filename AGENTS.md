@@ -15,6 +15,11 @@ the repository.
 
 ## Code
 
+- AO Stack monorepo (`docs/architecture/target-architecture.md`, `docs/architecture/state-machines.md`, `config/niveles.json`):
+  - Pure domain contracts & state machines live in `packages/domain` (Effect v4, zero `@aohys/*` or `convex` deps) bridged into `packages/backend` via `packages/effect-convex`.
+  - Shared tokens & dashboard UI primitives live in `packages/design-tokens` and `packages/ui` (shadcn Base UI + Phosphor; zero Radix/Lucide).
+  - Cloudflare Workers infrastructure lives in `infra/` (Alchemy v2) + `apps/site/src/worker.ts`, keeping Cloudflare Images and `/dashboard` same-domain cookies intact.
+  - Hermetic local development lives in `scripts/local` (`pnpm run local:up`, `local:seed`, `local:down`).
 - React changes preserve locality, accessibility, state ownership and the
   approved visual language.
 - Convex changes keep argument and return validators, authorization, tenant

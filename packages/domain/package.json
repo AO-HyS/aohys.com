@@ -1,0 +1,21 @@
+{
+  "name": "@aohys/domain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./errors": "./src/errors.ts",
+    "./enums": "./src/enums.ts",
+    "./auth": "./src/auth.ts",
+    "./state-machines": "./src/state-machines.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "effect": "4.1.7"
+  }
+}

@@ -44,16 +44,17 @@ maintenance:
   - name: Write local env files from secrets
     run: |
       if [ -n "${CONVEX_DEPLOYMENT:-}" ]; then
-        printf 'CONVEX_DEPLOYMENT=%s\nCONVEX_URL=%s\nCONVEX_SITE_URL=%s\n' "$CONVEX_DEPLOYMENT" "${CONVEX_URL:-}" "${CONVEX_SITE_URL:-}" > apps/backend/.env.local
+        printf 'CONVEX_DEPLOYMENT=%s\nCONVEX_URL=%s\nCONVEX_SITE_URL=%s\n' "$CONVEX_DEPLOYMENT" "${CONVEX_URL:-}" "${CONVEX_SITE_URL:-}" > packages/backend/.env.local
       fi
       if [ ! -f .env.local ]; then printf 'AOHYS_ENV=local\nPUBLIC_SITE_URL=http://localhost:4321\n' > .env.local; fi
 
 knowledge:
   - name: layout
     contents: |
-      pnpm monorepo: apps/site (Astro public site), apps/dashboard (React app),
-      apps/backend (Convex), functions/* (Convex functions), packages/*
-      (content-graph, core, dashboard-ui, environment, release-train).
+      pnpm/Turborepo monorepo: apps/site (Astro public site + Cloudflare Worker),
+      apps/dashboard (Vite + React 19 + TanStack Router SPA), infra/ (Alchemy v2),
+      packages/* (backend, domain, effect-convex, config, design-tokens, ui,
+      content-graph, core, environment, release-train).
       Node >= 24, pnpm >= 11. Shared tools use the global `development-system` CLI.
   - name: lint
     contents: pnpm run lint

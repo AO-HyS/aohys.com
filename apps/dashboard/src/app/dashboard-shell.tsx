@@ -1,6 +1,6 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { LogOutIcon } from "lucide-react";
-import { Action } from "@/components/dashboard/action";
+import { SignOutIcon } from "@aohys/ui/icons";
+import { Action } from "@aohys/ui/management/action";
 import {
   Sidebar,
   SidebarContent,
@@ -18,9 +18,9 @@ import {
   SidebarSeparator,
   SidebarTrigger,
   useSidebar,
-} from "@/components/ui/sidebar";
-import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
+} from "@aohys/ui/components/sidebar";
+import { Toaster } from "@aohys/ui/components/sonner";
+import { TooltipProvider } from "@aohys/ui/components/tooltip";
 import {
   dashboardNavigation,
   findDashboardNavigationItem,
@@ -46,15 +46,15 @@ function DashboardAppNav() {
             return (
               <SidebarMenuItem key={item.id}>
                 <SidebarMenuButton
-                  asChild
+                  render={
+                    <Link to={item.path} onClick={() => setOpenMobile(false)} />
+                  }
                   isActive={isDashboardNavigationItemActive(path, item)}
                   tooltip={item.label}
                   className="h-11 data-active:bg-sidebar-primary data-active:text-sidebar-primary-foreground data-active:hover:bg-[color-mix(in_oklch,var(--sidebar-primary)_84%,white)] data-active:hover:text-sidebar-primary-foreground md:h-9"
                 >
-                  <Link to={item.path} onClick={() => setOpenMobile(false)}>
-                    <Icon aria-hidden="true" />
-                    <span>{item.label}</span>
-                  </Link>
+                  <Icon aria-hidden="true" />
+                  <span>{item.label}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             );
@@ -72,27 +72,24 @@ function DashboardSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              asChild
+              render={
+                <Link to="/" aria-label="AOHYS Operations Desk overview" />
+              }
               size="lg"
               tooltip="AOHYS Operations Desk"
+              className="h-11"
             >
-              <Link
-                to="/"
-                className="h-11"
-                aria-label="AOHYS Operations Desk overview"
-              >
-                <span className="grid size-8 shrink-0 place-items-center rounded-md bg-sidebar-primary font-semibold text-sidebar-primary-foreground">
-                  AO
+              <span className="grid size-8 shrink-0 place-items-center rounded-md bg-sidebar-primary font-semibold text-sidebar-primary-foreground">
+                AO
+              </span>
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <strong className="truncate text-sm font-semibold">
+                  Operations Desk
+                </strong>
+                <span className="truncate text-xs text-sidebar-foreground/70">
+                  AOHYS publishing
                 </span>
-                <span className="flex min-w-0 flex-col gap-0.5">
-                  <strong className="truncate text-sm font-semibold">
-                    Operations Desk
-                  </strong>
-                  <span className="truncate text-xs text-sidebar-foreground/70">
-                    AOHYS publishing
-                  </span>
-                </span>
-              </Link>
+              </span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -112,17 +109,18 @@ function DashboardSidebar() {
           </span>
         </div>
         <Action
-          asChild
+          render={(props) => (
+            <a {...props} href="/dashboard/sign-out">
+              <SignOutIcon data-icon="inline-start" />
+              <span className="group-data-[collapsible=icon]:hidden">
+                Sign out
+              </span>
+            </a>
+          )}
+          nativeButton={false}
           variant="secondary"
           className="w-full justify-start group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:px-0"
-        >
-          <a href="/dashboard/sign-out">
-            <LogOutIcon data-icon="inline-start" />
-            <span className="group-data-[collapsible=icon]:hidden">
-              Sign out
-            </span>
-          </a>
-        </Action>
+        />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

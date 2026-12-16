@@ -10,7 +10,12 @@ const failures = [];
 const workspacePackages = [
   ["apps/site", "@aohys/site"],
   ["apps/dashboard", "@aohys/dashboard"],
-  ["apps/backend", "@aohys/backend"],
+  ["packages/backend", "@aohys/backend"],
+  ["packages/domain", "@aohys/domain"],
+  ["packages/effect-convex", "@aohys/effect-convex"],
+  ["packages/config", "@aohys/config"],
+  ["packages/design-tokens", "@aohys/design-tokens"],
+  ["packages/ui", "@aohys/ui"],
   ["packages/core", "@aohys/core"],
   ["packages/environment", "@aohys/environment"],
   ["packages/content-graph", "@aohys/content-graph"],
@@ -49,7 +54,12 @@ const requiredFiles = [
   "docs/environment-contract.md",
   "docs/public-content-graph.md",
   "docs/dashboard-ui-kit.md",
-  "apps/backend/convex/tsconfig.json",
+  "docs/architecture/target-architecture.md",
+  "docs/architecture/state-machines.md",
+  "config/niveles.json",
+  "turbo.json",
+  "infra/alchemy.run.ts",
+  "packages/backend/convex/tsconfig.json",
 ];
 
 function filePath(relativePath) {
@@ -260,7 +270,8 @@ includesAll("README.md", [
 includesAll("docs/workspace.md", [
   "apps/site",
   "apps/dashboard",
-  "apps/backend",
+  "packages/backend",
+  "packages/domain",
   "packages/core",
   "packages/environment",
   "packages/content-graph",
@@ -282,7 +293,7 @@ includesAll(".env.example", [
   "ADMIN_EMAIL=alejandro.ortiz@aohys.com",
 ]);
 
-includesAll("apps/backend/convex/tsconfig.json", [
+includesAll("packages/backend/convex/tsconfig.json", [
   "../tsconfig.json",
   "../src/**/*.ts",
 ]);

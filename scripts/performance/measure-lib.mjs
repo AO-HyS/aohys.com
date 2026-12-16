@@ -260,10 +260,10 @@ export function measurePerformance({
       backendStaticEnvelopes: {
         sourceRevision: backendEnvelopeRevision,
         sourceFiles: [
-          "apps/backend/convex/model/content/overview.ts",
-          "apps/backend/convex/model/publication.ts",
-          "apps/backend/convex/model/content/publication.ts",
-          "apps/backend/convex/model/content/media.ts",
+          "packages/backend/convex/model/content/overview.ts",
+          "packages/backend/convex/model/publication.ts",
+          "packages/backend/convex/model/content/publication.ts",
+          "packages/backend/convex/model/content/media.ts",
         ],
         derived: backendEnvelopes,
         ...(preIntegrationBackendEnvelopes

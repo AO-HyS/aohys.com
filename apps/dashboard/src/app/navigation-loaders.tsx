@@ -1,12 +1,12 @@
 import type { ComponentType } from "react";
 import { lazyRouteComponent } from "@tanstack/react-router";
 import {
-  BriefcaseBusinessIcon,
+  BriefcaseIcon,
   FileTextIcon,
-  InboxIcon,
-  LayoutDashboardIcon,
-  SettingsIcon,
-} from "lucide-react";
+  GearIcon,
+  SquaresFourIcon,
+  TrayIcon,
+} from "@aohys/ui/icons";
 import type { DashboardNavigationId } from "@/navigation";
 
 interface DashboardNavigationLoader {
@@ -16,21 +16,21 @@ interface DashboardNavigationLoader {
 
 export const dashboardNavigationLoaders = {
   overview: {
-    icon: LayoutDashboardIcon,
+    icon: SquaresFourIcon,
     component: lazyRouteComponent(
       () => import("@/features/overview"),
       "DashboardHome",
     ),
   },
   projects: {
-    icon: BriefcaseBusinessIcon,
+    icon: BriefcaseIcon,
     component: lazyRouteComponent(
       () => import("@/features/projects"),
       "ProjectsScreen",
     ),
   },
   leads: {
-    icon: InboxIcon,
+    icon: TrayIcon,
     component: lazyRouteComponent(
       () => import("@/features/leads"),
       "LeadsScreen",
@@ -44,7 +44,7 @@ export const dashboardNavigationLoaders = {
     ),
   },
   settings: {
-    icon: SettingsIcon,
+    icon: GearIcon,
     component: lazyRouteComponent(
       () => import("@/features/settings"),
       "SettingsScreen",
