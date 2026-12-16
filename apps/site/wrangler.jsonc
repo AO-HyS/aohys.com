@@ -1,0 +1,21 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "aohys-site",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/dashboard",
+      "/dashboard/*",
+      "/dashboard-app",
+      "/dashboard-app/*",
+      "/api/auth/*",
+      "/ingest/*",
+      "/observability/csp",
+    ],
+  },
+}
