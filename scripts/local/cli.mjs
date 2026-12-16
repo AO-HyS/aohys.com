@@ -162,6 +162,7 @@ async function cmdUp(args) {
 
 async function cmdSeed(args) {
   const stateDir = mainStateDir();
+  assertOwnedStateDir(stateDir);
   const ports = DEFAULT_PORTS;
   await withStateLock(stateDir, async () => {
     seedLocalBackend({ stateDir, ports, reset: args.reset });
@@ -246,6 +247,11 @@ async function cmdStatus(args) {
 async function cmdDown(args) {
   const stateDir = mainStateDir();
   assertStateOutsideRepo(stateDir);
+  if (existsSync(stateDir)) {
+    assertOwnedStateDir(stateDir);
+  } else if (args.reset) {
+    assertOwnedStateDir(stateDir);
+  }
   const stoppedApps = await stopAppServers(stateDir);
   const stoppedCore = await stopBackendAndAuth(stateDir);
   const stopped = [...stoppedApps, ...stoppedCore];

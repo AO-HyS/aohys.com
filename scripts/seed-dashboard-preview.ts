@@ -177,12 +177,28 @@ async function main(): Promise<void> {
       !existingSettingKeys.has(`${setting.environment}:${setting.key}`),
   );
 
+  const existingContentIds = new Set(
+    existingContent.projectDrafts.map((project) => project.contentId),
+  );
+
   for (const project of missingProjects) {
+    if (
+      project.evidenceStatus === "published" &&
+      !existingContentIds.has(project.contentId)
+    ) {
+      runConvexFunction(
+        "content:upsertProjectDraftFromDashboard",
+        { ...project, evidenceStatus: "sanitized" },
+        () => undefined,
+      );
+      existingContentIds.add(project.contentId);
+    }
     runConvexFunction(
       "content:upsertProjectDraftFromDashboard",
       project,
       () => undefined,
     );
+    existingContentIds.add(project.contentId);
   }
 
   for (const setting of missingSettings) {

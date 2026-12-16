@@ -42,11 +42,13 @@ function writePidManifest(stateDir, processes) {
   });
 }
 
+const PS_BINARY = existsSync("/bin/ps") ? "/bin/ps" : "ps";
+
 function readOsProcessIdentity(pid) {
   const result = spawnSync(
-    "ps",
+    PS_BINARY,
     ["-p", String(pid), "-o", "lstart=", "-o", "command="],
-    { encoding: "utf8" },
+    { encoding: "utf8", env: { PATH: "/usr/bin:/bin", LC_ALL: "C" } },
   );
   if (result.status !== 0) return null;
   const raw = (result.stdout ?? "").trim();
@@ -63,9 +65,11 @@ function readOsProcessIdentity(pid) {
 
 const EXPECTED_COMMAND_TOKENS = {
   backend: ["convex-local-backend"],
-  "local-auth": ["local-auth.mjs", "node"],
-  dashboard: ["vite", "pnpm", "node"],
-  site: ["astro", "wrangler", "pnpm", "node"],
+  auth: ["local-auth.mjs"],
+  "local-auth": ["local-auth.mjs"],
+  dashboard: ["apps/dashboard", "vite"],
+  public: ["apps/site", "astro", "wrangler"],
+  site: ["apps/site", "astro", "wrangler"],
 };
 
 function matchesExpectedCommand(meta, osCommand) {
@@ -77,7 +81,7 @@ function matchesExpectedCommand(meta, osCommand) {
   if (Array.isArray(tokens)) {
     return tokens.some((token) => osCommand.includes(token));
   }
-  return typeof meta.command === "string" && osCommand.includes(meta.command);
+  return false;
 }
 
 export function startLoggedProcess(
@@ -159,24 +163,19 @@ export function readProcessMeta(stateDir, name) {
 
 export function processAlive(meta) {
   if (!meta || typeof meta.pid !== "number") return false;
+  if (typeof meta.osStartedAt !== "string" || meta.osStartedAt.length === 0) {
+    return false;
+  }
   try {
     process.kill(meta.pid, 0);
   } catch {
     return false;
   }
   const live = readOsProcessIdentity(meta.pid);
-  if (!live) return false;
-  if (
-    typeof meta.osStartedAt === "string" &&
-    live.osStartedAt &&
-    live.osStartedAt !== meta.osStartedAt
-  ) {
+  if (!live || !live.osStartedAt || live.osStartedAt !== meta.osStartedAt) {
     return false;
   }
-  if (!matchesExpectedCommand(meta, live.osCommand)) {
-    return false;
-  }
-  return true;
+  return matchesExpectedCommand(meta, live.osCommand);
 }
 
 function sendSignalToOwnedProcess(pid, signal) {

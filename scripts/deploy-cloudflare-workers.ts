@@ -78,7 +78,15 @@ export function deployCloudflareWorkers(
     );
     runCommand(
       "pnpm",
-      ["exec", "alchemy", "deploy", "infra/alchemy.run.ts", "--stage", stage],
+      [
+        "exec",
+        "alchemy",
+        "deploy",
+        "infra/alchemy.run.ts",
+        "--stage",
+        stage,
+        "--yes",
+      ],
       env,
     );
   } finally {

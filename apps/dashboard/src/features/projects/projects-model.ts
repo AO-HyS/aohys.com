@@ -99,7 +99,7 @@ export function buildDashboardProjectRows(
   const dynamicContentIds = [
     ...(content.caseStudies ?? []).map((row) => row.contentId),
     ...(content.projectDrafts ?? []).map((draft) => draft.contentId),
-    ...activeMediaRows
+    ...mediaRows
       .map((item) => item.contentId)
       .filter((contentId): contentId is string => Boolean(contentId)),
   ].filter((contentId) => isCaseStudyContentId(contentId));

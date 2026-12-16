@@ -256,10 +256,22 @@ export default Alchemy.Stack(
       },
     });
 
+    const productionRoutesEnabled =
+      template.stage === "prod" &&
+      optionalEnv("AOHYS_PRODUCTION_ROUTES_ENABLED") !== "false";
+
     const site = yield* Cloudflare.Worker("Site", {
       name: template.site.workerName,
       main: siteWorkerMain,
       workersDev: true,
+      ...(productionRoutesEnabled
+        ? {
+            routes: [
+              { pattern: "aohys.com/*", zoneName: "aohys.com" },
+              { pattern: "www.aohys.com/*", zoneName: "aohys.com" },
+            ],
+          }
+        : {}),
       compatibility: {
         date: COMPATIBILITY_DATE,
         flags: ["nodejs_compat"],
