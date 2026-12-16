@@ -1,11 +1,19 @@
+import {
+  validateClaimPublicationAttempt,
+  validateCompletePublicationAttempt,
+  validateReconcileWorkflowOutcome,
+  validateRecordPublicationReceipt,
+  validateRetryScheduledAttempt,
+  validateStaleLeaseReconciliation,
+  type PublicationAttemptSnapshot,
+  type PublicationReceiptSnapshot,
+  type PublicationRequestSnapshot,
+} from "@aohys/domain";
+import { runBoundaryEffect } from "@aohys/effect-convex";
 import { v } from "convex/values";
 import { internal } from "./_generated/api.js";
-import {
-  internalMutation,
-  internalQuery,
-  type MutationCtx,
-} from "./_generated/server.js";
-import type { Doc } from "./_generated/dataModel.js";
+import type { Doc, Id } from "./_generated/dataModel.js";
+import { internalMutation, internalQuery } from "./_generated/server.js";
 import {
   insertAuditEvent,
   operatorActor,
@@ -23,9 +31,56 @@ import {
   publishDurablyHandler,
   publishDurablyReturns,
 } from "./model/publication.js";
-import { type ReleaseEnvironment } from "@aohys/core/domain";
 
-const DISPATCH_LEASE_MS = 5 * 60 * 1000;
+function toRequestSnapshot(
+  request: Doc<"publicationRequests">,
+): PublicationRequestSnapshot {
+  return {
+    id: request._id,
+    requestKey: request.requestKey,
+    targetEnvironment: request.targetEnvironment,
+    state: request.state,
+    retryable: request.retryable,
+    latestAttemptNumber: request.latestAttemptNumber,
+  };
+}
+
+function toAttemptSnapshot(
+  attempt: Doc<"publicationAttempts">,
+): PublicationAttemptSnapshot {
+  return {
+    id: attempt._id,
+    requestId: attempt.requestId,
+    publicationAttemptId: attempt.publicationAttemptId,
+    attemptNumber: attempt.attemptNumber,
+    state: attempt.state,
+    retryable: attempt.retryable,
+    claimedAt: attempt.claimedAt,
+    providerRunId: attempt.providerRunId,
+    providerRunUrl: attempt.providerRunUrl,
+    providerGitRef: attempt.providerGitRef,
+    providerReleaseSha: attempt.providerReleaseSha,
+    workflowOutcome: attempt.workflowOutcome,
+    createdAt: attempt.createdAt,
+  };
+}
+
+function toReceiptSnapshot(
+  receipt: Doc<"publicationReceipts">,
+): PublicationReceiptSnapshot {
+  return {
+    requestId: receipt.requestId,
+    attemptId: receipt.attemptId,
+    publicationAttemptId: receipt.publicationAttemptId,
+    requestKey: receipt.requestKey,
+    targetEnvironment: receipt.targetEnvironment,
+    gitRef: receipt.gitRef,
+    runId: receipt.runId,
+    runUrl: receipt.runUrl,
+    sha: receipt.sha,
+    smokePassed: receipt.smokePassed,
+  };
+}
 
 const claimResultValidator = v.union(
   v.object({ status: v.literal("skipped") }),
@@ -49,17 +104,28 @@ export const claimAttempt = internalMutation({
   returns: claimResultValidator,
   handler: async (ctx, args) => {
     const attempt = await ctx.db.get("publicationAttempts", args.attemptId);
-    if (!attempt || attempt.state !== "scheduled")
-      return { status: "skipped" as const };
-    const request = await ctx.db.get("publicationRequests", attempt.requestId);
-    if (!request || request.state !== "release-requested") {
+    const request = attempt
+      ? await ctx.db.get("publicationRequests", attempt.requestId)
+      : null;
+    const now = Date.now();
+
+    const claim = await runBoundaryEffect(
+      validateClaimPublicationAttempt({
+        attempt: attempt ? toAttemptSnapshot(attempt) : null,
+        request: request ? toRequestSnapshot(request) : null,
+        now,
+      }),
+      { mode: "transaction" },
+    );
+
+    if (claim.status === "skipped" || !attempt || !request) {
       return { status: "skipped" as const };
     }
-    const now = Date.now();
+
     await ctx.db.patch("publicationAttempts", attempt._id, {
-      state: "dispatching",
-      claimedAt: now,
-      updatedAt: now,
+      state: claim.nextAttemptState,
+      claimedAt: claim.claimedAt,
+      updatedAt: claim.claimedAt,
     });
     await insertAuditEvent(ctx, {
       actor: systemActor(attempt.publicationAttemptId),
@@ -73,9 +139,9 @@ export const claimAttempt = internalMutation({
     return {
       status: "claimed" as const,
       attemptId: attempt._id,
-      publicationAttemptId: attempt.publicationAttemptId,
-      publicationRequestKey: request.requestKey,
-      targetEnvironment: request.targetEnvironment,
+      publicationAttemptId: claim.publicationAttemptId,
+      publicationRequestKey: claim.publicationRequestKey,
+      targetEnvironment: claim.targetEnvironment,
     };
   },
 });
@@ -94,55 +160,40 @@ export const reconcileDispatchingAfterStatusCheck = internalMutation({
   }),
   handler: async (ctx, args) => {
     const attempt = await ctx.db.get("publicationAttempts", args.attemptId);
-    if (!attempt) throw new Error("Publication attempt not found.");
-    const boundRequest = await requireBoundTarget(
-      ctx,
-      attempt,
-      args.expectedTarget,
-    );
-    if (attempt.state !== "dispatching" || !attempt.claimedAt) {
-      throw new Error("Only a claimed dispatching attempt can be reconciled.");
-    }
-    // A reconciliation changes publication state: it needs the owner's
-    // authorization for this operation.
-    if (!args.operator.authorizationRef?.trim()) {
-      throw new Error(
-        "Reconciling an attempt requires an authorization reference.",
-      );
-    }
+    const request = attempt
+      ? await ctx.db.get("publicationRequests", attempt.requestId)
+      : null;
     const now = Date.now();
-    if (
-      args.statusCheckedAt > now ||
-      args.statusCheckedAt < attempt.claimedAt + DISPATCH_LEASE_MS ||
-      now < attempt.claimedAt + DISPATCH_LEASE_MS
-    ) {
-      throw new Error(
-        "Provider status check is outside the stale claim window.",
-      );
+
+    const decision = await runBoundaryEffect(
+      validateStaleLeaseReconciliation({
+        attempt: attempt ? toAttemptSnapshot(attempt) : null,
+        request: request ? toRequestSnapshot(request) : null,
+        providerStatus: args.providerStatus,
+        statusCheckedAt: args.statusCheckedAt,
+        expectedTarget: args.expectedTarget,
+        deploymentEnvironment: process.env.AOHYS_ENV,
+        authorizationRef: args.operator.authorizationRef,
+        now,
+      }),
+      { mode: "transaction" },
+    );
+
+    if (!attempt || !request) {
+      throw new Error("Publication attempt or request is missing.");
     }
-    const request = boundRequest;
-    if (request.state !== "release-requested") {
-      throw new Error("Publication request is not awaiting dispatch evidence.");
-    }
-    const retryable = args.providerStatus === "not-found";
-    const requestState: "release-failed" | "rollback-needed" = retryable
-      ? "release-failed"
-      : "rollback-needed";
+
     await Promise.all([
       ctx.db.patch("publicationAttempts", attempt._id, {
-        state: retryable ? "failed" : "ambiguous",
-        retryable,
-        failureCode: retryable
-          ? "provider-run-not-found"
-          : "provider-status-unknown",
-        failureMessage: retryable
-          ? "Provider status check confirmed that no workflow run exists."
-          : "Provider status check could not prove whether a workflow run exists.",
+        state: decision.attemptState,
+        retryable: decision.retryable,
+        failureCode: decision.failureCode,
+        failureMessage: decision.failureMessage,
         updatedAt: now,
       }),
       ctx.db.patch("publicationRequests", request._id, {
-        state: requestState,
-        retryable,
+        state: decision.requestState,
+        retryable: decision.retryable,
         updatedAt: now,
       }),
     ]);
@@ -153,11 +204,11 @@ export const reconcileDispatchingAfterStatusCheck = internalMutation({
         requestKey: request.requestKey,
         publicationAttemptId: attempt.publicationAttemptId,
         providerStatus: args.providerStatus,
-        result: requestState,
+        result: decision.requestState,
       },
       outcome: "committed",
     });
-    return { state: requestState, retryable };
+    return { state: decision.requestState, retryable: decision.retryable };
   },
 });
 
@@ -187,17 +238,32 @@ export const completeAttempt = internalMutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     const attempt = await ctx.db.get("publicationAttempts", args.attemptId);
-    if (!attempt || attempt.state !== "dispatching") return null;
-    const request = await ctx.db.get("publicationRequests", attempt.requestId);
-    if (!request) throw new Error("Publication request is missing.");
-    if (request.state === "deployed") return null;
-    const receipt = await ctx.db
-      .query("publicationReceipts")
-      .withIndex("by_publication_attempt_id", (query) =>
-        query.eq("publicationAttemptId", attempt.publicationAttemptId),
-      )
-      .unique();
-    if (receipt) return null;
+    const request = attempt
+      ? await ctx.db.get("publicationRequests", attempt.requestId)
+      : null;
+    const receipt = attempt
+      ? await ctx.db
+          .query("publicationReceipts")
+          .withIndex("by_publication_attempt_id", (query) =>
+            query.eq("publicationAttemptId", attempt.publicationAttemptId),
+          )
+          .unique()
+      : null;
+
+    const decision = await runBoundaryEffect(
+      validateCompletePublicationAttempt({
+        attempt: attempt ? toAttemptSnapshot(attempt) : null,
+        request: request ? toRequestSnapshot(request) : null,
+        hasExistingReceipt: Boolean(receipt),
+        result: args.result,
+      }),
+      { mode: "transaction" },
+    );
+
+    if (decision.status === "skipped" || !attempt || !request) {
+      return null;
+    }
+
     const now = Date.now();
     await insertAuditEvent(ctx, {
       actor: systemActor(attempt.publicationAttemptId),
@@ -209,35 +275,40 @@ export const completeAttempt = internalMutation({
       },
       outcome: "committed",
     });
-    if (args.result.status === "acknowledged") {
+
+    if (decision.attemptState === "acknowledged") {
       await Promise.all([
         ctx.db.patch("publicationAttempts", attempt._id, {
-          state: "acknowledged",
-          retryable: false,
-          ...(args.result.runId ? { providerRunId: args.result.runId } : {}),
-          ...(args.result.runUrl ? { providerRunUrl: args.result.runUrl } : {}),
+          state: decision.attemptState,
+          retryable: decision.attemptRetryable,
+          ...(decision.providerRunId
+            ? { providerRunId: decision.providerRunId }
+            : {}),
+          ...(decision.providerRunUrl
+            ? { providerRunUrl: decision.providerRunUrl }
+            : {}),
           updatedAt: now,
         }),
         ctx.db.patch("publicationRequests", request._id, {
-          state: "release-acknowledged",
+          state: decision.requestState,
           retryable: undefined,
           updatedAt: now,
         }),
       ]);
       return null;
     }
-    const ambiguous = args.result.status === "ambiguous";
+
     await Promise.all([
       ctx.db.patch("publicationAttempts", attempt._id, {
-        state: ambiguous ? "ambiguous" : "failed",
-        retryable: args.result.retryable,
-        failureCode: args.result.code,
-        failureMessage: args.result.message,
+        state: decision.attemptState,
+        retryable: decision.attemptRetryable,
+        failureCode: decision.failureCode,
+        failureMessage: decision.failureMessage,
         updatedAt: now,
       }),
       ctx.db.patch("publicationRequests", request._id, {
-        state: ambiguous ? "rollback-needed" : "release-failed",
-        retryable: args.result.retryable,
+        state: decision.requestState,
+        retryable: decision.requestRetryable,
         updatedAt: now,
       }),
     ]);
@@ -254,35 +325,38 @@ export const retryScheduledAfterStatusCheck = internalMutation({
     operator: operatorInputValidator,
   },
   returns: v.id("_scheduled_functions"),
-  handler: async (
-    ctx,
-    args,
-  ): Promise<
-    import("./_generated/dataModel.js").Id<"_scheduled_functions">
-  > => {
+  handler: async (ctx, args): Promise<Id<"_scheduled_functions">> => {
     const attempt = await ctx.db.get("publicationAttempts", args.attemptId);
-    if (!attempt) throw new Error("Publication attempt not found.");
-    const request = await requireBoundTarget(ctx, attempt, args.expectedTarget);
-    if (attempt.state !== "scheduled") {
-      throw new Error("Only an unclaimed scheduled attempt can be recovered.");
+    const request = attempt
+      ? await ctx.db.get("publicationRequests", attempt.requestId)
+      : null;
+    const now = Date.now();
+
+    const decision = await runBoundaryEffect(
+      validateRetryScheduledAttempt({
+        attempt: attempt ? toAttemptSnapshot(attempt) : null,
+        request: request ? toRequestSnapshot(request) : null,
+        providerStatus: args.providerStatus,
+        statusCheckedAt: args.statusCheckedAt,
+        expectedTarget: args.expectedTarget,
+        deploymentEnvironment: process.env.AOHYS_ENV,
+        authorizationRef: args.operator.authorizationRef,
+        now,
+      }),
+      { mode: "transaction" },
+    );
+
+    if (!attempt || !request) {
+      throw new Error("Publication attempt or request is missing.");
     }
-    // Rescheduling dispatches to GitHub again: it needs the owner's
-    // authorization for this operation.
-    if (!args.operator.authorizationRef?.trim()) {
-      throw new Error(
-        "Retrying a dispatch requires an authorization reference.",
-      );
-    }
-    if (
-      args.statusCheckedAt > Date.now() ||
-      args.statusCheckedAt < attempt.createdAt
-    ) {
-      throw new Error("Provider status check timestamp is invalid.");
-    }
-    const jobId: import("./_generated/dataModel.js").Id<"_scheduled_functions"> =
-      await ctx.scheduler.runAfter(0, internal.publicationActions.dispatch, {
+
+    const jobId: Id<"_scheduled_functions"> = await ctx.scheduler.runAfter(
+      0,
+      internal.publicationActions.dispatch,
+      {
         attemptId: attempt._id,
-      });
+      },
+    );
     await ctx.db.patch("publicationAttempts", attempt._id, {
       schedulerJobId: jobId,
       updatedAt: Date.now(),
@@ -291,9 +365,9 @@ export const retryScheduledAfterStatusCheck = internalMutation({
       actor: await operatorActor(ctx, args.operator),
       verb: "publication:retryScheduledAfterStatusCheck",
       target: {
-        requestKey: request.requestKey,
-        publicationAttemptId: attempt.publicationAttemptId,
-        providerStatus: args.providerStatus,
+        requestKey: decision.requestKey,
+        publicationAttemptId: decision.publicationAttemptId,
+        providerStatus: decision.providerStatus,
       },
       outcome: "committed",
     });
@@ -319,66 +393,57 @@ export const recordReceipt = internalMutation({
     duplicate: v.boolean(),
   }),
   handler: async (ctx, args) => {
-    requireAuthorizationRef(args.operator);
-    validateReceiptStrings(args);
-    validateTargetGitRef(args.targetEnvironment, args.gitRef);
-    const request = await ctx.db
-      .query("publicationRequests")
-      .withIndex("by_request_key", (query) =>
-        query.eq("requestKey", args.publicationRequestKey),
-      )
-      .unique();
-    if (!request || request.targetEnvironment !== args.targetEnvironment) {
-      throw new Error("Publication receipt request correlation is invalid.");
-    }
-    const attempt = await ctx.db
-      .query("publicationAttempts")
-      .withIndex("by_publication_attempt_id", (query) =>
-        query.eq("publicationAttemptId", args.publicationAttemptId),
-      )
-      .unique();
-    if (!attempt || attempt.requestId !== request._id) {
-      throw new Error("Publication receipt attempt correlation is invalid.");
-    }
-    if (
-      attempt.state !== "acknowledged" &&
-      attempt.state !== "dispatching" &&
-      attempt.state !== "ambiguous"
-    ) {
-      throw new Error(
-        "Only an accepted or provider-ambiguous publication attempt accepts a receipt.",
-      );
-    }
-    if (attempt.providerRunId && attempt.providerRunId !== args.runId) {
-      throw new Error("Publication receipt run id correlation is invalid.");
-    }
-    if (attempt.providerRunUrl && attempt.providerRunUrl !== args.runUrl) {
-      throw new Error("Publication receipt run URL correlation is invalid.");
-    }
-    const existing = await ctx.db
-      .query("publicationReceipts")
-      .withIndex("by_publication_attempt_id", (query) =>
-        query.eq("publicationAttemptId", args.publicationAttemptId),
-      )
-      .unique();
-    if (existing) {
-      if (
-        existing.requestKey !== args.publicationRequestKey ||
-        existing.targetEnvironment !== args.targetEnvironment ||
-        existing.gitRef !== args.gitRef ||
-        existing.runId !== args.runId ||
-        existing.runUrl !== args.runUrl ||
-        existing.sha !== args.sha ||
-        existing.smokePassed !== args.smokePassed
-      ) {
-        throw new Error("Conflicting publication receipt rejected.");
-      }
+    const [request, attempt, existing] = await Promise.all([
+      ctx.db
+        .query("publicationRequests")
+        .withIndex("by_request_key", (query) =>
+          query.eq("requestKey", args.publicationRequestKey),
+        )
+        .unique(),
+      ctx.db
+        .query("publicationAttempts")
+        .withIndex("by_publication_attempt_id", (query) =>
+          query.eq("publicationAttemptId", args.publicationAttemptId),
+        )
+        .unique(),
+      ctx.db
+        .query("publicationReceipts")
+        .withIndex("by_publication_attempt_id", (query) =>
+          query.eq("publicationAttemptId", args.publicationAttemptId),
+        )
+        .unique(),
+    ]);
+
+    const decision = await runBoundaryEffect(
+      validateRecordPublicationReceipt({
+        publicationRequestKey: args.publicationRequestKey,
+        publicationAttemptId: args.publicationAttemptId,
+        targetEnvironment: args.targetEnvironment,
+        gitRef: args.gitRef,
+        runId: args.runId,
+        runUrl: args.runUrl,
+        sha: args.sha,
+        smokePassed: args.smokePassed,
+        authorizationRef: args.operator.authorizationRef,
+        request: request ? toRequestSnapshot(request) : null,
+        attempt: attempt ? toAttemptSnapshot(attempt) : null,
+        existingReceipt: existing ? toReceiptSnapshot(existing) : null,
+      }),
+      { mode: "transaction" },
+    );
+
+    if (decision.duplicate) {
       return {
-        requestKey: request.requestKey,
-        state: "deployed" as const,
+        requestKey: decision.requestKey,
+        state: decision.state,
         duplicate: true,
       };
     }
+
+    if (!request || !attempt) {
+      throw new Error("Publication request or attempt is missing.");
+    }
+
     const now = Date.now();
     await ctx.db.insert("publicationReceipts", {
       requestId: request._id,
@@ -405,14 +470,17 @@ export const recordReceipt = internalMutation({
     });
     await Promise.all([
       ctx.db.patch("publicationRequests", request._id, {
-        state: "deployed",
+        state: decision.state,
         retryable: undefined,
         updatedAt: now,
       }),
       ctx.db.patch("publicationAttempts", attempt._id, {
         ...(attempt.state === "acknowledged"
           ? {}
-          : { state: "acknowledged" as const, retryable: false }),
+          : {
+              state: decision.nextAttemptState,
+              retryable: decision.attemptRetryable,
+            }),
         providerRunId: args.runId,
         providerRunUrl: args.runUrl,
         providerGitRef: args.gitRef,
@@ -421,8 +489,8 @@ export const recordReceipt = internalMutation({
       }),
     ]);
     return {
-      requestKey: request.requestKey,
-      state: "deployed" as const,
+      requestKey: decision.requestKey,
+      state: decision.state,
       duplicate: false,
     };
   },
@@ -446,116 +514,75 @@ export const reconcileWorkflowOutcome = internalMutation({
     duplicate: v.boolean(),
   }),
   handler: async (ctx, args) => {
-    requireAuthorizationRef(args.operator);
-    validateReceiptStrings({ ...args, sha: args.releaseSha });
-    validateTargetGitRef(args.targetEnvironment, args.gitRef);
-    const request = await ctx.db
-      .query("publicationRequests")
-      .withIndex("by_request_key", (query) =>
-        query.eq("requestKey", args.publicationRequestKey),
-      )
-      .unique();
-    if (!request || request.targetEnvironment !== args.targetEnvironment) {
-      throw new Error("Publication outcome request correlation is invalid.");
-    }
-    const attempt = await ctx.db
-      .query("publicationAttempts")
-      .withIndex("by_publication_attempt_id", (query) =>
-        query.eq("publicationAttemptId", args.publicationAttemptId),
-      )
-      .unique();
-    if (!attempt || attempt.requestId !== request._id) {
-      throw new Error("Publication outcome attempt correlation is invalid.");
-    }
-    const receipt = await ctx.db
-      .query("publicationReceipts")
-      .withIndex("by_publication_attempt_id", (query) =>
-        query.eq("publicationAttemptId", args.publicationAttemptId),
-      )
-      .unique();
-    if (request.state === "deployed" || receipt) {
-      if (!receipt) {
-        throw new Error(
-          "Deployed publication outcome requires receipt evidence.",
-        );
-      }
-      if (
-        receipt.requestId !== request._id ||
-        receipt.attemptId !== attempt._id ||
-        receipt.requestKey !== args.publicationRequestKey ||
-        receipt.publicationAttemptId !== args.publicationAttemptId ||
-        receipt.targetEnvironment !== args.targetEnvironment ||
-        receipt.gitRef !== args.gitRef ||
-        receipt.runId !== args.runId ||
-        receipt.runUrl !== args.runUrl ||
-        receipt.sha !== args.releaseSha ||
-        receipt.smokePassed !== true ||
-        attempt.providerRunId !== args.runId ||
-        attempt.providerRunUrl !== args.runUrl ||
-        attempt.providerGitRef !== args.gitRef ||
-        attempt.providerReleaseSha !== args.releaseSha ||
-        attempt.workflowOutcome !== args.outcome
-      ) {
-        throw new Error(
-          "Publication outcome conflicts with deployed receipt evidence.",
-        );
-      }
+    const [request, attempt, receipt] = await Promise.all([
+      ctx.db
+        .query("publicationRequests")
+        .withIndex("by_request_key", (query) =>
+          query.eq("requestKey", args.publicationRequestKey),
+        )
+        .unique(),
+      ctx.db
+        .query("publicationAttempts")
+        .withIndex("by_publication_attempt_id", (query) =>
+          query.eq("publicationAttemptId", args.publicationAttemptId),
+        )
+        .unique(),
+      ctx.db
+        .query("publicationReceipts")
+        .withIndex("by_publication_attempt_id", (query) =>
+          query.eq("publicationAttemptId", args.publicationAttemptId),
+        )
+        .unique(),
+    ]);
+
+    const decision = await runBoundaryEffect(
+      validateReconcileWorkflowOutcome({
+        publicationRequestKey: args.publicationRequestKey,
+        publicationAttemptId: args.publicationAttemptId,
+        targetEnvironment: args.targetEnvironment,
+        gitRef: args.gitRef,
+        runId: args.runId,
+        runUrl: args.runUrl,
+        releaseSha: args.releaseSha,
+        outcome: args.outcome,
+        authorizationRef: args.operator.authorizationRef,
+        request: request ? toRequestSnapshot(request) : null,
+        attempt: attempt ? toAttemptSnapshot(attempt) : null,
+        existingReceipt: receipt ? toReceiptSnapshot(receipt) : null,
+      }),
+      { mode: "transaction" },
+    );
+
+    if (decision.duplicate) {
       return {
-        requestKey: request.requestKey,
-        state: "deployed" as const,
+        requestKey: decision.requestKey,
+        state: decision.state,
         duplicate: true,
       };
     }
-    if (attempt.workflowOutcome) {
-      if (
-        attempt.workflowOutcome !== args.outcome ||
-        attempt.providerRunId !== args.runId ||
-        attempt.providerRunUrl !== args.runUrl ||
-        attempt.providerGitRef !== args.gitRef ||
-        attempt.providerReleaseSha !== args.releaseSha
-      ) {
-        throw new Error("Conflicting publication workflow outcome rejected.");
-      }
-      return {
-        requestKey: request.requestKey,
-        state: "release-failed" as const,
-        duplicate: true,
-      };
+
+    if (!request || !attempt) {
+      throw new Error("Publication request or attempt is missing.");
     }
-    if (
-      attempt.state !== "acknowledged" &&
-      attempt.state !== "dispatching" &&
-      attempt.state !== "ambiguous"
-    ) {
-      throw new Error(
-        "Only an accepted publication attempt accepts a workflow outcome.",
-      );
-    }
-    if (attempt.providerRunId && attempt.providerRunId !== args.runId) {
-      throw new Error("Publication outcome run id correlation is invalid.");
-    }
-    if (attempt.providerRunUrl && attempt.providerRunUrl !== args.runUrl) {
-      throw new Error("Publication outcome run URL correlation is invalid.");
-    }
+
     const now = Date.now();
     await Promise.all([
       ctx.db.patch("publicationAttempts", attempt._id, {
-        state: "failed",
-        retryable: true,
+        state: decision.attemptState,
+        retryable: decision.retryable,
         providerRunId: args.runId,
         providerRunUrl: args.runUrl,
         providerGitRef: args.gitRef,
         providerReleaseSha: args.releaseSha,
         workflowOutcome: args.outcome,
         workflowOutcomeAt: now,
-        failureCode: `workflow-${args.outcome}`,
-        failureMessage:
-          "Release workflow reported a terminal unsuccessful outcome.",
+        failureCode: decision.failureCode,
+        failureMessage: decision.failureMessage,
         updatedAt: now,
       }),
       ctx.db.patch("publicationRequests", request._id, {
-        state: "release-failed",
-        retryable: true,
+        state: decision.state,
+        retryable: decision.retryable,
         updatedAt: now,
       }),
     ]);
@@ -563,7 +590,7 @@ export const reconcileWorkflowOutcome = internalMutation({
       actor: await operatorActor(ctx, args.operator),
       verb: "publication:reconcileWorkflowOutcome",
       target: {
-        requestKey: request.requestKey,
+        requestKey: decision.requestKey,
         publicationAttemptId: attempt.publicationAttemptId,
         runId: args.runId,
         result: args.outcome,
@@ -571,83 +598,12 @@ export const reconcileWorkflowOutcome = internalMutation({
       outcome: "committed",
     });
     return {
-      requestKey: request.requestKey,
-      state: "release-failed" as const,
+      requestKey: decision.requestKey,
+      state: decision.state,
       duplicate: false,
     };
   },
 });
-
-function validateTargetGitRef(
-  targetEnvironment: ReleaseEnvironment,
-  gitRef: string,
-) {
-  const expected =
-    targetEnvironment === "production"
-      ? "refs/heads/main"
-      : "refs/heads/develop";
-  if (gitRef !== expected) {
-    throw new Error("Publication target and Git ref correlation is invalid.");
-  }
-}
-
-function validateReceiptStrings(args: {
-  publicationRequestKey: string;
-  publicationAttemptId: string;
-  runId: string;
-  runUrl: string;
-  sha: string;
-}) {
-  if (!/^[a-f0-9]{64}$/.test(args.publicationRequestKey)) {
-    throw new Error("Publication request key is invalid.");
-  }
-  if (!args.publicationAttemptId.startsWith(`${args.publicationRequestKey}.`)) {
-    throw new Error("Publication attempt key is invalid.");
-  }
-  if (!/^\d+$/.test(args.runId))
-    throw new Error("Publication run id is invalid.");
-  if (
-    !/^https:\/\/github\.com\/[^/]+\/[^/]+\/actions\/runs\/\d+$/.test(
-      args.runUrl,
-    ) ||
-    !args.runUrl.endsWith(`/actions/runs/${args.runId}`)
-  ) {
-    throw new Error("Publication run URL is invalid.");
-  }
-  if (!/^[a-f0-9]{40,64}$/i.test(args.sha)) {
-    throw new Error("Publication release SHA is invalid.");
-  }
-}
-
-// A writing operator transition names the authorization behind it (the owner's
-// approval, or the release run that produced the evidence).
-function requireAuthorizationRef(operator: { authorizationRef?: string }) {
-  if (!operator.authorizationRef?.trim())
-    throw new Error("This transition requires an authorization reference.");
-}
-
-// Binds an operator transition to its target before any write: the attempt
-// belongs to its request, and the operator's expected target, the request's
-// target and this deployment's AOHYS_ENV all agree.
-async function requireBoundTarget(
-  ctx: MutationCtx,
-  attempt: Doc<"publicationAttempts">,
-  expectedTarget: ReleaseEnvironment,
-) {
-  const request = await ctx.db.get("publicationRequests", attempt.requestId);
-  if (!request || request._id !== attempt.requestId) {
-    throw new Error("Publication attempt does not belong to a request.");
-  }
-  if (
-    request.targetEnvironment !== expectedTarget ||
-    process.env.AOHYS_ENV !== expectedTarget
-  ) {
-    throw new Error(
-      `Target mismatch: expected ${expectedTarget}, request targets ${request.targetEnvironment}, deployment is ${process.env.AOHYS_ENV ?? "unset"}.`,
-    );
-  }
-  return request;
-}
 
 const STATUS_HISTORY_LIMIT = 50;
 

@@ -1,3 +1,12 @@
+import {
+  LEAD_INTENTS,
+  LOCALES,
+  PREFERRED_CONTACT_PATHS,
+  isDomainError,
+  type Environment,
+} from "@aohys/domain";
+import { getBoundaryErrorData } from "@aohys/effect-convex";
+import { ConvexError } from "convex/values";
 import { CONTACT_SUBMISSION_RATE_LIMIT_MESSAGE } from "./contact-abuse.js";
 import {
   type ContactLeadInput,
@@ -7,12 +16,6 @@ import {
   normalizeContactReleaseSha,
   normalizeContactSourcePath,
 } from "./contact-environment.js";
-import {
-  LEAD_INTENTS,
-  LOCALES,
-  PREFERRED_CONTACT_PATHS,
-  type Environment,
-} from "@aohys/core/domain";
 
 /*
  * HTTP payloads are untrusted at runtime even though the successful workflow
@@ -37,6 +40,7 @@ export interface PublicContactError {
     ok: false;
     code: PublicContactErrorCode;
     error: string;
+    message: string;
   };
 }
 
@@ -135,72 +139,97 @@ export function buildContactIntakeTelemetryEvent({
   };
 }
 
+function publicContactError(
+  status: PublicContactError["status"],
+  code: PublicContactErrorCode,
+  message: string,
+): PublicContactError {
+  return {
+    status,
+    body: {
+      ok: false,
+      code,
+      error: message,
+      message,
+    },
+  };
+}
+
 export function buildPublicContactError(error: unknown): PublicContactError {
+  if (isDomainError(error) || error instanceof ConvexError) {
+    const data = getBoundaryErrorData(
+      error instanceof ConvexError ? error.data : error,
+    );
+    if (data.code === "RATE_LIMITED") {
+      return publicContactError(
+        429,
+        "rate_limited",
+        "Please wait before sending another contact request.",
+      );
+    }
+    if (data.code === "VALIDATION_ERROR") {
+      return publicContactError(
+        400,
+        "validation_error",
+        "Contact submission is invalid.",
+      );
+    }
+    if (data.code === "PROVIDER_UNAVAILABLE") {
+      return publicContactError(
+        503,
+        "provider_configuration_error",
+        "Contact providers are not configured.",
+      );
+    }
+  }
+
   const message = error instanceof Error ? error.message : "";
 
   if (message.includes(CONTACT_SUBMISSION_RATE_LIMIT_MESSAGE)) {
-    return {
-      status: 429,
-      body: {
-        ok: false,
-        code: "rate_limited",
-        error: "Please wait before sending another contact request.",
-      },
-    };
+    return publicContactError(
+      429,
+      "rate_limited",
+      "Please wait before sending another contact request.",
+    );
   }
 
   if (message.startsWith("Contact providers are not configured")) {
-    return {
-      status: 503,
-      body: {
-        ok: false,
-        code: "provider_configuration_error",
-        error: "Contact providers are not configured.",
-      },
-    };
+    return publicContactError(
+      503,
+      "provider_configuration_error",
+      "Contact providers are not configured.",
+    );
   }
 
   if (message.startsWith("Resend notification failed")) {
-    return {
-      status: 502,
-      body: {
-        ok: false,
-        code: "email_delivery_failed",
-        error: "Contact notification could not be sent.",
-      },
-    };
+    return publicContactError(
+      502,
+      "email_delivery_failed",
+      "Contact notification could not be sent.",
+    );
   }
 
   if (message.startsWith("PostHog capture failed")) {
-    return {
-      status: 502,
-      body: {
-        ok: false,
-        code: "analytics_delivery_failed",
-        error: "Contact analytics could not be recorded.",
-      },
-    };
+    return publicContactError(
+      502,
+      "analytics_delivery_failed",
+      "Contact analytics could not be recorded.",
+    );
   }
 
   if (isValidationMessage(message)) {
-    return {
-      status: 400,
-      body: {
-        ok: false,
-        code: "validation_error",
-        error: "Contact submission is invalid.",
-      },
-    };
+    return publicContactError(
+      400,
+      "validation_error",
+      "Contact submission is invalid.",
+    );
   }
 
-  return {
-    status: 502,
-    body: {
-      ok: false,
-      code: "backend_unavailable",
-      error: "Contact backend is temporarily unavailable.",
-    },
-  };
+  return publicContactError(
+    502,
+    "backend_unavailable",
+    "Contact backend is temporarily unavailable.",
+  );
 }
 
 function isValidationMessage(message: string): boolean {

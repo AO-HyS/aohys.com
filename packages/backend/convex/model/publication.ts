@@ -1,29 +1,35 @@
 import { findForbiddenPublicClaims } from "@aohys/content-graph/public-claim-policy";
-import { ConvexError, v, type ObjectType } from "convex/values";
-import { insertAuditEvent, sessionActorValidator } from "../lib/audit.js";
-import type { MutationCtx } from "../_generated/server.js";
-import { internal } from "../_generated/api.js";
+import {
+  preconditionFailedError,
+  validateSchedulePublicationAttempt,
+  type Locale,
+  type PublicationRequestSnapshot,
+  type PublicationRequestState,
+  type PublicationScope,
+  type ReleaseEnvironment,
+} from "@aohys/domain";
+import { runBoundaryEffect } from "@aohys/effect-convex";
+import { v, type ObjectType } from "convex/values";
+import { Effect } from "effect";
 import {
   createPublicationIdentity,
   parseCanonicalJson,
   type PublicationSource,
 } from "../../src/publication-contract.js";
+import { internal } from "../_generated/api.js";
+import type { Doc } from "../_generated/dataModel.js";
+import type { MutationCtx } from "../_generated/server.js";
+import { insertAuditEvent, sessionActorValidator } from "../lib/audit.js";
+import {
+  localeValidator,
+  publicationRequestStateValidator,
+  releaseEnvironmentValidator,
+} from "../lib/validators.js";
 import {
   publishContentArgs,
   publishContentHandler,
 } from "./content/publication.js";
 import { withinLimit } from "./content/shared.js";
-import {
-  publicationRequestStateValidator,
-  releaseEnvironmentValidator,
-} from "../lib/validators.js";
-import { localeValidator } from "../lib/validators.js";
-import {
-  type Locale,
-  type PublicationRequestState,
-  type PublicationScope,
-  type ReleaseEnvironment,
-} from "@aohys/core/domain";
 
 export const publicationSummaryValidator = v.object({
   requestKey: v.string(),
@@ -56,6 +62,19 @@ export const publishDurablyReturns = v.object({
   publication: publicationSummaryValidator,
 });
 
+function toRequestSnapshot(
+  request: Doc<"publicationRequests">,
+): PublicationRequestSnapshot {
+  return {
+    id: request._id,
+    requestKey: request.requestKey,
+    targetEnvironment: request.targetEnvironment,
+    state: request.state,
+    retryable: request.retryable,
+    latestAttemptNumber: request.latestAttemptNumber,
+  };
+}
+
 export async function publishDurablyHandler(
   ctx: MutationCtx,
   args: ObjectType<typeof publishDurablyArgs>,
@@ -70,8 +89,13 @@ export async function publishDurablyHandler(
     resume: source.resume,
   });
   if (forbiddenClaims.length > 0) {
-    throw new ConvexError(
-      `Publication source contains claims that cannot be public (${forbiddenClaims.join(", ")}); nothing was published.`,
+    await runBoundaryEffect(
+      Effect.fail(
+        preconditionFailedError(
+          `Publication source contains claims that cannot be public (${forbiddenClaims.join(", ")}); nothing was published.`,
+        ),
+      ),
+      { mode: "transaction" },
     );
   }
   const identity = await createPublicationIdentity({
@@ -117,15 +141,22 @@ export async function publishDurablyHandler(
 
   const now = Date.now();
   let publicationAttemptId: string | undefined;
-  if (args.providerConfigured && mayScheduleAttempt(request)) {
-    const attemptNumber = request.latestAttemptNumber + 1;
-    publicationAttemptId = `${request.requestKey}.${attemptNumber}`;
+  const scheduleDecision = await runBoundaryEffect(
+    validateSchedulePublicationAttempt({
+      request: toRequestSnapshot(request),
+      providerConfigured: args.providerConfigured,
+    }),
+    { mode: "transaction" },
+  );
+
+  if (scheduleDecision.shouldSchedule) {
+    publicationAttemptId = scheduleDecision.publicationAttemptId;
     const attemptId = await ctx.db.insert("publicationAttempts", {
       requestId: request._id,
       publicationAttemptId,
-      attemptNumber,
-      state: "scheduled",
-      retryable: false,
+      attemptNumber: scheduleDecision.attemptNumber,
+      state: scheduleDecision.attemptState,
+      retryable: scheduleDecision.attemptRetryable,
       createdAt: now,
       updatedAt: now,
     });
@@ -143,9 +174,9 @@ export async function publishDurablyHandler(
     await Promise.all([
       ctx.db.patch("publicationAttempts", attemptId, { schedulerJobId }),
       ctx.db.patch("publicationRequests", request._id, {
-        state: "release-requested",
+        state: scheduleDecision.requestState,
         retryable: undefined,
-        latestAttemptNumber: attemptNumber,
+        latestAttemptNumber: scheduleDecision.attemptNumber,
         updatedAt: now,
       }),
     ]);
@@ -176,18 +207,6 @@ export async function publishDurablyHandler(
     workflowPending: request.state === "release-requested",
     publication: summarizeRequest(request, publicationAttemptId),
   };
-}
-
-function mayScheduleAttempt(request: {
-  state: string;
-  retryable?: boolean;
-  latestAttemptNumber: number;
-}) {
-  return (
-    (request.state === "published-locally" &&
-      request.latestAttemptNumber === 0) ||
-    (request.state === "release-failed" && request.retryable === true)
-  );
 }
 
 function summarizeRequest(

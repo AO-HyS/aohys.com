@@ -15,6 +15,7 @@ import type * as contentActions from "../contentActions.js";
 import type * as http from "../http.js";
 import type * as leads from "../leads.js";
 import type * as lib_audit from "../lib/audit.js";
+import type * as lib_boundary from "../lib/boundary.js";
 import type * as lib_functions from "../lib/functions.js";
 import type * as lib_validators from "../lib/validators.js";
 import type * as model_content_media from "../model/content/media.js";
@@ -27,6 +28,7 @@ import type * as model_content_shared from "../model/content/shared.js";
 import type * as model_publication from "../model/publication.js";
 import type * as publication from "../publication.js";
 import type * as publicationActions from "../publicationActions.js";
+import type * as tools_seedLocal from "../tools/seedLocal.js";
 
 import type {
   ApiFromModules,
@@ -42,6 +44,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   leads: typeof leads;
   "lib/audit": typeof lib_audit;
+  "lib/boundary": typeof lib_boundary;
   "lib/functions": typeof lib_functions;
   "lib/validators": typeof lib_validators;
   "model/content/media": typeof model_content_media;
@@ -54,6 +57,7 @@ declare const fullApi: ApiFromModules<{
   "model/publication": typeof model_publication;
   publication: typeof publication;
   publicationActions: typeof publicationActions;
+  "tools/seedLocal": typeof tools_seedLocal;
 }>;
 
 /**
