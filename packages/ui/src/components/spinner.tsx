@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 
 import { cn } from "../lib/utils";
 
-function Spinner({ className, ...props }: ComponentProps<"svg">) {
+function Spinner({ className, ...props }: ComponentProps<typeof SpinnerIcon>) {
   return (
     <SpinnerIcon
       data-slot="spinner"
