@@ -256,27 +256,26 @@ export default Alchemy.Stack(
       },
     });
 
-    const previewRoutesEnabled =
+    const previewDomainEnabled =
       template.stage === "preview" &&
       optionalEnv("AOHYS_PREVIEW_ROUTES_ENABLED") !== "false";
     const productionRoutesEnabled =
       template.stage === "prod" &&
       optionalEnv("AOHYS_PRODUCTION_ROUTES_ENABLED") !== "false";
 
-    const siteRoutes = productionRoutesEnabled
-      ? [
-          { pattern: "aohys.com/*", zoneName: "aohys.com" },
-          { pattern: "www.aohys.com/*", zoneName: "aohys.com" },
-        ]
-      : previewRoutesEnabled
-        ? [{ pattern: "preview.aohys.com/*", zoneName: "aohys.com" }]
-        : undefined;
-
     const site = yield* Cloudflare.Worker("Site", {
       name: template.site.workerName,
       main: siteWorkerMain,
       workersDev: true,
-      ...(siteRoutes ? { routes: siteRoutes } : {}),
+      ...(previewDomainEnabled ? { domain: "preview.aohys.com" } : {}),
+      ...(productionRoutesEnabled
+        ? {
+            routes: [
+              { pattern: "aohys.com/*", zoneName: "aohys.com" },
+              { pattern: "www.aohys.com/*", zoneName: "aohys.com" },
+            ],
+          }
+        : {}),
       compatibility: {
         date: COMPATIBILITY_DATE,
         flags: ["nodejs_compat"],
