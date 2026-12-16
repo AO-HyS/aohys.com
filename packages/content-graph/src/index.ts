@@ -42,6 +42,7 @@ export type ContentId =
   | "case-study:casa-roca"
   | "case-study:the-barber-central"
   | "case-study:nutri-plan"
+  | "case-study:planeta-aula"
   | "case-study:enterprise-systems"
   | "case-study:engineering-practice"
   | "practice"
@@ -93,6 +94,7 @@ export const SOCIAL_CARD_BY_CONTENT_ID: Record<string, string> = {
   privacy: "home",
   "case-study:the-barber-central": "the-barber-central",
   "case-study:nutri-plan": "nutri-plan",
+  "case-study:planeta-aula": "planeta-aula",
   "case-study:eteria": "eteria",
   "case-study:casa-roca": "casa-roca",
   "case-study:enterprise-systems": "resume",
@@ -130,14 +132,19 @@ export const STATIC_EVIDENCE_IMAGE_BY_CONTENT_ID: Record<
     kind: "site",
   },
   "case-study:the-barber-central": {
-    src: "/images/proof/barber-central-hero-v2.jpg",
-    alt: "The Barber Central booking product hero",
-    kind: "landing",
+    src: "/images/proof/barber-central-live-hero.png",
+    alt: "Central Belleza live booking and operations landing page",
+    kind: "site",
   },
   "case-study:nutri-plan": {
-    src: "/images/proof/nutri-plan-dashboard-v2.png",
-    alt: "Sanitized Nutri Plan content operations dashboard",
-    kind: "dashboard",
+    src: "/images/proof/nutri-plan-live-hero.png",
+    alt: "NutriPlan Digital live landing page with sanitized patient workflow view",
+    kind: "site",
+  },
+  "case-study:planeta-aula": {
+    src: "/images/proof/planeta-aula-live-hero.png",
+    alt: "Planeta Aula preview landing page for voice-dictated primary school lesson plans",
+    kind: "landing",
   },
   "case-study:enterprise-systems": {
     src: "/images/proof/enterprise-systems-map-v2.svg",
@@ -551,12 +558,13 @@ const contentByLocale = {
 } as Record<Locale, ContentDictionary>;
 
 const STATIC_CASE_STUDY_IDS = [
-  "case-study:eteria",
-  "case-study:engineering-practice",
-  "case-study:enterprise-systems",
   "case-study:the-barber-central",
   "case-study:nutri-plan",
+  "case-study:planeta-aula",
+  "case-study:eteria",
   "case-study:casa-roca",
+  "case-study:engineering-practice",
+  "case-study:enterprise-systems",
 ] as const satisfies readonly ContentId[];
 
 const STATIC_CONTENT_IDS = [
@@ -650,7 +658,13 @@ const staticBaseNodes = [
     id: "case-study:nutri-plan",
     type: "case-study",
     status: "published",
-    sitemap: { include: true, changefreq: "monthly", priority: 0.78 },
+    sitemap: { include: true, changefreq: "monthly", priority: 0.84 },
+  },
+  {
+    id: "case-study:planeta-aula",
+    type: "case-study",
+    status: "published",
+    sitemap: { include: true, changefreq: "monthly", priority: 0.84 },
   },
   {
     id: "case-study:casa-roca",

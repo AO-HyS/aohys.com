@@ -51,18 +51,18 @@ export const HORIZONTE_PASTELS = {
 export const HORIZONTE_PROJECTS: HorizonteProject[] = [
   {
     contentId: "case-study:the-barber-central",
-    live: false,
+    live: true,
     tint: brandPastels.apricot,
     texture: "/images/proof/barber-central-salon-art.png",
     size: [326, 326],
     focus: { x: 0.5, y: 0.43, zoom: 0.72 },
     short: {
-      es: "Reservas, WhatsApp y la operación diaria de un negocio de belleza.",
-      en: "Booking, WhatsApp and the daily operations of a beauty business.",
+      es: "Reservas en línea, WhatsApp, anticipos con Mercado Pago y operación diaria en producción.",
+      en: "Online booking, WhatsApp, Mercado Pago deposits and daily salon operations in production.",
     },
     alt: {
-      es: "Página pública de Central Belleza, la marca pública de The Barber Central.",
-      en: "Central Belleza public page, the public brand of The Barber Central.",
+      es: "Escena editorial de Central Belleza (The Barber Central) en producción.",
+      en: "Editorial scene from Central Belleza (The Barber Central) in production.",
     },
     parts: [
       { kind: "calendar", label: { es: "Reservas", en: "Booking" } },
@@ -72,23 +72,44 @@ export const HORIZONTE_PROJECTS: HorizonteProject[] = [
   },
   {
     contentId: "case-study:nutri-plan",
-    live: false,
+    live: true,
     tint: brandPastels.olive,
     texture: "/images/proof/nutri-plan-hero-art.png",
-    size: [316, 208],
-    focus: { x: 0.5, y: 0.5, zoom: 0.94 },
+    size: [640, 427],
+    focus: { x: 0.5, y: 0.5, zoom: 0.92 },
     short: {
-      es: "La consulta de nutrición y el seguimiento del paciente entre citas.",
-      en: "The nutrition consultation, and the patient’s follow-through between visits.",
+      es: "Consulta clínica, planes de alimentación y portal del paciente en producción.",
+      en: "Clinical consultations, meal plans and a patient portal live in production.",
     },
     alt: {
       es: "Ilustración editorial de consulta nutricional en NutriPlan Digital.",
       en: "Editorial illustration of a nutrition consultation in NutriPlan Digital.",
     },
     parts: [
-      { kind: "calendar", label: { es: "Citas", en: "Appointments" } },
-      { kind: "plan", label: { es: "Plan de alimentación", en: "Meal plan" } },
-      { kind: "chart", label: { es: "Progreso", en: "Progress" } },
+      { kind: "calendar", label: { es: "Consulta", en: "Consultations" } },
+      { kind: "plan", label: { es: "Plan y portal", en: "Plans & portal" } },
+      { kind: "chart", label: { es: "Seguimiento", en: "Progress" } },
+    ],
+  },
+  {
+    contentId: "case-study:planeta-aula",
+    live: false,
+    tint: brandPastels.honey,
+    texture: "/images/proof/planeta-aula-medallion.png",
+    size: [512, 512],
+    focus: { x: 0.5, y: 0.5, zoom: 0.76 },
+    short: {
+      es: "Planeación didáctica dictada por voz para primaria SEP, lista en Word y PDF.",
+      en: "Voice-dictated SEP lesson planning for primary teachers, exported to Word and PDF.",
+    },
+    alt: {
+      es: "Medallón editorial de Planeta Aula: docente dictando su planeación de primaria.",
+      en: "Planeta Aula editorial medallion: a teacher dictating a primary school lesson plan.",
+    },
+    parts: [
+      { kind: "chat", label: { es: "Dictado por voz", en: "Voice dictation" } },
+      { kind: "doc", label: { es: "Currículo SEP", en: "SEP curriculum" } },
+      { kind: "page", label: { es: "Word y PDF", en: "Word & PDF" } },
     ],
   },
   {
@@ -147,19 +168,19 @@ export const HORIZONTE_PROJECTS: HorizonteProject[] = [
     size: [1024, 1024],
     focus: { x: 0.5, y: 0.5, zoom: 0.76 },
     short: {
-      es: "Este sitio, su CMS y el sistema con el que desarrollo.",
-      en: "This website, its CMS and the system I build with.",
+      es: "Este sitio, su CMS en Workers y el AO Stack con el que desarrollo.",
+      en: "This website, its Workers CMS and the AO Stack behind my products.",
     },
     alt: {
-      es: "Versión anterior del sitio AOHYS publicada antes de este rediseño.",
-      en: "The previous published AOHYS website, before this redesign.",
+      es: "Arquitectura del sitio AOHYS y su sistema de desarrollo.",
+      en: "Architecture of the AOHYS website and development system.",
     },
     parts: [
-      { kind: "split", label: { es: "Bilingüe", en: "Bilingual" } },
+      { kind: "split", label: { es: "AO Stack", en: "AO Stack" } },
       { kind: "form", label: { es: "CMS propio", en: "Custom CMS" } },
       {
         kind: "board",
-        label: { es: "Development System", en: "Development System" },
+        label: { es: "Verificación real", en: "Real verification" },
       },
     ],
   },

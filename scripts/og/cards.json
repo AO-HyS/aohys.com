@@ -105,16 +105,16 @@
     "zoom": 0.62,
     "tint": "#FDD2B1",
     "es": {
-      "kicker": "Caso",
-      "title": "The Barber Central",
-      "sub": "Sistema de reservas y operación para barberías y salones",
-      "line": "Reservas, WhatsApp, pagos y operación diaria"
+      "kicker": "Caso · En producción",
+      "title": "Central Belleza",
+      "sub": "Reservas, WhatsApp y anticipos con Mercado Pago para negocios de belleza",
+      "line": "centralbelleza.app · TanStack Start, Convex y Cloudflare Workers"
     },
     "en": {
-      "kicker": "Case study",
-      "title": "The Barber Central",
-      "sub": "Booking and operations system for barbershops and salons",
-      "line": "Booking, WhatsApp, payments and daily operations"
+      "kicker": "Case study · Live",
+      "title": "Central Belleza",
+      "sub": "Booking, WhatsApp and Mercado Pago deposits for beauty businesses",
+      "line": "centralbelleza.app · TanStack Start, Convex and Cloudflare Workers"
     }
   },
   "nutri-plan": {
@@ -125,16 +125,36 @@
     "zoom": 0.62,
     "tint": "#D6E2B4",
     "es": {
-      "kicker": "Caso",
-      "title": "NutriPlan",
-      "sub": "Plataforma para nutriólogos y sus pacientes",
-      "line": "Citas, planes de alimentación y seguimiento"
+      "kicker": "Caso · En producción",
+      "title": "NutriPlan Digital",
+      "sub": "Plataforma clínica y portal del paciente para nutriólogos",
+      "line": "nutriplandigital.com · NOM-004/024, RBAC, Convex y Workers"
     },
     "en": {
-      "kicker": "Case study",
-      "title": "NutriPlan",
-      "sub": "A platform for nutritionists and their patients",
-      "line": "Appointments, meal plans and follow-up"
+      "kicker": "Case study · Live",
+      "title": "NutriPlan Digital",
+      "sub": "Clinical nutrition workspace and patient portal in production",
+      "line": "nutriplandigital.com · NOM-004/024, RBAC, Convex and Workers"
+    }
+  },
+  "planeta-aula": {
+    "img": "/images/proof/planeta-aula-medallion.png",
+    "size": "512x512",
+    "fx": 0.5,
+    "fy": 0.5,
+    "zoom": 0.76,
+    "tint": "#FCE3A6",
+    "es": {
+      "kicker": "Caso · Preview activo",
+      "title": "Planeta Aula",
+      "sub": "Planeación didáctica dictada por voz para primaria SEP en Word y PDF",
+      "line": "Web, móvil Expo, XState v5, Effect v4 y Convex"
+    },
+    "en": {
+      "kicker": "Case study · Active preview",
+      "title": "Planeta Aula",
+      "sub": "Voice-dictated SEP primary lesson planning exported to Word and PDF",
+      "line": "Web, Expo mobile, XState v5, Effect v4 and Convex"
     }
   },
   "eteria": {
