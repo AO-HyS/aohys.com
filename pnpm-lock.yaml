@@ -12,13 +12,16 @@ importers:
         version: 2.0.0-beta.87(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/node@26.0.1)(alchemy@2.0.0-beta.87(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/react@19.2.17)(effect@4.1.7)(vite@8.1.0(@types/node@26.0.1)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.1))(ws@8.23.2))(effect@4.1.7)(typescript@6.0.3)(vite@8.1.0(@types/node@26.0.1)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.1))
       "@aohys/backend":
         specifier: workspace:*
-        version: link:apps/backend
+        version: link:packages/backend
       "@aohys/core":
         specifier: workspace:*
         version: link:packages/core
       "@aohys/development-system":
         specifier: https://github.com/AO-HyS/development-system/releases/download/v1.40.0/aohys-development-system-1.40.0.tgz
         version: https://github.com/AO-HyS/development-system/releases/download/v1.40.0/aohys-development-system-1.40.0.tgz
+      "@aohys/domain":
+        specifier: workspace:*
+        version: link:packages/domain
       "@aohys/environment":
         specifier: workspace:*
         version: link:packages/environment
@@ -77,42 +80,11 @@ importers:
         specifier: ^4.105.0
         version: 4.105.0
 
-  apps/backend:
-    dependencies:
-      "@aohys/content-graph":
-        specifier: workspace:*
-        version: link:../../packages/content-graph
-      "@aohys/core":
-        specifier: workspace:*
-        version: link:../../packages/core
-      "@aohys/environment":
-        specifier: workspace:*
-        version: link:../../packages/environment
-      "@convex-dev/better-auth":
-        specifier: ^0.12.5
-        version: 0.12.5(@standard-schema/spec@1.1.0)(better-auth@1.6.22(@cloudflare/workers-types@5.20261211.1)(@opentelemetry/api@1.9.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(vitest@4.1.9(@opentelemetry/api@1.9.1)(@types/node@26.0.1)(happy-dom@20.11.6)(vite@8.1.0(@types/node@26.0.1)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.1))))(convex@1.43.0(react@19.2.7))(hono@4.12.27)(react@19.2.7)(typescript@6.0.3)
-      better-auth:
-        specifier: ^1.6.22
-        version: 1.6.22(@cloudflare/workers-types@5.20261211.1)(@opentelemetry/api@1.9.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(vitest@4.1.9(@opentelemetry/api@1.9.1)(@types/node@26.0.1)(happy-dom@20.11.6)(vite@8.1.0(@types/node@26.0.1)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.1)))
-      convex:
-        specifier: ^1.43.0
-        version: 1.43.0(react@19.2.7)
-      convex-helpers:
-        specifier: ^0.1.120
-        version: 0.1.120(@standard-schema/spec@1.1.0)(convex@1.43.0(react@19.2.7))(hono@4.12.27)(react@19.2.7)(typescript@6.0.3)(zod@4.4.3)
-    devDependencies:
-      "@types/node":
-        specifier: ^26.0.1
-        version: 26.0.1
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-
   apps/dashboard:
     dependencies:
       "@aohys/backend":
         specifier: workspace:*
-        version: link:../backend
+        version: link:../../packages/backend
       "@aohys/content-graph":
         specifier: workspace:*
         version: link:../../packages/content-graph
@@ -230,6 +202,46 @@ importers:
         specifier: ^6.0.3
         version: 6.0.3
 
+  packages/backend:
+    dependencies:
+      "@aohys/content-graph":
+        specifier: workspace:*
+        version: link:../content-graph
+      "@aohys/core":
+        specifier: workspace:*
+        version: link:../core
+      "@aohys/domain":
+        specifier: workspace:*
+        version: link:../domain
+      "@aohys/effect-convex":
+        specifier: workspace:*
+        version: link:../effect-convex
+      "@aohys/environment":
+        specifier: workspace:*
+        version: link:../environment
+      "@convex-dev/better-auth":
+        specifier: ^0.12.5
+        version: 0.12.5(@standard-schema/spec@1.1.0)(better-auth@1.6.22(@cloudflare/workers-types@5.20261211.1)(@opentelemetry/api@1.9.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(vitest@4.1.9(@opentelemetry/api@1.9.1)(@types/node@26.0.1)(happy-dom@20.11.6)(vite@8.1.0(@types/node@26.0.1)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.1))))(convex@1.43.0(react@19.2.7))(hono@4.12.27)(react@19.2.7)(typescript@6.0.3)
+      better-auth:
+        specifier: ^1.6.22
+        version: 1.6.22(@cloudflare/workers-types@5.20261211.1)(@opentelemetry/api@1.9.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(vitest@4.1.9(@opentelemetry/api@1.9.1)(@types/node@26.0.1)(happy-dom@20.11.6)(vite@8.1.0(@types/node@26.0.1)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.1)))
+      convex:
+        specifier: ^1.43.0
+        version: 1.43.0(react@19.2.7)
+      convex-helpers:
+        specifier: ^0.1.120
+        version: 0.1.120(@standard-schema/spec@1.1.0)(convex@1.43.0(react@19.2.7))(hono@4.12.27)(react@19.2.7)(typescript@6.0.3)(zod@4.4.3)
+      effect:
+        specifier: 4.1.7
+        version: 4.1.7
+    devDependencies:
+      "@types/node":
+        specifier: ^26.0.1
+        version: 26.0.1
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+
   packages/config: {}
 
   packages/content-graph:
@@ -246,6 +258,13 @@ importers:
         version: 6.0.3
 
   packages/core:
+    dependencies:
+      "@aohys/design-tokens":
+        specifier: workspace:*
+        version: link:../design-tokens
+      "@aohys/domain":
+        specifier: workspace:*
+        version: link:../domain
     devDependencies:
       "@types/node":
         specifier: ^26.0.1
@@ -255,6 +274,10 @@ importers:
         version: 6.0.3
 
   packages/design-tokens:
+    dependencies:
+      "@aohys/domain":
+        specifier: workspace:*
+        version: link:../domain
     devDependencies:
       typescript:
         specifier: ^6.0.3

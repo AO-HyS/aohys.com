@@ -1,4 +1,4 @@
-import { type DomainError } from '@aohys/domain'
+import { type DomainError } from "@aohys/domain";
 import {
   Cause,
   Context,
@@ -7,39 +7,39 @@ import {
   Option,
   Scheduler,
   type Schema,
-} from 'effect'
+} from "effect";
 
-import { decodeStrict, encodeStrict } from './decode'
-import { toBoundaryConvexError, toHttpErrorResponse } from './errors'
+import { decodeStrict, encodeStrict } from "./decode.js";
+import { toBoundaryConvexError, toHttpErrorResponse } from "./errors.js";
 
 /**
  * - `transaction`: Convex queries and mutations; disables timer-based scheduler yields.
  * - `action`: Convex actions and HTTP actions; uses the standard scheduler.
  */
-export type ExecutionMode = 'transaction' | 'action'
+export type ExecutionMode = "transaction" | "action";
 
 export interface RunBoundaryOptions<R = never> {
-  readonly mode?: ExecutionMode
-  readonly context?: Context.Context<R>
+  readonly mode?: ExecutionMode;
+  readonly context?: Context.Context<R>;
 }
 
 function runToExit<A, E, R>(
   effect: Effect.Effect<A, E, R>,
   mode: ExecutionMode,
-  context: Context.Context<R>
+  context: Context.Context<R>,
 ): Promise<Exit.Exit<A, E>> {
-  if (mode === 'action') {
-    return Effect.runPromiseExitWith(context)(effect)
+  if (mode === "action") {
+    return Effect.runPromiseExitWith(context)(effect);
   }
 
   const transactionContext = Context.add(
     context,
     Scheduler.PreventSchedulerYield,
-    true
-  )
+    true,
+  );
   return Effect.runPromiseExitWith(transactionContext)(effect, {
-    scheduler: new Scheduler.MixedScheduler('sync'),
-  })
+    scheduler: new Scheduler.MixedScheduler("sync"),
+  });
 }
 
 /**
@@ -49,77 +49,77 @@ function runToExit<A, E, R>(
  */
 export async function runBoundaryEffect<A, E>(
   effect: Effect.Effect<A, E, never>,
-  options?: { readonly mode?: ExecutionMode }
-): Promise<A>
+  options?: { readonly mode?: ExecutionMode },
+): Promise<A>;
 export async function runBoundaryEffect<A, E, R>(
   effect: Effect.Effect<A, E, R>,
   options: {
-    readonly mode?: ExecutionMode
-    readonly context: Context.Context<R>
-  }
-): Promise<A>
+    readonly mode?: ExecutionMode;
+    readonly context: Context.Context<R>;
+  },
+): Promise<A>;
 export async function runBoundaryEffect<A, E, R = never>(
   effect: Effect.Effect<A, E, R>,
-  options?: RunBoundaryOptions<R>
+  options?: RunBoundaryOptions<R>,
 ): Promise<A> {
-  const mode = options?.mode ?? 'transaction'
-  const context = (options?.context ?? Context.empty()) as Context.Context<R>
-  const exit = await runToExit(effect, mode, context)
+  const mode = options?.mode ?? "transaction";
+  const context = (options?.context ?? Context.empty()) as Context.Context<R>;
+  const exit = await runToExit(effect, mode, context);
 
   if (Exit.isSuccess(exit)) {
-    return exit.value
+    return exit.value;
   }
 
-  const failure = Cause.findErrorOption(exit.cause)
+  const failure = Cause.findErrorOption(exit.cause);
   if (Option.isSome(failure)) {
-    throw toBoundaryConvexError(failure.value)
+    throw toBoundaryConvexError(failure.value);
   }
 
-  throw toBoundaryConvexError(Cause.squash(exit.cause))
+  throw toBoundaryConvexError(Cause.squash(exit.cause));
 }
 
 /**
  * Decodes `rawArgs` strictly with Effect Schema and executes the boundary Effect.
  */
 export async function runDecodedBoundaryEffect<A, I, B, E>(config: {
-  readonly argsSchema: Schema.Codec<A, I>
-  readonly rawArgs: unknown
-  readonly mode?: ExecutionMode
-  readonly run: (args: A) => Effect.Effect<B, E | DomainError, never>
+  readonly argsSchema: Schema.Codec<A, I>;
+  readonly rawArgs: unknown;
+  readonly mode?: ExecutionMode;
+  readonly run: (args: A) => Effect.Effect<B, E | DomainError, never>;
 }): Promise<B> {
   const program = decodeStrict(config.argsSchema, config.rawArgs).pipe(
-    Effect.flatMap(config.run)
-  )
+    Effect.flatMap(config.run),
+  );
   return runBoundaryEffect(
     program,
-    config.mode !== undefined ? { mode: config.mode } : undefined
-  )
+    config.mode !== undefined ? { mode: config.mode } : undefined,
+  );
 }
 
 /**
  * Same as `runDecodedBoundaryEffect`, while also validating and encoding output.
  */
 export async function runCodecBoundaryEffect<A, I, B, O, E>(config: {
-  readonly argsSchema: Schema.Codec<A, I>
-  readonly returnsSchema: Schema.Codec<B, O>
-  readonly rawArgs: unknown
-  readonly mode?: ExecutionMode
-  readonly run: (args: A) => Effect.Effect<B, E | DomainError, never>
+  readonly argsSchema: Schema.Codec<A, I>;
+  readonly returnsSchema: Schema.Codec<B, O>;
+  readonly rawArgs: unknown;
+  readonly mode?: ExecutionMode;
+  readonly run: (args: A) => Effect.Effect<B, E | DomainError, never>;
 }): Promise<O> {
   const program = decodeStrict(config.argsSchema, config.rawArgs).pipe(
     Effect.flatMap(config.run),
-    Effect.flatMap((result) => encodeStrict(config.returnsSchema, result))
-  )
+    Effect.flatMap((result) => encodeStrict(config.returnsSchema, result)),
+  );
   return runBoundaryEffect(
     program,
-    config.mode !== undefined ? { mode: config.mode } : undefined
-  )
+    config.mode !== undefined ? { mode: config.mode } : undefined,
+  );
 }
 
 export interface RunHttpBoundaryOptions {
-  readonly status?: number
-  readonly headers?: HeadersInit
-  readonly onSuccess?: (value: never) => Response
+  readonly status?: number;
+  readonly headers?: HeadersInit;
+  readonly onSuccess?: (value: never) => Response;
 }
 
 /**
@@ -129,29 +129,29 @@ export interface RunHttpBoundaryOptions {
 export async function runHttpBoundaryEffect<A, E>(
   effect: Effect.Effect<A, E, never>,
   options?: {
-    readonly status?: number
-    readonly headers?: HeadersInit
-    readonly onSuccess?: (value: A) => Response
-  }
+    readonly status?: number;
+    readonly headers?: HeadersInit;
+    readonly onSuccess?: (value: A) => Response;
+  },
 ): Promise<Response> {
-  const exit = await runToExit(effect, 'action', Context.empty())
+  const exit = await runToExit(effect, "action", Context.empty());
 
   if (Exit.isSuccess(exit)) {
     if (options?.onSuccess) {
-      return options.onSuccess(exit.value)
+      return options.onSuccess(exit.value);
     }
-    const headers = new Headers(options?.headers)
-    headers.set('Content-Type', 'application/json; charset=utf-8')
+    const headers = new Headers(options?.headers);
+    headers.set("Content-Type", "application/json; charset=utf-8");
     return new Response(JSON.stringify(exit.value), {
       status: options?.status ?? 200,
       headers,
-    })
+    });
   }
 
-  const failure = Cause.findErrorOption(exit.cause)
+  const failure = Cause.findErrorOption(exit.cause);
   if (Option.isSome(failure)) {
-    return toHttpErrorResponse(failure.value, options?.headers)
+    return toHttpErrorResponse(failure.value, options?.headers);
   }
 
-  return toHttpErrorResponse(Cause.squash(exit.cause), options?.headers)
+  return toHttpErrorResponse(Cause.squash(exit.cause), options?.headers);
 }

@@ -8,7 +8,7 @@
       "summary": "Single resume content contract: shape, safe links, PDF path, safe JSON keys and size limit, shared by Convex, the dashboard and the publication build.",
       "paths": [
         "packages/content-graph/src/resume-content.ts",
-        "apps/backend/convex/model/content/resume.ts"
+        "packages/backend/convex/model/content/resume.ts"
       ],
       "symbols": [
         "packages/content-graph/src/resume-content.ts#parseResumePageContent",
@@ -17,7 +17,7 @@
       "guarantees": [
         {
           "statement": "content.upsertResumeDraft rejects contentJson that fails the contract with a ConvexError before any write.",
-          "verifiedBy": "apps/backend/convex/model/content/resume.ts#upsertResumeDraftHandler calls parseResumePageContent before ctx.db; private probe pr1-resume (aohys-primitives-20261013)"
+          "verifiedBy": "packages/backend/convex/model/content/resume.ts#upsertResumeDraftHandler calls parseResumePageContent before ctx.db; private probe pr1-resume (aohys-primitives-20261013)"
         },
         {
           "statement": "The dashboard editor and scripts/apply-dashboard-published-content.ts validate with the same contract; no other resume validator exists.",
@@ -35,7 +35,7 @@
       "summary": "One as-const array per domain vocabulary (locale, environment, release environment, lead intent/status/contact path, publication scope/request/attempt state, workflow outcome and provider status, media provider/usage/status, site setting key/classification, environment variable classification, writable media providers, case-study status/evidence); types derive from the arrays and Convex validators derive through literals().",
       "paths": [
         "packages/core/src/domain.ts",
-        "apps/backend/convex/lib/validators.ts",
+        "packages/backend/convex/lib/validators.ts",
         "scripts/architecture/domain-vocabulary.mjs"
       ],
       "symbols": [
@@ -43,7 +43,7 @@
         "packages/core/src/domain.ts#ENVIRONMENTS",
         "packages/core/src/domain.ts#PUBLICATION_REQUEST_STATES",
         "packages/core/src/domain.ts#MEDIA_USAGES",
-        "apps/backend/convex/lib/validators.ts#literals"
+        "packages/backend/convex/lib/validators.ts#literals"
       ],
       "guarantees": [
         {
@@ -56,7 +56,7 @@
         },
         {
           "statement": "content.upsertSiteSetting accepts only keys in SITE_SETTING_KEYS (argument validator).",
-          "verifiedBy": "apps/backend/convex/model/content/settings.ts#upsertSiteSettingArgs uses siteSettingKeyValidator"
+          "verifiedBy": "packages/backend/convex/model/content/settings.ts#upsertSiteSettingArgs uses siteSettingKeyValidator"
         },
         {
           "statement": "The publication build and preview seed scripts type their Convex payloads from the generated API (FunctionReturnType/FunctionArgs) instead of hand-written mirrors, and scripts/*.ts are typechecked by pnpm typecheck.",
@@ -108,7 +108,7 @@
         },
         {
           "statement": "The Convex env sync, the Cloudflare Pages runtime bindings and the Convex contact runtime values derive their variable lists from destinations.",
-          "verifiedBy": "scripts/sync-convex-env.ts, scripts/sync-cloudflare-pages-runtime.ts and apps/backend/convex/http.ts call the contract; rg finds no hand-written variable list in them"
+          "verifiedBy": "scripts/sync-convex-env.ts, scripts/sync-cloudflare-pages-runtime.ts and packages/backend/convex/http.ts call the contract; rg finds no hand-written variable list in them"
         }
       ],
       "goals": ["Generate the README environment tables from the contract."],
@@ -159,17 +159,17 @@
       "status": "active",
       "summary": "The only public Convex builders: adminQuery, adminMutation and adminAction run requireAdmin against the Better Auth session and the single ADMIN_EMAIL allowlist before the handler, and expose the operator as ctx.admin. The Pages dashboard gate (apps/site/src/dashboard-access.ts) applies the same allowlist before serving the dashboard shell.",
       "paths": [
-        "apps/backend/convex/lib/functions.ts",
-        "apps/backend/convex/auth.ts",
+        "packages/backend/convex/lib/functions.ts",
+        "packages/backend/convex/auth.ts",
         "packages/environment/src/index.ts",
         "scripts/architecture/public-function-guard.mjs",
         "apps/site/src/dashboard-access.ts"
       ],
       "symbols": [
-        "apps/backend/convex/lib/functions.ts#adminQuery",
-        "apps/backend/convex/lib/functions.ts#adminMutation",
-        "apps/backend/convex/lib/functions.ts#adminAction",
-        "apps/backend/convex/auth.ts#requireAdmin",
+        "packages/backend/convex/lib/functions.ts#adminQuery",
+        "packages/backend/convex/lib/functions.ts#adminMutation",
+        "packages/backend/convex/lib/functions.ts#adminAction",
+        "packages/backend/convex/auth.ts#requireAdmin",
         "packages/environment/src/index.ts#parseAdminAllowlist",
         "apps/site/src/dashboard-access.ts#handleDashboardRequest"
       ],
@@ -208,25 +208,25 @@
       "status": "active",
       "summary": "Append-only auditEvents written only through convex/lib/audit.ts: session events from the admin builders (committed for mutations; attempted then succeeded, failed or unknown for actions), publication request and attempt transitions with the requesting session, and system events for dispatch, and operator events with the deployment read on the server for reconcile, retry, receipts and workflow outcomes (credential class and authorization reference when the caller declares them).",
       "paths": [
-        "apps/backend/convex/lib/audit.ts",
-        "apps/backend/convex/audit.ts",
-        "apps/backend/convex/lib/functions.ts"
+        "packages/backend/convex/lib/audit.ts",
+        "packages/backend/convex/audit.ts",
+        "packages/backend/convex/lib/functions.ts"
       ],
       "symbols": [
-        "apps/backend/convex/lib/audit.ts#insertAuditEvent",
-        "apps/backend/convex/lib/audit.ts#auditTarget",
-        "apps/backend/convex/lib/audit.ts#sessionActor",
-        "apps/backend/convex/audit.ts#recordOutcome",
-        "apps/backend/convex/lib/audit.ts#operatorActor"
+        "packages/backend/convex/lib/audit.ts#insertAuditEvent",
+        "packages/backend/convex/lib/audit.ts#auditTarget",
+        "packages/backend/convex/lib/audit.ts#sessionActor",
+        "packages/backend/convex/audit.ts#recordOutcome",
+        "packages/backend/convex/lib/audit.ts#operatorActor"
       ],
       "guarantees": [
         {
           "statement": "Every public mutation and action is built with adminMutation or adminAction, and those builders append the session event after requireAdmin: committed in the mutation's transaction, attempted before an action's handler and succeeded after it.",
-          "verifiedBy": "pnpm architecture:fitness (public-function-guard: admin builders only, requireAdmin first) and apps/backend/convex/lib/functions.ts"
+          "verifiedBy": "pnpm architecture:fitness (public-function-guard: admin builders only, requireAdmin first) and packages/backend/convex/lib/functions.ts"
         },
         {
           "statement": "The audit actor is resolved on the server (requireAdmin, the scheduled attempt) and the target holds only identifying arguments, never free text or content.",
-          "verifiedBy": "apps/backend/convex/lib/audit.ts (sessionActor, systemActor, auditTarget with a fixed argument list)"
+          "verifiedBy": "packages/backend/convex/lib/audit.ts (sessionActor, systemActor, auditTarget with a fixed argument list)"
         }
       ],
       "goals": [
@@ -234,7 +234,7 @@
         "Operator events for the preview dashboard seeds."
       ],
       "replaces": [],
-      "docs": ["apps/backend/README.md"]
+      "docs": ["packages/backend/README.md"]
     },
     {
       "id": "release-cli",
@@ -282,12 +282,12 @@
       "paths": [
         "scripts/publication.ts",
         "scripts/convex-run.ts",
-        "apps/backend/convex/publication.ts"
+        "packages/backend/convex/publication.ts"
       ],
       "symbols": [
-        "apps/backend/convex/publication.ts#status",
-        "apps/backend/convex/publication.ts#reconcileDispatchingAfterStatusCheck",
-        "apps/backend/convex/publication.ts#retryScheduledAfterStatusCheck",
+        "packages/backend/convex/publication.ts#status",
+        "packages/backend/convex/publication.ts#reconcileDispatchingAfterStatusCheck",
+        "packages/backend/convex/publication.ts#retryScheduledAfterStatusCheck",
         "scripts/convex-run.ts#runConvexFunction",
         "scripts/convex-run.ts#operatorCredential",
         "scripts/convex-run.ts#runWithOperator"
@@ -295,7 +295,7 @@
       "guarantees": [
         {
           "statement": "reconcile and retry reject without writing unless the attempt belongs to its request and the expected target, the request target and the deployment's AOHYS_ENV agree; retry also requires an authorization reference and a scheduled attempt.",
-          "verifiedBy": "apps/backend/convex/publication.ts (requireBoundTarget before any write); live preview operator fixtures, CLI and server denials, unchanged before/after state and audit in private verification/aohys-pending16-20261018/operator-execution.json and operator-denials-verdict.json (source d233b1e, 2026-10-18)"
+          "verifiedBy": "packages/backend/convex/publication.ts (requireBoundTarget before any write); live preview operator fixtures, CLI and server denials, unchanged before/after state and audit in private verification/aohys-pending16-20261018/operator-execution.json and operator-denials-verdict.json (source d233b1e, 2026-10-18)"
         }
       ],
       "goals": [
@@ -310,22 +310,22 @@
       "status": "active",
       "summary": "Dashboard features compose @/components/dashboard (Action, AsyncSurface, ConfirmAction, NoticeDialog, StatusBadge, MetaBadge, SaveBar, PageHeader, SectionPanel, form controls) over the shadcn adapter in components/ui. Editors report saving through SaveBar with the state from saveBarState, and loading through AsyncSurface. lib/dashboard-classes.ts holds only theme variables and layout classes shared by two or more screens.",
       "paths": [
-        "apps/dashboard/src/components/dashboard/index.ts",
-        "apps/dashboard/src/components/dashboard/confirm-action.tsx",
-        "apps/dashboard/src/components/dashboard/notice-dialog.tsx",
-        "apps/dashboard/src/components/dashboard/status-badge.tsx",
-        "apps/dashboard/src/components/dashboard/meta-badge.tsx",
+        "packages/ui/src/management/index.ts",
+        "packages/ui/src/management/confirm-action.tsx",
+        "packages/ui/src/management/notice-dialog.tsx",
+        "packages/ui/src/management/status-badge.tsx",
+        "packages/ui/src/management/meta-badge.tsx",
         "apps/dashboard/src/lib/dashboard-classes.ts",
         "scripts/architecture/fitness-lib.mjs",
-        "apps/dashboard/src/components/dashboard/save-state.ts"
+        "packages/ui/src/management/save-state.ts"
       ],
       "symbols": [
-        "apps/dashboard/src/components/dashboard/confirm-action.tsx#ConfirmAction",
-        "apps/dashboard/src/components/dashboard/notice-dialog.tsx#NoticeDialog",
-        "apps/dashboard/src/components/dashboard/status-badge.tsx#StatusBadge",
-        "apps/dashboard/src/components/dashboard/meta-badge.tsx#MetaBadge",
+        "packages/ui/src/management/confirm-action.tsx#ConfirmAction",
+        "packages/ui/src/management/notice-dialog.tsx#NoticeDialog",
+        "packages/ui/src/management/status-badge.tsx#StatusBadge",
+        "packages/ui/src/management/meta-badge.tsx#MetaBadge",
         "apps/dashboard/src/lib/dashboard-classes.ts#dashboardClass",
-        "apps/dashboard/src/components/dashboard/save-state.ts#saveBarState"
+        "packages/ui/src/management/save-state.ts#saveBarState"
       ],
       "guarantees": [
         {
@@ -376,17 +376,17 @@
       "status": "active",
       "summary": "Dashboard publication on Convex's scheduler: one mutation hashes the canonical source and creates or reuses a PublicationRequest with at most one eligible PublicationAttempt; the dispatcher claims scheduled work before calling GitHub, acknowledgement only moves the attempt to acknowledged, ambiguity becomes rollback-needed and is never retried automatically, and only a post-smoke PublicationReceipt marks it deployed.",
       "paths": [
-        "apps/backend/convex/publication.ts",
-        "apps/backend/convex/model/publication.ts",
-        "apps/backend/convex/publicationActions.ts",
-        "apps/backend/src/publication-provider.ts",
-        "apps/backend/src/publication-contract.ts"
+        "packages/backend/convex/publication.ts",
+        "packages/backend/convex/model/publication.ts",
+        "packages/backend/convex/publicationActions.ts",
+        "packages/backend/src/publication-provider.ts",
+        "packages/backend/src/publication-contract.ts"
       ],
       "symbols": [
-        "apps/backend/convex/model/publication.ts#publishDurablyHandler",
-        "apps/backend/convex/publication.ts#claimAttempt",
-        "apps/backend/convex/publication.ts#recordReceipt",
-        "apps/backend/src/publication-contract.ts#canonicalizePublicationSource"
+        "packages/backend/convex/model/publication.ts#publishDurablyHandler",
+        "packages/backend/convex/publication.ts#claimAttempt",
+        "packages/backend/convex/publication.ts#recordReceipt",
+        "packages/backend/src/publication-contract.ts#canonicalizePublicationSource"
       ],
       "guarantees": [
         {
@@ -395,7 +395,7 @@
         },
         {
           "statement": "Publish refuses a scoped project or resume source that contains a claim forbidden by the public claim policy before hashing, request, local publish, attempt or publication audit row; only the adminAction attempted audit row remains.",
-          "verifiedBy": "apps/backend/convex/model/publication.ts (findForbiddenPublicClaims before createPublicationIdentity) and the post-merge preview refusal in private verification/aohys-item1-20261019/preflight-live.json"
+          "verifiedBy": "packages/backend/convex/model/publication.ts (findForbiddenPublicClaims before createPublicationIdentity) and the post-merge preview refusal in private verification/aohys-item1-20261019/preflight-live.json"
         },
         {
           "statement": "An allowed admin's dashboard Publish of a policy-clean preview resume draft created one request and attempt, dispatched one Release Train run that deployed preview and passed smoke, and wrote one matching receipt that moved the request to deployed.",
@@ -412,19 +412,19 @@
       "id": "contact-intake",
       "category": "workflow",
       "status": "active",
-      "summary": "Public contact form intake: POST /contact parses and normalizes the submission (prepareLeadIntake), submitContactLead runs the workflow, and the internal leads.createFromContact inserts the lead after an indexed per-email limit of 3 submissions per 15 minutes (apps/backend/src/contact-abuse.ts).",
+      "summary": "Public contact form intake: POST /contact parses and normalizes the submission (prepareLeadIntake), submitContactLead runs the workflow, and the internal leads.createFromContact inserts the lead after an indexed per-email limit of 3 submissions per 15 minutes (packages/backend/src/contact-abuse.ts).",
       "paths": [
-        "apps/backend/convex/http.ts",
-        "apps/backend/convex/leads.ts",
-        "apps/backend/src/contact-workflow.ts",
-        "apps/backend/src/contact-http.ts",
-        "apps/backend/src/lead-intake.ts",
-        "apps/backend/src/contact-abuse.ts"
+        "packages/backend/convex/http.ts",
+        "packages/backend/convex/leads.ts",
+        "packages/backend/src/contact-workflow.ts",
+        "packages/backend/src/contact-http.ts",
+        "packages/backend/src/lead-intake.ts",
+        "packages/backend/src/contact-abuse.ts"
       ],
       "symbols": [
-        "apps/backend/src/contact-workflow.ts#submitContactLead",
-        "apps/backend/convex/leads.ts#createFromContact",
-        "apps/backend/src/lead-intake.ts#prepareLeadIntake"
+        "packages/backend/src/contact-workflow.ts#submitContactLead",
+        "packages/backend/convex/leads.ts#createFromContact",
+        "packages/backend/src/lead-intake.ts#prepareLeadIntake"
       ],
       "guarantees": [
         {

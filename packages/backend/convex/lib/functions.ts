@@ -1,187 +1,79 @@
-import type {
-  RegisteredAction,
-  RegisteredMutation,
-  RegisteredQuery,
-  ReturnValueForOptionalValidator,
-} from "convex/server";
-import type {
-  GenericValidator,
-  ObjectType,
-  PropertyValidators,
-} from "convex/values";
+import {
+  customAction,
+  customCtx,
+  customMutation,
+  customQuery,
+} from "convex-helpers/server/customFunctions";
 import { internal } from "../_generated/api.js";
-import {
-  action,
-  mutation,
-  query,
-  type ActionCtx,
-  type MutationCtx,
-  type QueryCtx,
-} from "../_generated/server.js";
-import { requireAdmin, type AdminUser } from "../auth.js";
+import { action, mutation, query } from "../_generated/server.js";
+import { requireAdmin } from "../auth.js";
 import { auditTarget, insertAuditEvent, sessionActor } from "./audit.js";
-import {
-  runActionBoundary,
-  runTransactionBoundary,
-  type BoundaryResult,
-} from "./boundary.js";
 
-// The only public Convex builders. Each resolves the dashboard operator
-// through requireAdmin before the handler runs and exposes it as ctx.admin;
-// a client-supplied actor is never authority. Execution runs inside the
-// Effect v4 boundary (`transaction` for queries/mutations, `action` for
-// actions) so DomainError failures convert cleanly to ConvexError({ code,
-// message }). Mutations append a committed audit event in the same transaction
+// The only public Convex builders. Each resolves the dashboard operator from
+// Better Auth (or local RS256 OIDC strictly when AOHYS_ENV === "local" and
+// AOHYS_LOCAL_DEV_AUTH === "true") through requireAdmin before the handler
+// runs and exposes it as ctx.admin; a client-supplied actor is never
+// authority. Mutations append a committed audit event in the same transaction
 // as their write; actions append attempted before the handler and succeeded
 // after it, and expose ctx.auditCorrelationId so a handler can record failed
-// or unknown.
+// or unknown. architecture:fitness (public-function-guard) rejects any other
+// public builder and verifies requireAdmin runs first.
 
-type OptionalReturnsValidator = GenericValidator | PropertyValidators | void;
+export const adminQuery = customQuery(
+  query,
+  customCtx(async (ctx) => {
+    const admin = await requireAdmin(ctx);
+    return { admin };
+  }),
+);
 
-export type AdminQueryCtx = QueryCtx & { readonly admin: AdminUser };
-export type AdminMutationCtx = MutationCtx & { readonly admin: AdminUser };
-export type AdminActionCtx = ActionCtx & {
-  readonly admin: AdminUser;
-  readonly auditCorrelationId: string;
-};
+export const adminMutation = customMutation(mutation, {
+  args: {},
+  input: async (ctx) => {
+    const admin = await requireAdmin(ctx);
+    return {
+      ctx: { admin },
+      args: {},
+      onSuccess: async ({ args }) => {
+        const { name } = await ctx.meta.getFunctionMetadata();
+        await insertAuditEvent(ctx, {
+          actor: sessionActor(admin),
+          verb: name,
+          target: auditTarget(args),
+          outcome: "committed",
+        });
+      },
+    };
+  },
+});
 
-export const adminQuery = <
-  ArgsValidator extends PropertyValidators,
-  ReturnsValidator extends OptionalReturnsValidator = void,
-  ReturnValue extends ReturnValueForOptionalValidator<ReturnsValidator> =
-    ReturnValueForOptionalValidator<ReturnsValidator>,
->(config: {
-  args: ArgsValidator;
-  returns?: ReturnsValidator;
-  handler: (
-    ctx: AdminQueryCtx,
-    args: ObjectType<ArgsValidator>,
-  ) => BoundaryResult<Awaited<ReturnValue>>;
-}): RegisteredQuery<
-  "public",
-  ObjectType<ArgsValidator>,
-  Promise<Awaited<ReturnValue>>
-> => {
-  const { args, returns, handler } = config;
-  const definition = {
-    args,
-    ...(returns !== undefined ? { returns } : {}),
-    handler: async (
-      ctx: QueryCtx,
-      parsedArgs: ObjectType<ArgsValidator>,
-    ): Promise<Awaited<ReturnValue>> => {
-      const admin = await requireAdmin(ctx);
-      return await runTransactionBoundary(() =>
-        handler({ ...ctx, admin }, parsedArgs),
-      );
-    },
-  };
-  return query(definition as never) as unknown as RegisteredQuery<
-    "public",
-    ObjectType<ArgsValidator>,
-    Promise<Awaited<ReturnValue>>
-  >;
-};
-
-export const adminMutation = <
-  ArgsValidator extends PropertyValidators,
-  ReturnsValidator extends OptionalReturnsValidator = void,
-  ReturnValue extends ReturnValueForOptionalValidator<ReturnsValidator> =
-    ReturnValueForOptionalValidator<ReturnsValidator>,
->(config: {
-  args: ArgsValidator;
-  returns?: ReturnsValidator;
-  handler: (
-    ctx: AdminMutationCtx,
-    args: ObjectType<ArgsValidator>,
-  ) => BoundaryResult<Awaited<ReturnValue>>;
-}): RegisteredMutation<
-  "public",
-  ObjectType<ArgsValidator>,
-  Promise<Awaited<ReturnValue>>
-> => {
-  const { args, returns, handler } = config;
-  const definition = {
-    args,
-    ...(returns !== undefined ? { returns } : {}),
-    handler: async (
-      ctx: MutationCtx,
-      parsedArgs: ObjectType<ArgsValidator>,
-    ): Promise<Awaited<ReturnValue>> => {
-      const admin = await requireAdmin(ctx);
-      const result = await runTransactionBoundary(() =>
-        handler({ ...ctx, admin }, parsedArgs),
-      );
-      const { name } = await ctx.meta.getFunctionMetadata();
-      await insertAuditEvent(ctx, {
-        actor: sessionActor(admin),
-        verb: name,
-        target: auditTarget(parsedArgs as Record<string, unknown>),
-        outcome: "committed",
-      });
-      return result;
-    },
-  };
-  return mutation(definition as never) as unknown as RegisteredMutation<
-    "public",
-    ObjectType<ArgsValidator>,
-    Promise<Awaited<ReturnValue>>
-  >;
-};
-
-export const adminAction = <
-  ArgsValidator extends PropertyValidators,
-  ReturnsValidator extends OptionalReturnsValidator = void,
-  ReturnValue extends ReturnValueForOptionalValidator<ReturnsValidator> =
-    ReturnValueForOptionalValidator<ReturnsValidator>,
->(config: {
-  args: ArgsValidator;
-  returns?: ReturnsValidator;
-  handler: (
-    ctx: AdminActionCtx,
-    args: ObjectType<ArgsValidator>,
-  ) => BoundaryResult<Awaited<ReturnValue>>;
-}): RegisteredAction<
-  "public",
-  ObjectType<ArgsValidator>,
-  Promise<Awaited<ReturnValue>>
-> => {
-  const { args, returns, handler } = config;
-  const definition = {
-    args,
-    ...(returns !== undefined ? { returns } : {}),
-    handler: async (
-      ctx: ActionCtx,
-      parsedArgs: ObjectType<ArgsValidator>,
-    ): Promise<Awaited<ReturnValue>> => {
-      const admin = await requireAdmin(ctx);
-      const { name } = await ctx.meta.getFunctionMetadata();
-      const auditCorrelationId = crypto.randomUUID();
-      await ctx.runMutation(internal.audit.record, {
-        actor: sessionActor(admin),
-        verb: name,
-        target: {},
-        outcome: "attempted",
-        correlationId: auditCorrelationId,
-      });
-      const result = await runActionBoundary(() =>
-        handler({ ...ctx, admin, auditCorrelationId }, parsedArgs),
-      );
+export const adminAction = customAction(action, {
+  args: {},
+  input: async (ctx) => {
+    const admin = await requireAdmin(ctx);
+    const { name } = await ctx.meta.getFunctionMetadata();
+    const auditCorrelationId = crypto.randomUUID();
+    await ctx.runMutation(internal.audit.record, {
+      actor: sessionActor(admin),
+      verb: name,
+      target: {},
+      outcome: "attempted",
+      correlationId: auditCorrelationId,
+    });
+    return {
+      ctx: { admin, auditCorrelationId },
+      args: {},
       // A failed audit write leaves the event attempted; it never costs the
       // caller a result the provider already confirmed.
-      await ctx
-        .runMutation(internal.audit.recordOutcome, {
-          correlationId: auditCorrelationId,
-          outcome: "succeeded",
-          target: auditTarget(parsedArgs as Record<string, unknown>),
-        })
-        .catch(() => undefined);
-      return result;
-    },
-  };
-  return action(definition as never) as unknown as RegisteredAction<
-    "public",
-    ObjectType<ArgsValidator>,
-    Promise<Awaited<ReturnValue>>
-  >;
-};
+      onSuccess: async ({ args }) => {
+        await ctx
+          .runMutation(internal.audit.recordOutcome, {
+            correlationId: auditCorrelationId,
+            outcome: "succeeded",
+            target: auditTarget(args),
+          })
+          .catch(() => undefined);
+      },
+    };
+  },
+});

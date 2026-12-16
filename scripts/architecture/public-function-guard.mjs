@@ -24,7 +24,7 @@ import { readDomainVocabularies } from "./domain-vocabulary.mjs";
 // copying a pattern or by mistake. Code written to defeat the guard, such as
 // exports chosen from other runtime state, is left to review.
 
-const CONVEX_DIR = "apps/backend/convex";
+const CONVEX_DIR = "packages/backend/convex";
 const BUILDERS_FILE = `${CONVEX_DIR}/lib/functions.ts`;
 const PUBLIC_BUILDERS = new Set([
   "query",
@@ -569,8 +569,14 @@ const APP_DEFINITION = `${CONVEX_DIR}/convex.config.ts`;
 // requireAdmin's refusals (convex/auth.ts) for a caller without a session and
 // for a signed-in caller outside ADMIN_EMAIL.
 const EXPECTED_REJECTIONS = {
-  anonymous: "Authentication is required for dashboard access.",
-  outsider: "This account is not allowed to use the dashboard.",
+  anonymous: JSON.stringify({
+    code: "UNAUTHORIZED",
+    message: "Authentication is required for dashboard access.",
+  }),
+  outsider: JSON.stringify({
+    code: "FORBIDDEN",
+    message: "This account is not allowed to use the dashboard.",
+  }),
 };
 // The evaluation never sees provider credentials; ADMIN_EMAIL holds an
 // address no caller in the evaluation uses.

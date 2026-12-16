@@ -76,6 +76,7 @@
     "@aohys/backend": "workspace:*",
     "@aohys/core": "workspace:*",
     "@aohys/development-system": "https://github.com/AO-HyS/development-system/releases/download/v1.40.0/aohys-development-system-1.40.0.tgz",
+    "@aohys/domain": "workspace:*",
     "@aohys/environment": "workspace:*",
     "@aohys/release-train": "workspace:*",
     "@convex-dev/eslint-plugin": "^5.0.0",

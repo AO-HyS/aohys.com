@@ -18,7 +18,7 @@ export {
   unauthorizedError,
   validationError,
   type DomainErrorCode,
-} from './errors'
+} from "./errors.js";
 
 export {
   AUDIT_ACTOR_KINDS,
@@ -102,7 +102,7 @@ export {
   type VariableDestination,
   type VerificationEnvironment,
   type WritableMediaStorageProvider,
-} from './enums'
+} from "./enums.js";
 
 export {
   assertAdminSession,
@@ -112,7 +112,7 @@ export {
   type AdminAllowlistInput,
   type AdminIdentity,
   type AdminSessionCandidate,
-} from './auth'
+} from "./auth.js";
 
 export {
   CASE_STUDY_EVIDENCE_TRANSITIONS,
@@ -171,4 +171,4 @@ export {
   type SchedulePublicationAttemptResult,
   type SelectMediaForPublicResult,
   type StaleLeaseReconciliationResult,
-} from './state-machines'
+} from "./state-machines.js";

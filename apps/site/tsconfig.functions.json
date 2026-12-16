@@ -6,8 +6,10 @@
     "types": ["node"]
   },
   "include": [
-    "../../functions/**/*.ts",
+    "src/worker.ts",
     "src/auth-proxy.ts",
-    "src/dashboard-access.ts"
+    "src/dashboard-access.ts",
+    "src/posthog-proxy.ts",
+    "src/csp-reporting.ts"
   ]
 }

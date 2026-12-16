@@ -3,7 +3,7 @@ export {
   decodeJsonBody,
   decodeStrict,
   encodeStrict,
-} from './decode'
+} from "./decode.js";
 
 export {
   getBoundaryErrorData,
@@ -11,7 +11,7 @@ export {
   toHttpErrorResponse,
   type BoundaryErrorData,
   type CodedBoundaryError,
-} from './errors'
+} from "./errors.js";
 
 export {
   runBoundaryEffect,
@@ -21,7 +21,7 @@ export {
   type ExecutionMode,
   type RunBoundaryOptions,
   type RunHttpBoundaryOptions,
-} from './runtime'
+} from "./runtime.js";
 
 export {
   ConvexBytes,
@@ -32,4 +32,4 @@ export {
   convexValidator,
   objectValidator,
   type ConvexFields,
-} from './validator'
+} from "./validator.js";

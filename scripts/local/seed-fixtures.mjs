@@ -583,7 +583,8 @@ export function buildSeedPayload({ reset = false } = {}) {
     const publishedAt =
       spec.evidenceStatus === "published" ? updatedAt + HOUR_MS : undefined;
 
-    return ["en", "es"].map((locale) => {
+    const seedLocales = ["en", "es"]; // domain-vocabulary-ok
+    return seedLocales.map((locale) => {
       const copy = spec[locale];
       return {
         contentId: spec.contentId,
@@ -676,7 +677,8 @@ export function buildSeedPayload({ reset = false } = {}) {
     },
   ];
 
-  const resumeDrafts = ["en", "es"].map((locale) => ({
+  const resumeLocales = ["en", "es"]; // domain-vocabulary-ok
+  const resumeDrafts = resumeLocales.map((locale) => ({
     locale,
     contentJson: JSON.stringify(buildResumeContent(locale)),
     updatedAt: SEED_ANCHOR_MS - 2 * DAY_MS,

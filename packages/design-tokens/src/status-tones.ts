@@ -1,3 +1,9 @@
+import type {
+  LeadStatus,
+  MediaStatus,
+  PublicationRequestState,
+} from "@aohys/domain";
+
 // Semantic status tone maps for AOHYS dashboard badges.
 // Every operational status badge resolves to one of these five tones backed by
 // the dashboard OKLCH tokens in theme.css.
@@ -17,7 +23,7 @@ export const STATUS_TONE_CLASSES: Record<StatusTone, string> = {
   danger: "border-destructive/40 bg-destructive/10 text-destructive",
 };
 
-export type LeadStatusKey = "new" | "reviewing" | "closed";
+export type LeadStatusKey = LeadStatus;
 
 export const LEAD_STATUS_TONES: Record<LeadStatusKey, StatusTone> = {
   new: "attention",
@@ -25,7 +31,7 @@ export const LEAD_STATUS_TONES: Record<LeadStatusKey, StatusTone> = {
   closed: "success",
 };
 
-export type MediaStatusKey = "draft" | "published" | "archived";
+export type MediaStatusKey = MediaStatus;
 
 export const MEDIA_STATUS_TONES: Record<
   MediaStatusKey,
@@ -36,13 +42,7 @@ export const MEDIA_STATUS_TONES: Record<
   archived: { label: "Archived", tone: "neutral" },
 };
 
-export type PublicationStateKey =
-  | "published-locally"
-  | "release-requested"
-  | "release-acknowledged"
-  | "release-failed"
-  | "deployed"
-  | "rollback-needed";
+export type PublicationStateKey = PublicationRequestState;
 
 export const PUBLICATION_STATE_TONES: Record<PublicationStateKey, StatusTone> =
   {
@@ -54,7 +54,7 @@ export const PUBLICATION_STATE_TONES: Record<PublicationStateKey, StatusTone> =
     "rollback-needed": "danger",
   };
 
-export type CaseStudyStatusKey = "draft" | "published" | "archived";
+export type CaseStudyStatusKey = MediaStatus;
 
 export const CASE_STUDY_STATUS_TONES: Record<CaseStudyStatusKey, StatusTone> = {
   draft: "neutral",

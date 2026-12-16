@@ -11,7 +11,6 @@
       "packages/domain/**",
       "packages/effect-convex/**",
       "packages/backend/convex/**",
-      "apps/backend/convex/**",
       "packages/config/env/**",
       "infra/**",
       "apps/site/src/worker.ts",
@@ -20,7 +19,7 @@
     ],
     "contenido": [
       {
-        "rutas": ["packages/backend/convex/**", "apps/backend/convex/**"],
+        "rutas": ["packages/backend/convex/**"],
         "patron": "^export const \\w+ = (query|mutation|action|httpAction|internalQuery|internalMutation|internalAction|adminQuery|adminMutation)\\("
       }
     ]

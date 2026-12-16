@@ -7,9 +7,11 @@
 //   - Dashboard Worker: aohys-dashboard-<stage>
 //   - AOHYS_ENV:        dev -> local, preview -> preview, prod -> production
 
+import type { Environment } from "@aohys/domain";
+
 export const ACCEPTED_STAGES = ["dev", "preview", "prod"] as const;
 export type AohysStage = (typeof ACCEPTED_STAGES)[number];
-export type AohysEnvironment = "local" | "preview" | "production";
+export type AohysEnvironment = Environment;
 
 /** A `workers.dev` label allows at most 63 lowercase alphanumeric/hyphen chars. */
 export const MAX_RESOURCE_NAME_LENGTH = 63;

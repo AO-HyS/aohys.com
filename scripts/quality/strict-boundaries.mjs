@@ -7,7 +7,7 @@ const require = createRequire(
 );
 const ts = require("typescript");
 
-const roots = ["apps", "packages", "scripts", "functions"];
+const roots = ["apps", "infra", "packages", "scripts"];
 const sourceExtensions = new Set([
   ".astro",
   ".cjs",
@@ -125,9 +125,12 @@ function inspectUnit(relativePath, unit, calls) {
 }
 
 export const requiredBoundaryMarkers = [
-  ["apps/backend/src/contact-providers.ts", "parseResendNotificationResponse"],
   [
-    "apps/backend/src/dashboard-providers.ts",
+    "packages/backend/src/contact-providers.ts",
+    "parseResendNotificationResponse",
+  ],
+  [
+    "packages/backend/src/dashboard-providers.ts",
     "parseCloudflareImagesUploadResponse",
   ],
   ["apps/site/src/posthog-client.ts", "parseAnalyticsBootstrapPayload"],

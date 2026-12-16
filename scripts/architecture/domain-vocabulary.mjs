@@ -7,37 +7,90 @@ import ts from "typescript";
 // literal copies anywhere in the source, and symbol derivation for the Convex
 // validators and the vocabulary fields of the Convex schema.
 
-export const DOMAIN_VOCABULARY = "packages/core/src/domain.ts";
-const CONVEX_VALIDATORS = "apps/backend/convex/lib/validators.ts";
-const CONVEX_SCHEMA = "apps/backend/convex/schema.ts";
+export const DOMAIN_VOCABULARY = "packages/domain/src/enums.ts";
+const CONVEX_VALIDATORS = "packages/backend/convex/lib/validators.ts";
+const CONVEX_SCHEMA = "packages/backend/convex/schema.ts";
 const EXEMPTION = "// domain-vocabulary-ok";
 
-// Each exported Convex validator and the domain array it must wrap.
+// Each exported Convex validator and the domain array + Effect Schema it must wrap.
 const VALIDATOR_VOCABULARIES = {
-  localeValidator: "LOCALES",
-  environmentValidator: "ENVIRONMENTS",
-  releaseEnvironmentValidator: "RELEASE_ENVIRONMENTS",
-  leadIntentValidator: "LEAD_INTENTS",
-  leadStatusValidator: "LEAD_STATUSES",
-  preferredContactPathValidator: "PREFERRED_CONTACT_PATHS",
-  publicationScopeValidator: "PUBLICATION_SCOPES",
-  publicationRequestStateValidator: "PUBLICATION_REQUEST_STATES",
-  publicationAttemptStateValidator: "PUBLICATION_ATTEMPT_STATES",
-  publicationWorkflowOutcomeValidator: "PUBLICATION_WORKFLOW_OUTCOMES",
-  publicationProviderStatusValidator: "PUBLICATION_PROVIDER_STATUSES",
-  retryablePublicationProviderStatusValidator:
-    "RETRYABLE_PUBLICATION_PROVIDER_STATUSES",
-  mediaStorageProviderValidator: "MEDIA_STORAGE_PROVIDERS",
-  writableMediaStorageProviderValidator: "WRITABLE_MEDIA_STORAGE_PROVIDERS",
-  mediaUsageValidator: "MEDIA_USAGES",
-  mediaStatusValidator: "MEDIA_STATUSES",
-  auditActorKindValidator: "AUDIT_ACTOR_KINDS",
-  auditOutcomeValidator: "AUDIT_OUTCOMES",
-  operatorCredentialValidator: "OPERATOR_CREDENTIALS",
-  siteSettingKeyValidator: "SITE_SETTING_KEYS",
-  siteSettingClassificationValidator: "SITE_SETTING_CLASSIFICATIONS",
-  caseStudyStatusValidator: "CASE_STUDY_STATUSES",
-  caseStudyEvidenceStatusValidator: "CASE_STUDY_EVIDENCE_STATUSES",
+  localeValidator: { array: "LOCALES", schema: "LocaleSchema" },
+  environmentValidator: { array: "ENVIRONMENTS", schema: "EnvironmentSchema" },
+  releaseEnvironmentValidator: {
+    array: "RELEASE_ENVIRONMENTS",
+    schema: "ReleaseEnvironmentSchema",
+  },
+  leadIntentValidator: { array: "LEAD_INTENTS", schema: "LeadIntentSchema" },
+  leadStatusValidator: { array: "LEAD_STATUSES", schema: "LeadStatusSchema" },
+  preferredContactPathValidator: {
+    array: "PREFERRED_CONTACT_PATHS",
+    schema: "PreferredContactPathSchema",
+  },
+  publicationScopeValidator: {
+    array: "PUBLICATION_SCOPES",
+    schema: "PublicationScopeSchema",
+  },
+  publicationRequestStateValidator: {
+    array: "PUBLICATION_REQUEST_STATES",
+    schema: "PublicationRequestStateSchema",
+  },
+  publicationAttemptStateValidator: {
+    array: "PUBLICATION_ATTEMPT_STATES",
+    schema: "PublicationAttemptStateSchema",
+  },
+  publicationWorkflowOutcomeValidator: {
+    array: "PUBLICATION_WORKFLOW_OUTCOMES",
+    schema: "PublicationWorkflowOutcomeSchema",
+  },
+  publicationProviderStatusValidator: {
+    array: "PUBLICATION_PROVIDER_STATUSES",
+    schema: "PublicationProviderStatusSchema",
+  },
+  retryablePublicationProviderStatusValidator: {
+    array: "RETRYABLE_PUBLICATION_PROVIDER_STATUSES",
+    schema: "RetryablePublicationProviderStatusSchema",
+  },
+  mediaStorageProviderValidator: {
+    array: "MEDIA_STORAGE_PROVIDERS",
+    schema: "MediaStorageProviderSchema",
+  },
+  writableMediaStorageProviderValidator: {
+    array: "WRITABLE_MEDIA_STORAGE_PROVIDERS",
+    schema: "WritableMediaStorageProviderSchema",
+  },
+  mediaUsageValidator: { array: "MEDIA_USAGES", schema: "MediaUsageSchema" },
+  mediaStatusValidator: {
+    array: "MEDIA_STATUSES",
+    schema: "MediaStatusSchema",
+  },
+  auditActorKindValidator: {
+    array: "AUDIT_ACTOR_KINDS",
+    schema: "AuditActorKindSchema",
+  },
+  auditOutcomeValidator: {
+    array: "AUDIT_OUTCOMES",
+    schema: "AuditOutcomeSchema",
+  },
+  operatorCredentialValidator: {
+    array: "OPERATOR_CREDENTIALS",
+    schema: "OperatorCredentialSchema",
+  },
+  siteSettingKeyValidator: {
+    array: "SITE_SETTING_KEYS",
+    schema: "SiteSettingKeySchema",
+  },
+  siteSettingClassificationValidator: {
+    array: "SITE_SETTING_CLASSIFICATIONS",
+    schema: "SiteSettingClassificationSchema",
+  },
+  caseStudyStatusValidator: {
+    array: "CASE_STUDY_STATUSES",
+    schema: "CaseStudyStatusSchema",
+  },
+  caseStudyEvidenceStatusValidator: {
+    array: "CASE_STUDY_EVIDENCE_STATUSES",
+    schema: "CaseStudyEvidenceStatusSchema",
+  },
 };
 
 // Every schema field that holds a domain vocabulary, and the validator it must
@@ -408,7 +461,20 @@ export function derivationViolations(root) {
   if (!existsSync(validatorsPath) || !existsSync(schemaPath)) return violations;
 
   const validators = parseSource(readFileSync(validatorsPath, "utf8"), ".ts");
-  const domainImports = importedNames(validators, "@aohys/core/domain").named;
+  const coreDomainImports = importedNames(
+    validators,
+    "@aohys/core/domain",
+  ).named;
+  const domainSchemaImports = importedNames(validators, "@aohys/domain").named;
+  const effectConvexImports = importedNames(
+    validators,
+    "@aohys/effect-convex",
+  ).named;
+  const convexValidatorLocalNames = new Set(
+    [...effectConvexImports]
+      .filter(([, imported]) => imported === "convexValidator")
+      .map(([local]) => local),
+  );
   const derived = new Set();
   const isValidatorsValidatorObject = validatorObjectMatcher(validators);
   let literalsVerified = false;
@@ -451,36 +517,45 @@ export function derivationViolations(root) {
       (statement.declarationList.flags & ts.NodeFlags.Const) === 0
     ) {
       violations.push(
-        `${CONVEX_VALIDATORS}: export validators only as \`export const name = literals(<domain array>)\``,
+        `${CONVEX_VALIDATORS}: export validators only as \`export const name = convexValidator(<Schema>, ...)\` or \`literals(<domain array>)\``,
       );
       continue;
     }
     for (const declaration of statement.declarationList.declarations) {
       const name = declaration.name.getText(validators);
+      const spec = VALIDATOR_VOCABULARIES[name];
       const initializer = unwrapExpression(declaration.initializer);
-      const ok =
+      const isLiteralsCall =
+        spec !== undefined &&
         initializer &&
         ts.isCallExpression(initializer) &&
         ts.isIdentifier(initializer.expression) &&
         initializer.expression.text === "literals" &&
         initializer.arguments.length === 1 &&
         ts.isIdentifier(initializer.arguments[0]) &&
-        VALIDATOR_VOCABULARIES[name] !== undefined &&
-        domainImports.has(initializer.arguments[0].text) &&
-        domainImports.get(initializer.arguments[0].text) ===
-          VALIDATOR_VOCABULARIES[name];
-      if (ok) derived.add(name);
+        coreDomainImports.get(initializer.arguments[0].text) === spec.array;
+      const isConvexValidatorCall =
+        spec !== undefined &&
+        initializer &&
+        ts.isCallExpression(initializer) &&
+        ts.isIdentifier(initializer.expression) &&
+        convexValidatorLocalNames.has(initializer.expression.text) &&
+        initializer.arguments.length === 2 &&
+        ts.isIdentifier(initializer.arguments[0]) &&
+        ts.isStringLiteral(initializer.arguments[1]) &&
+        domainSchemaImports.get(initializer.arguments[0].text) === spec.schema;
+      if (isLiteralsCall || isConvexValidatorCall) derived.add(name);
       else {
         violations.push(
-          `${CONVEX_VALIDATORS}: ${name} must be literals(${VALIDATOR_VOCABULARIES[name] ?? "<add it to VALIDATOR_VOCABULARIES>"}) imported from @aohys/core/domain`,
+          `${CONVEX_VALIDATORS}: ${name} must be convexValidator(${spec?.schema ?? "<add to VALIDATOR_VOCABULARIES>"}, ...) imported from @aohys/domain`,
         );
       }
     }
   }
 
-  if (!literalsVerified) {
+  if (!literalsVerified && convexValidatorLocalNames.size === 0) {
     violations.push(
-      `${CONVEX_VALIDATORS}: the exported literals helper is missing or not canonical`,
+      `${CONVEX_VALIDATORS}: missing canonical convexValidator or literals helper`,
     );
     derived.clear();
   }

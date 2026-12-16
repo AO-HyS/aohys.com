@@ -25,7 +25,7 @@ const dashboardDist = path.join(repositoryRoot, "apps/dashboard/dist");
 const siteDist = path.join(repositoryRoot, "apps/site/dist");
 const durablePublicationPath = path.join(
   repositoryRoot,
-  "apps/backend/convex/model/publication.ts",
+  "packages/backend/convex/model/publication.ts",
 );
 const im08Reference = "56aa937";
 
@@ -56,7 +56,7 @@ function localBackendSources() {
     overviewSource: readFileSync(
       path.join(
         repositoryRoot,
-        "apps/backend/convex/model/content/overview.ts",
+        "packages/backend/convex/model/content/overview.ts",
       ),
       "utf8",
     ),
@@ -66,12 +66,15 @@ function localBackendSources() {
     localPublicationSource: readFileSync(
       path.join(
         repositoryRoot,
-        "apps/backend/convex/model/content/publication.ts",
+        "packages/backend/convex/model/content/publication.ts",
       ),
       "utf8",
     ),
     mediaSource: readFileSync(
-      path.join(repositoryRoot, "apps/backend/convex/model/content/media.ts"),
+      path.join(
+        repositoryRoot,
+        "packages/backend/convex/model/content/media.ts",
+      ),
       "utf8",
     ),
   };

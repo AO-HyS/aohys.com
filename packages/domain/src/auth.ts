@@ -1,33 +1,33 @@
-import { Effect } from 'effect'
+import { Effect } from "effect";
 
 import {
   forbiddenError,
   unauthorizedError,
   type DomainError,
-} from './errors'
+} from "./errors.js";
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export interface AdminIdentity {
-  readonly id: string
-  readonly email: string
-  readonly name?: string
+  readonly id: string;
+  readonly email: string;
+  readonly name?: string;
 }
 
 export interface AdminSessionCandidate {
-  readonly id?: string | null
-  readonly email?: string | null
-  readonly name?: string | null
+  readonly id?: string | null;
+  readonly email?: string | null;
+  readonly name?: string | null;
 }
 
-export type AdminAllowlistInput = string | readonly string[] | undefined
+export type AdminAllowlistInput = string | readonly string[] | undefined;
 
 export function normalizeAdminEmail(
-  email: string | null | undefined
+  email: string | null | undefined,
 ): string | null {
-  if (typeof email !== 'string') return null
-  const normalized = email.trim().toLowerCase()
-  return EMAIL_PATTERN.test(normalized) ? normalized : null
+  if (typeof email !== "string") return null;
+  const normalized = email.trim().toLowerCase();
+  return EMAIL_PATTERN.test(normalized) ? normalized : null;
 }
 
 /**
@@ -36,19 +36,19 @@ export function normalizeAdminEmail(
  * discarded so fail-closed checks never match malformed values.
  */
 export function parseAdminAllowlist(
-  allowlist: AdminAllowlistInput
+  allowlist: AdminAllowlistInput,
 ): readonly string[] {
-  if (allowlist === undefined) return []
+  if (allowlist === undefined) return [];
   const rawEntries =
-    typeof allowlist === 'string' ? allowlist.split(',') : allowlist
-  const normalized = new Set<string>()
+    typeof allowlist === "string" ? allowlist.split(",") : allowlist;
+  const normalized = new Set<string>();
   for (const entry of rawEntries) {
-    const email = normalizeAdminEmail(entry)
+    const email = normalizeAdminEmail(entry);
     if (email !== null) {
-      normalized.add(email)
+      normalized.add(email);
     }
   }
-  return Array.from(normalized)
+  return Array.from(normalized);
 }
 
 /**
@@ -57,15 +57,15 @@ export function parseAdminAllowlist(
  */
 export function isAllowedAdminEmail(
   email: string | null | undefined,
-  allowlist: AdminAllowlistInput
+  allowlist: AdminAllowlistInput,
 ): boolean {
-  const normalizedEmail = normalizeAdminEmail(email)
-  if (normalizedEmail === null) return false
+  const normalizedEmail = normalizeAdminEmail(email);
+  if (normalizedEmail === null) return false;
 
-  const allowed = parseAdminAllowlist(allowlist)
-  if (allowed.length === 0) return false
+  const allowed = parseAdminAllowlist(allowlist);
+  if (allowed.length === 0) return false;
 
-  return allowed.includes(normalizedEmail)
+  return allowed.includes(normalizedEmail);
 }
 
 /**
@@ -75,35 +75,41 @@ export function isAllowedAdminEmail(
  */
 export function assertAdminSession(
   session: AdminSessionCandidate | null | undefined,
-  allowlist: AdminAllowlistInput
+  allowlist: AdminAllowlistInput,
 ): Effect.Effect<AdminIdentity, DomainError> {
-  if (!session || typeof session.id !== 'string' || session.id.trim().length === 0) {
+  if (
+    !session ||
+    typeof session.id !== "string" ||
+    session.id.trim().length === 0
+  ) {
     return Effect.fail(
-      unauthorizedError('Authentication is required for dashboard access.')
-    )
+      unauthorizedError("Authentication is required for dashboard access."),
+    );
   }
 
-  const normalizedEmail = normalizeAdminEmail(session.email)
+  const normalizedEmail = normalizeAdminEmail(session.email);
   if (normalizedEmail === null) {
     return Effect.fail(
-      unauthorizedError('Authenticated session is missing a valid email address.')
-    )
+      unauthorizedError(
+        "Authenticated session is missing a valid email address.",
+      ),
+    );
   }
 
   if (!isAllowedAdminEmail(normalizedEmail, allowlist)) {
     return Effect.fail(
-      forbiddenError('This account is not allowed to use the dashboard.')
-    )
+      forbiddenError("This account is not allowed to use the dashboard."),
+    );
   }
 
   const trimmedName =
-    typeof session.name === 'string' && session.name.trim().length > 0
+    typeof session.name === "string" && session.name.trim().length > 0
       ? session.name.trim()
-      : undefined
+      : undefined;
 
   return Effect.succeed({
     id: session.id.trim(),
     email: normalizedEmail,
     ...(trimmedName !== undefined ? { name: trimmedName } : {}),
-  })
+  });
 }
