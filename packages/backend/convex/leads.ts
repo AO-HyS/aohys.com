@@ -1,16 +1,20 @@
-import { adminMutation, adminQuery } from "./lib/functions.js";
-import { v } from "convex/values";
+import {
+  LEAD_RATE_LIMIT_MAX_PER_WINDOW,
+  LEAD_RATE_LIMIT_WINDOW_MS,
+  notFoundError,
+  validateLeadIntakeRateLimit,
+  validateLeadStatusTransition,
+} from "@aohys/domain";
+import { runBoundaryEffect } from "@aohys/effect-convex";
 import {
   paginationOptsValidator,
   paginationResultValidator,
 } from "convex/server";
-import { internalMutation } from "./_generated/server.js";
+import { v } from "convex/values";
+import { Effect } from "effect";
 import type { Doc } from "./_generated/dataModel.js";
-import {
-  CONTACT_SUBMISSION_MAX_PER_WINDOW,
-  CONTACT_SUBMISSION_RATE_LIMIT_MESSAGE,
-  CONTACT_SUBMISSION_RATE_LIMIT_WINDOW_MS,
-} from "../src/contact-abuse.js";
+import { internalMutation } from "./_generated/server.js";
+import { adminMutation, adminQuery } from "./lib/functions.js";
 import {
   leadIntentValidator,
   leadStatusValidator,
@@ -65,16 +69,16 @@ export const createFromContact = internalMutation({
       .withIndex("by_email_and_created_at", (query) =>
         query
           .eq("email", args.email)
-          .gte(
-            "createdAt",
-            args.createdAt - CONTACT_SUBMISSION_RATE_LIMIT_WINDOW_MS,
-          ),
+          .gte("createdAt", args.createdAt - LEAD_RATE_LIMIT_WINDOW_MS),
       )
-      .take(CONTACT_SUBMISSION_MAX_PER_WINDOW);
+      .take(LEAD_RATE_LIMIT_MAX_PER_WINDOW);
 
-    if (recentSubmissions.length >= CONTACT_SUBMISSION_MAX_PER_WINDOW) {
-      throw new Error(CONTACT_SUBMISSION_RATE_LIMIT_MESSAGE);
-    }
+    await runBoundaryEffect(
+      validateLeadIntakeRateLimit({
+        recentSubmissionCount: recentSubmissions.length,
+      }),
+      { mode: "transaction" },
+    );
 
     const leadId = await ctx.db.insert("leads", args);
 
@@ -144,21 +148,24 @@ export const updateStatus = adminMutation({
     updatedAt: v.number(),
   }),
   handler: async (ctx, args) => {
-    const existingLead = await ctx.db.get(args.leadId);
+    const existingLead = await ctx.db.get("leads", args.leadId);
 
-    if (!existingLead) {
-      throw new Error("Lead not found.");
-    }
+    const transition = await runBoundaryEffect(
+      existingLead
+        ? validateLeadStatusTransition(existingLead.status, args.status)
+        : Effect.fail(notFoundError("Lead not found.")),
+      { mode: "transaction" },
+    );
 
     const updatedAt = Date.now();
-    await ctx.db.patch(args.leadId, {
-      status: args.status,
+    await ctx.db.patch("leads", args.leadId, {
+      status: transition.status,
       updatedAt,
     });
 
     return {
       leadId: args.leadId,
-      status: args.status,
+      status: transition.status,
       updatedAt,
     };
   },

@@ -1,17 +1,22 @@
+import {
+  LOCALES,
+  validateCaseStudyEvidenceTransition,
+  type Locale,
+} from "@aohys/domain";
+import { runBoundaryEffect } from "@aohys/effect-convex";
 import { v, type ObjectType } from "convex/values";
-import type { MutationCtx } from "../../_generated/server.js";
 import {
   localizedCaseStudyPath,
   requireCaseStudyContentId,
   requireSafeProjectKey,
   requireUnreservedStaticSlug,
 } from "../../../src/project-identity.js";
+import type { MutationCtx } from "../../_generated/server.js";
 import {
   caseStudyEvidenceStatusValidator,
   caseStudyStatusValidator,
+  localeValidator,
 } from "../../lib/validators.js";
-import { localeValidator } from "../../lib/validators.js";
-import { LOCALES, type Locale } from "@aohys/core/domain";
 
 export const projectDraftValidator = v.object({
   contentId: v.string(),
@@ -133,9 +138,16 @@ export async function upsertProjectDraftHandler(
     .first();
 
   if (existingCaseStudy) {
-    await ctx.db.patch(existingCaseStudy._id, {
+    const transition = await runBoundaryEffect(
+      validateCaseStudyEvidenceTransition(
+        existingCaseStudy.evidenceStatus,
+        args.evidenceStatus,
+      ),
+      { mode: "transaction" },
+    );
+    await ctx.db.patch("caseStudyMetadata", existingCaseStudy._id, {
       status: args.status,
-      evidenceStatus: args.evidenceStatus,
+      evidenceStatus: transition.evidenceStatus,
       updatedAt,
     });
   } else {
@@ -169,7 +181,7 @@ export async function upsertProjectDraftHandler(
   };
 
   if (existingProjectDraft) {
-    await ctx.db.patch(existingProjectDraft._id, {
+    await ctx.db.patch("projectDrafts", existingProjectDraft._id, {
       ...projectDraft,
       publishedAt: undefined,
     });
@@ -187,6 +199,11 @@ export async function createProjectHandler(
   requireSafeProjectKey(args.contentKey, "Content key");
   requireSafeProjectKey(args.en.localizedSlug, "English slug");
   requireSafeProjectKey(args.es.localizedSlug, "Spanish slug");
+
+  const initialEvidence = await runBoundaryEffect(
+    validateCaseStudyEvidenceTransition("missing", args.evidenceStatus),
+    { mode: "transaction" },
+  );
 
   const contentId = `case-study:${args.contentKey}`;
   const [metadataRows, draftRows] = await Promise.all([
@@ -219,7 +236,7 @@ export async function createProjectHandler(
   await ctx.db.insert("caseStudyMetadata", {
     contentId,
     status: args.status,
-    evidenceStatus: args.evidenceStatus,
+    evidenceStatus: initialEvidence.evidenceStatus,
     updatedAt,
   });
   for (const locale of LOCALES) {
