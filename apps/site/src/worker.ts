@@ -261,8 +261,7 @@ async function handleDashboardRoute(
         ...dashboardEnv,
         AOHYS_ENV: "local",
         PUBLIC_SITE_URL: env.PUBLIC_SITE_URL?.trim() || url.origin,
-        BETTER_AUTH_URL:
-          env.BETTER_AUTH_URL?.trim() || `${url.origin}/api/auth`,
+        BETTER_AUTH_URL: env.BETTER_AUTH_URL?.trim() || url.origin,
         BETTER_AUTH_TRUSTED_ORIGINS:
           env.BETTER_AUTH_TRUSTED_ORIGINS?.trim() || url.origin,
         ADMIN_EMAIL: env.ADMIN_EMAIL?.trim() || localAdminEmail,
@@ -391,6 +390,26 @@ async function handleDashboardAppAssetRoute(
   return withHeaders(response, PRIVATE_NO_STORE_HEADERS);
 }
 
+function withLocalLoopbackCsp(
+  response: Response,
+  url: URL,
+  env: WorkerEnv,
+): Response {
+  if (!isLocalDevAuthEnabled(url, env)) return response;
+  const csp = response.headers.get("content-security-policy");
+  if (!csp) return response;
+  const relaxed = csp
+    .replace(
+      "connect-src 'self'",
+      "connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:* http://localhost:* ws://localhost:*",
+    )
+    .replace(
+      "form-action 'self'",
+      "form-action 'self' http://127.0.0.1:* http://localhost:*",
+    );
+  return withHeaders(response, { "content-security-policy": relaxed });
+}
+
 const worker = {
   async fetch(
     request: Request,
@@ -401,7 +420,11 @@ const worker = {
     const { pathname } = url;
 
     if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) {
-      return handleDashboardRoute(request, url, env);
+      return withLocalLoopbackCsp(
+        await handleDashboardRoute(request, url, env),
+        url,
+        env,
+      );
     }
 
     if (
@@ -427,7 +450,11 @@ const worker = {
     }
 
     const assetResponse = await env.ASSETS.fetch(request);
-    return withHeaders(assetResponse, BASE_SECURITY_HEADERS);
+    return withLocalLoopbackCsp(
+      withHeaders(assetResponse, BASE_SECURITY_HEADERS),
+      url,
+      env,
+    );
   },
 };
 

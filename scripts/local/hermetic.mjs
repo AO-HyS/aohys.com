@@ -358,7 +358,7 @@ export function buildLocalConvexEnv(ports = DEFAULT_PORTS) {
     AOHYS_LOCAL_AUTH_URL: urls.auth,
     ADMIN_EMAIL: LOCAL_ADMIN_EMAIL,
     PUBLIC_SITE_URL: urls.public,
-    BETTER_AUTH_URL: `${urls.public}/api/auth`,
+    BETTER_AUTH_URL: urls.public,
     BETTER_AUTH_SECRET: LOCAL_BETTER_AUTH_SECRET,
     BETTER_AUTH_TRUSTED_ORIGINS: [
       `http://127.0.0.1:${ports.public}`,
@@ -382,7 +382,7 @@ export function buildSiteAppEnv(ports = DEFAULT_PORTS) {
     PUBLIC_CONTACT_ENDPOINT: `${urls.site}/contact`,
     CONVEX_URL: urls.backend,
     CONVEX_SITE_URL: urls.site,
-    BETTER_AUTH_URL: `${urls.public}/api/auth`,
+    BETTER_AUTH_URL: urls.public,
     BETTER_AUTH_TRUSTED_ORIGINS: `http://127.0.0.1:${ports.public},http://localhost:${ports.public}`,
     PORT: String(ports.public),
   });
