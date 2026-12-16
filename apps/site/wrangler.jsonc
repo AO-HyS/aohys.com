@@ -2,7 +2,7 @@
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "aohys-site",
   "main": "src/worker.ts",
-  "compatibility_date": "2026-10-01",
+  "compatibility_date": "2026-06-29",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "./dist",

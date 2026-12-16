@@ -51,7 +51,7 @@ import { StageRefusedError, stageTemplate } from "./stage.ts";
 import { resolveStateRoot } from "./state-root.ts";
 
 export const STACK_NAME = "aohys";
-const COMPATIBILITY_DATE = "2026-10-01";
+const COMPATIBILITY_DATE = "2026-06-29";
 const SITE_WORKER_FIRST_PATHS = [
   "/dashboard",
   "/dashboard/*",
