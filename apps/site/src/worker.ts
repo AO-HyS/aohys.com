@@ -46,6 +46,7 @@ export interface WorkerEnv {
   PUBLIC_RELEASE_SHA?: string;
   CLOUDFLARE_IMAGES_ACCOUNT_HASH?: string;
   AOHYS_LOCAL_DEV_AUTH?: string;
+  AOHYS_LOCAL_AUTH_URL?: string;
 }
 
 const FALLBACK_PRIVATE_HTML_HEADERS = {
@@ -158,6 +159,21 @@ function isLocalDevAuthEnabled(url: URL, env: WorkerEnv): boolean {
   return flag === "true" || flag === "1";
 }
 
+function resolveLocalAuthOrigin(url: URL, env: WorkerEnv): string | undefined {
+  if (!isLocalDevAuthEnabled(url, env)) return undefined;
+  const raw = env.AOHYS_LOCAL_AUTH_URL?.trim();
+  if (!raw) return undefined;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol === "http:" && LOOPBACK_HOSTS.has(parsed.hostname)) {
+      return parsed.origin;
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
 function unavailableDashboardHtml(): string {
   return [
     "<!doctype html>",
@@ -238,13 +254,15 @@ async function handleDashboardRoute(
       normalizedPath !== "/dashboard/sign-in/google"
     ) {
       const configuredAdmins = parseAdminAllowlist(env.ADMIN_EMAIL);
-      const localAdminEmail = configuredAdmins[0] ?? "local-admin@aohys.com";
+      const localAdminEmail = configuredAdmins[0] ?? "admin@aohys.local";
+      const localAuthOrigin = resolveLocalAuthOrigin(url, env);
       const localEnv: Partial<DashboardAccessEnvironment> &
         Record<string, string | undefined> = {
         ...dashboardEnv,
         AOHYS_ENV: "local",
         PUBLIC_SITE_URL: env.PUBLIC_SITE_URL?.trim() || url.origin,
-        BETTER_AUTH_URL: env.BETTER_AUTH_URL?.trim() || url.origin,
+        BETTER_AUTH_URL:
+          env.BETTER_AUTH_URL?.trim() || `${url.origin}/api/auth`,
         BETTER_AUTH_TRUSTED_ORIGINS:
           env.BETTER_AUTH_TRUSTED_ORIGINS?.trim() || url.origin,
         ADMIN_EMAIL: env.ADMIN_EMAIL?.trim() || localAdminEmail,
@@ -269,6 +287,12 @@ async function handleDashboardRoute(
               ? input.toString()
               : input.url;
         if (target.endsWith("/api/auth/get-session")) {
+          if (localAuthOrigin) {
+            return fetch(`${localAuthOrigin}/api/auth/get-session`, {
+              method: "GET",
+              headers: init?.headers ?? {},
+            });
+          }
           return new Response(
             JSON.stringify({ user: { email: localAdminEmail } }),
             {
@@ -306,6 +330,14 @@ async function handleAuthRoute(
     url.pathname === "/api/auth" ? "" : url.pathname.slice("/api/auth/".length);
 
   try {
+    const localAuthOrigin = resolveLocalAuthOrigin(url, env);
+    if (localAuthOrigin) {
+      return await proxyAuthRequest(
+        request,
+        { CONVEX_SITE_URL: localAuthOrigin },
+        subpath,
+      );
+    }
     return await proxyAuthRequest(request, toAuthProxyEnv(env), subpath);
   } catch {
     return new Response(
