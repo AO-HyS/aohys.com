@@ -1,5 +1,5 @@
+import { cn } from "@aohys/ui/utils";
 import { dashboardColorVars } from "@/lib/brand-theme.generated";
-import { cn } from "@/lib/utils";
 
 export { cn };
 

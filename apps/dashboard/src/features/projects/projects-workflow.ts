@@ -21,7 +21,8 @@ import {
   type ProjectDraftRequest,
   type PublishContentResponse,
 } from "./projects-api";
-import { toast } from "@/components/ui/toast";
+import { toast } from "@aohys/ui/components/toast";
+import { formatConvexErrorMessage } from "@/lib/convex-errors";
 import { publicationLabel } from "@/lib/publication-state";
 import { captureDashboardAction } from "@/lib/analytics";
 import { validateCloudflareImagesCustomId } from "./media-upload";
@@ -508,5 +509,5 @@ function errorProperties(error: unknown, locale?: Locale) {
 }
 
 function errorMessage(error: unknown, fallback: string): string {
-  return error instanceof Error ? error.message : fallback;
+  return formatConvexErrorMessage(error, fallback);
 }

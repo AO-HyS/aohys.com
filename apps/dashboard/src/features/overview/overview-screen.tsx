@@ -1,22 +1,26 @@
 import { Link } from "@tanstack/react-router";
 import {
-  AlertTriangleIcon,
   ArrowRightIcon,
-  CheckCircle2Icon,
-  CircleDotIcon,
-  CloudOffIcon,
+  CheckCircleIcon,
+  CloudSlashIcon,
+  RadioButtonIcon,
   ShieldCheckIcon,
-} from "lucide-react";
+  WarningIcon,
+} from "@aohys/ui/icons";
 import { useDashboardOverview } from "./overview-api";
-import { Action } from "@/components/dashboard/action";
-import { AsyncSurface } from "@/components/dashboard/async-surface";
-import { PageHeader } from "@/components/dashboard/page-header";
-import { SectionPanel } from "@/components/dashboard/section-panel";
+import { Action } from "@aohys/ui/management/action";
+import { AsyncSurface } from "@aohys/ui/management/async-surface";
+import { PageHeader } from "@aohys/ui/management/page-header";
+import { SectionPanel } from "@aohys/ui/management/section-panel";
 import {
   StatusBadge,
   type StatusTone,
-} from "@/components/dashboard/status-badge";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+} from "@aohys/ui/management/status-badge";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@aohys/ui/components/alert";
 import { publicationLabel } from "@/lib/publication-state";
 import { type PublicationRequestState } from "@aohys/core/domain";
 
@@ -63,13 +67,13 @@ const stateCopy = {
 >;
 
 const gatePresentation = {
-  clear: { tone: "neutral", icon: CircleDotIcon },
-  ready: { tone: "success", icon: CheckCircle2Icon },
-  blocked: { tone: "attention", icon: AlertTriangleIcon },
-  unavailable: { tone: "danger", icon: CloudOffIcon },
+  clear: { tone: "neutral", icon: RadioButtonIcon },
+  ready: { tone: "success", icon: CheckCircleIcon },
+  blocked: { tone: "attention", icon: WarningIcon },
+  unavailable: { tone: "danger", icon: CloudSlashIcon },
 } as const satisfies Record<
   OverviewGate["status"],
-  { tone: StatusTone; icon: typeof CircleDotIcon }
+  { tone: StatusTone; icon: typeof RadioButtonIcon }
 >;
 
 export function DashboardHome() {
@@ -104,11 +108,12 @@ export function DashboardOverviewContent({
         description={copy.description}
         actions={
           overview.nextAction ? (
-            <Action asChild>
-              <Link to={overview.nextAction.path}>
-                {overview.nextAction.label}
-                <ArrowRightIcon data-icon="inline-end" />
-              </Link>
+            <Action
+              render={<Link to={overview.nextAction.path} />}
+              nativeButton={false}
+            >
+              {overview.nextAction.label}
+              <ArrowRightIcon data-icon="inline-end" />
             </Action>
           ) : undefined
         }
@@ -183,11 +188,13 @@ export function DashboardOverviewContent({
                 <p className="font-body leading-6 text-muted-foreground">
                   {overview.nextAction.reason}
                 </p>
-                <Action asChild variant="secondary">
-                  <Link to={overview.nextAction.path}>
-                    {overview.nextAction.label}
-                    <ArrowRightIcon data-icon="inline-end" />
-                  </Link>
+                <Action
+                  render={<Link to={overview.nextAction.path} />}
+                  nativeButton={false}
+                  variant="secondary"
+                >
+                  {overview.nextAction.label}
+                  <ArrowRightIcon data-icon="inline-end" />
                 </Action>
               </div>
             ) : (
@@ -272,8 +279,13 @@ function ReadinessGate({ gate }: { gate: OverviewGate }) {
         </div>
       </div>
       {gate.actionPath && gate.actionLabel ? (
-        <Action asChild variant="secondary" className="w-fit sm:mt-0">
-          <Link to={gate.actionPath}>{gate.actionLabel}</Link>
+        <Action
+          render={<Link to={gate.actionPath} />}
+          nativeButton={false}
+          variant="secondary"
+          className="w-fit sm:mt-0"
+        >
+          {gate.actionLabel}
         </Action>
       ) : null}
     </li>

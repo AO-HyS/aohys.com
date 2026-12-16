@@ -1,5 +1,10 @@
 import { useMemo, useState } from "react";
-import { ArrowDownIcon, ArrowUpIcon, EyeIcon, SaveIcon } from "lucide-react";
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  EyeIcon,
+  FloppyDiskIcon,
+} from "@aohys/ui/icons";
 import {
   flexRender,
   getCoreRowModel,
@@ -16,7 +21,7 @@ import {
   PageHeader,
   SectionPanel,
   StatusBadge,
-} from "@/components/dashboard";
+} from "@aohys/ui/management";
 import {
   Select,
   SelectContent,
@@ -24,8 +29,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { toast } from "@/components/ui/toast";
+} from "@aohys/ui/components/select";
+import { toast } from "@aohys/ui/components/toast";
 import {
   Table,
   TableBody,
@@ -33,8 +38,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@aohys/ui/components/table";
 import { captureDashboardAction } from "@/lib/analytics";
+import { formatConvexErrorMessage } from "@/lib/convex-errors";
 import type { DashboardLead } from "./leads-types";
 import {
   formatLeadIntent,
@@ -123,10 +129,10 @@ function LeadsWorkspace({
       });
       toast.error("Lead status failed", {
         id: toastId,
-        description:
-          saveError instanceof Error
-            ? saveError.message
-            : "Lead status could not be saved.",
+        description: formatConvexErrorMessage(
+          saveError,
+          "Lead status could not be saved.",
+        ),
       });
     } finally {
       setSavingLeadId(null);
@@ -494,7 +500,9 @@ function LeadDetail({
         <div className="flex flex-col gap-3 sm:flex-row">
           <Select
             value={status}
-            onValueChange={(value) => setStatus(value as LeadStatus)}
+            onValueChange={(value) => {
+              if (value !== null) setStatus(value as LeadStatus);
+            }}
           >
             <SelectTrigger
               id={`lead-status-${lead.id}`}
@@ -518,7 +526,7 @@ function LeadDetail({
             disabled={status === lead.status}
             onClick={() => void onSave(lead.id, status)}
           >
-            <SaveIcon data-icon="inline-start" />
+            <FloppyDiskIcon data-icon="inline-start" />
             Save status
           </Action>
         </div>

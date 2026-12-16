@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { ExternalLinkIcon, SaveIcon, ShieldCheckIcon } from "lucide-react";
+import {
+  ArrowSquareOutIcon,
+  FloppyDiskIcon,
+  ShieldCheckIcon,
+} from "@aohys/ui/icons";
 import { useSaveSiteSetting, useSettingsContent } from "./settings-api";
 import {
   Action,
@@ -7,16 +11,17 @@ import {
   PageHeader,
   SectionPanel,
   StatusBadge,
-} from "@/components/dashboard";
+} from "@aohys/ui/management";
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { toast } from "@/components/ui/toast";
+} from "@aohys/ui/components/field";
+import { Input } from "@aohys/ui/components/input";
+import { toast } from "@aohys/ui/components/toast";
 import { captureDashboardAction } from "@/lib/analytics";
+import { formatConvexErrorMessage } from "@/lib/convex-errors";
 import { getPublicWhatsappSettingViewModel } from "./settings-view-model";
 
 export function SettingsScreen() {
@@ -49,10 +54,10 @@ export function SettingsScreen() {
       });
       toast.error("Setting save failed", {
         id: toastId,
-        description:
-          error instanceof Error
-            ? error.message
-            : "The site setting could not be saved.",
+        description: formatConvexErrorMessage(
+          error,
+          "The site setting could not be saved.",
+        ),
       });
     } finally {
       setIsSaving(false);
@@ -143,7 +148,7 @@ function PublicWhatsappSetting({
             pendingLabel="Saving…"
             disabled={!canSave}
           >
-            <SaveIcon data-icon="inline-start" />
+            <FloppyDiskIcon data-icon="inline-start" />
             Save setting
           </Action>
           <StatusBadge
@@ -180,7 +185,10 @@ function PublicWhatsappSetting({
             rel="noreferrer"
           >
             Preview normalized URL
-            <ExternalLinkIcon className="size-4 shrink-0" aria-hidden="true" />
+            <ArrowSquareOutIcon
+              className="size-4 shrink-0"
+              aria-hidden="true"
+            />
           </a>
         ) : null}
       </aside>
