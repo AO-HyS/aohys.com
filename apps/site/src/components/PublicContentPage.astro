@@ -82,7 +82,8 @@ const localizeDiagramSrc = (src: string, contentId?: string) => {
     if (contentId === "case-study:eteria") return "/images/proof/eteria-live-landing.png";
     if (contentId === "case-study:the-barber-central") return "/images/proof/barber-central-live-hero.png";
     if (contentId === "case-study:casa-roca") return "/images/proof/casa-roca-gallery-clean.png";
-    if (contentId === "case-study:nutri-plan") return "/images/proof/nutri-plan-table-clean.png";
+    if (contentId === "case-study:nutri-plan") return "/images/proof/nutri-plan-live-hero.png";
+    if (contentId === "case-study:planeta-aula") return "/images/proof/planeta-aula-live-hero.png";
   }
   if (locale !== "es") return src;
   if (src === "/images/proof/enterprise-systems-map-v2.svg") return "/images/proof/enterprise-systems-map-v2-es.svg";
@@ -91,12 +92,14 @@ const localizeDiagramSrc = (src: string, contentId?: string) => {
 };
 const caseMedia = rawCaseMedia ? { ...rawCaseMedia, src: localizeDiagramSrc(rawCaseMedia.src, String(id)) } : undefined;
 const PROOF_IMAGE_DIMS: Record<string, readonly [number, number]> = {
-  "/images/proof/barber-central-live-hero.png": [1280, 700],
-  "/images/proof/barber-central-ops.png": [1185, 667],
+  "/images/proof/barber-central-live-hero.png": [1425, 800],
+  "/images/proof/barber-central-ops.png": [1536, 1024],
   "/images/proof/eteria-live-landing.png": [1440, 730],
   "/images/proof/casa-roca-gallery-clean.png": [1432, 790],
+  "/images/proof/nutri-plan-live-hero.png": [1425, 800],
   "/images/proof/nutri-plan-table-clean.png": [1012, 444],
   "/images/proof/nutri-plan-table-names.png": [255, 404],
+  "/images/proof/planeta-aula-live-hero.png": [1425, 800],
   "/images/proof/enterprise-systems-map-v2.svg": [257, 150],
   "/images/proof/enterprise-systems-map-v2-es.svg": [257, 150],
   "/images/proof/engineering-practice-release-cycle.svg": [257, 150],
@@ -181,6 +184,7 @@ const isBarberCase = id === "case-study:the-barber-central";
 const isCasaRocaCase = id === "case-study:casa-roca";
 const isEteriaCase = id === "case-study:eteria";
 const isNutriCase = id === "case-study:nutri-plan";
+const isPlanetaAulaCase = id === "case-study:planeta-aula";
 const isEnterpriseCase = id === "case-study:enterprise-systems";
 const cleanDisplayTitle = (rawTitle: string) =>
   rawTitle
@@ -188,7 +192,7 @@ const cleanDisplayTitle = (rawTitle: string) =>
     .replace("patient-care", "patient\u2011care");
 const splitBrandTitle = (rawTitle: string): { brand?: string; rest: string } => {
   const clean = cleanDisplayTitle(rawTitle);
-  for (const brand of ["The Barber Central", "Casa Roca", "ETERIA", "NutriPlan"]) {
+  for (const brand of ["Central Belleza", "The Barber Central", "Planeta Aula", "NutriPlan Digital", "NutriPlan", "Casa Roca", "ETERIA"]) {
     if (clean.startsWith(`${brand}:`)) {
       return { brand: `${brand}:`, rest: clean.slice(brand.length + 1).trim() };
     }
@@ -253,19 +257,28 @@ const caseFigureCaption = (() => {
   }
   if (isBarberCase) {
     return locale === "es"
-      ? "Central Belleza (marca pública de The Barber Central): agenda, reservas y WhatsApp en una sola vista."
-      : "Central Belleza (public brand of The Barber Central): booking, schedule, and WhatsApp in one workflow.";
+      ? "Central Belleza en producción (centralbelleza.app): reservas en línea, WhatsApp y anticipos con Mercado Pago."
+      : "Central Belleza live in production (centralbelleza.app): online booking, WhatsApp and Mercado Pago deposits.";
   }
   if (isNutriCase) {
     return locale === "es"
-      ? "Biblioteca clínica sanitizada de NutriPlan Digital: categorías educativas del sistema sin datos de pacientes."
-      : "Sanitized NutriPlan Digital clinical content library (Spanish UI): system nutrition categories with no patient data.";
+      ? "NutriPlan Digital en producción (nutriplandigital.com): consulta nutricional y vista sanitizada de pacientes sin datos reales."
+      : "NutriPlan Digital live in production (nutriplandigital.com): clinical nutrition workspace with sanitized sample patients.";
+  }
+  if (isPlanetaAulaCase) {
+    return locale === "es"
+      ? "Planeta Aula en vista previa: planeación didáctica de primaria SEP dictada por voz y lista en Word y PDF."
+      : "Planeta Aula preview: voice-dictated SEP primary lesson planning exported to editable Word and PDF.";
   }
   return caseStudyContent?.publicEvidence[0]?.description ?? "";
 })();
 const resumeProjectCaseMap: Record<string, ContentId> = {
+  "Central Belleza (The Barber Central)": "case-study:the-barber-central",
+  "Central Belleza": "case-study:the-barber-central",
   "The Barber Central": "case-study:the-barber-central",
+  "NutriPlan Digital": "case-study:nutri-plan",
   NutriPlan: "case-study:nutri-plan",
+  "Planeta Aula": "case-study:planeta-aula",
   ETERIA: "case-study:eteria",
   "Casa Roca": "case-study:casa-roca",
   "AOHYS website": "architecture",
@@ -291,13 +304,13 @@ const splitParagraph = (text: string): string[] => {
 };
 const practiceProofCases = locale === "es"
   ? [
-      { id: "case-study:the-barber-central" as const, label: "Caso: The Barber Central (reservas y operación)" },
-      { id: "case-study:enterprise-systems" as const, label: "Caso: sistemas empresariales y flujos de revisión" },
-      { id: "case-study:engineering-practice" as const, label: "Caso: ingeniería con agentes y ciclo de entrega" },
+      { id: "case-study:the-barber-central" as const, label: "Caso: Central Belleza (reservas y operación en producción)" },
+      { id: "case-study:planeta-aula" as const, label: "Caso: Planeta Aula (web, móvil y AO Stack completo)" },
+      { id: "case-study:engineering-practice" as const, label: "Caso: ingeniería con agentes y verificación real" },
     ]
   : [
-      { id: "case-study:the-barber-central" as const, label: "Case study: The Barber Central (booking & operations)" },
-      { id: "case-study:enterprise-systems" as const, label: "Case study: Enterprise systems & review workflows" },
+      { id: "case-study:the-barber-central" as const, label: "Case study: Central Belleza (booking & operations in production)" },
+      { id: "case-study:planeta-aula" as const, label: "Case study: Planeta Aula (web, mobile & full AO Stack)" },
       { id: "case-study:engineering-practice" as const, label: "Case study: How I work with coding agents" },
     ];
 /* Diagrams and maps are shown whole inside an orb; photographs and screens fill it. */
@@ -307,7 +320,7 @@ const orbImageClass = (kind?: string) => (kind && DIAGRAM_KINDS.has(kind) ? "con
 
 /* Accessible name for the work-index lens; single photographs use their own alt text. */
 const lensLabels = {
-  work: locale === "es" ? "Lente que recorre los cinco productos." : "Lens cycling through the five products.",
+  work: locale === "es" ? "Lente que recorre los seis productos." : "Lens cycling through the six products.",
 };
 ---
 

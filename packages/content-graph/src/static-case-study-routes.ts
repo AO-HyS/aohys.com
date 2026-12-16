@@ -58,6 +58,18 @@ export const STATIC_CASE_STUDY_ROUTES: readonly StaticCaseStudyRoute[] = [
     localizedSlug: "nutri-plan",
   },
   {
+    contentId: "case-study:planeta-aula",
+    locale: "en",
+    path: "/case-studies/planeta-aula",
+    localizedSlug: "planeta-aula",
+  },
+  {
+    contentId: "case-study:planeta-aula",
+    locale: "es",
+    path: "/es/casos/planeta-aula",
+    localizedSlug: "planeta-aula",
+  },
+  {
     contentId: "case-study:enterprise-systems",
     locale: "en",
     path: "/case-studies/enterprise-systems",

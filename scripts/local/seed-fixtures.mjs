@@ -227,74 +227,111 @@ const CASE_STUDY_SPECS = Object.freeze([
   },
   {
     contentId: "case-study:the-barber-central",
-    status: "active-build",
-    evidenceStatus: "sanitized",
-    projectUrl: "https://the-barber-central-landing.a-ortizcrr.workers.dev",
-    imagePath: "/images/proof/barber-central-hero-v2.jpg",
-    imageAlt: "The Barber Central booking product hero",
+    status: "production-proof",
+    evidenceStatus: "published",
+    projectUrl: "https://centralbelleza.app",
+    imagePath: "/images/proof/barber-central-live-hero.png",
+    imageAlt: "Central Belleza live booking and salon operations website",
     en: {
       localizedSlug: "the-barber-central",
-      title: "The Barber Central — Multi-Branch Booking System",
+      title: "Central Belleza — Booking & Salon Operations",
       summary:
-        "High-velocity appointment booking, barber schedules, and branch operations platform.",
+        "Live public booking, business directory, staff schedules, walk-in queues, WhatsApp booking flows and Mercado Pago deposits.",
       seoDescription:
-        "Case study: The Barber Central multi-branch scheduling and client retention platform.",
+        "Case study: Central Belleza (The Barber Central) live scheduling and salon operations platform.",
       ctaLabel: "Explore product delivery",
       ctaHref: "/contact",
       achievements:
-        "Designed mobile-first booking flows that cut reservation drop-off and streamline recurring client appointments.\n\nBuilt branch-level schedule views with clear availability boundaries and automated reminders.",
+        "Launched centralbelleza.app with online booking, WhatsApp Cloud API rescheduling, Mercado Pago deposits and Stripe SaaS billing.\n\nBuilt branch-level schedule views with clear availability boundaries and automated reminders.",
       structureNotes:
-        "Edge-deployed landing experience paired with a reactive scheduling core.\n\nStrict timezone handling, idempotent slot reservations, and clean operational audit trails.",
+        "AO Stack: Astro landing Worker, TanStack Start SSR dashboard, Convex + Effect v4 backend, Base UI + Phosphor and Alchemy v2.\n\nProtected by six TLA+/TLC formal specs covering appointments, webhooks, outbound effects and signup.",
     },
     es: {
       localizedSlug: "the-barber-central",
-      title: "The Barber Central — Sistema de Reservas Multisucursal",
+      title: "Central Belleza — Reservas y Operación de Salones",
       summary:
-        "Plataforma de citas rápidas, agendas por barbero y control operativo para múltiples sucursales.",
+        "Plataforma en producción de reservas, directorio, agenda del personal, fila sin cita, WhatsApp y anticipos con Mercado Pago.",
       seoDescription:
-        "Caso de estudio: plataforma de agenda multisucursal y retención de clientes para The Barber Central.",
+        "Caso de estudio: plataforma en producción Central Belleza (The Barber Central) para reservas y operación diaria.",
       ctaLabel: "Explorar entrega de producto",
       ctaHref: "/es/contacto",
       achievements:
-        "Flujo móvil ágil que reduce el abandono al agendar y facilita citas recurrentes.\n\nVistas de agenda por sucursal con reglas claras de disponibilidad y recordatorios automáticos.",
+        "Publicado en centralbelleza.app con reservas en línea, cambios por WhatsApp Cloud API, anticipos Mercado Pago y cobro SaaS en Stripe.\n\nVistas de agenda con reglas claras de disponibilidad y recordatorios automáticos.",
       structureNotes:
-        "Landing desplegada en el edge conectada a un núcleo reactivo de reservas.\n\nManejo estricto de zonas horarias, reservas idempotentes y bitácora operativa limpia.",
+        "AO Stack: Astro Worker, dashboard en TanStack Start SSR, Convex + Effect v4, Base UI + Phosphor y Alchemy v2.\n\nRespaldado por seis especificaciones formales TLA+/TLC en citas, webhooks y efectos salientes.",
     },
   },
   {
     contentId: "case-study:nutri-plan",
-    status: "private-build",
-    evidenceStatus: "sanitized",
-    projectUrl: "https://aohys.com/case-studies/nutri-plan",
-    imagePath: "/images/proof/nutri-plan-dashboard-v2.png",
-    imageAlt: "Sanitized Nutri Plan content operations dashboard",
+    status: "production-proof",
+    evidenceStatus: "published",
+    projectUrl: "https://nutriplandigital.com",
+    imagePath: "/images/proof/nutri-plan-live-hero.png",
+    imageAlt: "NutriPlan Digital live clinical nutrition website",
     en: {
       localizedSlug: "nutri-plan",
-      title: "Nutri Plan — Clinical Nutrition Workflow Platform",
+      title: "NutriPlan Digital — Clinical Nutrition Platform",
       summary:
-        "Private clinical workspace for meal planning, patient follow-ups, and structured nutrition templates.",
+        "Live clinical workspace and patient portal for longitudinal records (NOM-004/024), meal plans, workouts and 4-role clinic RBAC.",
       seoDescription:
-        "Case study: Nutri Plan private clinical workspace engineered for fast meal plan iteration and clear patient records.",
-      ctaLabel: "Start a private product build",
+        "Case study: NutriPlan Digital live clinical nutrition workspace and patient portal.",
+      ctaLabel: "Start a product build",
       ctaHref: "/contact",
       achievements:
-        "Turned spreadsheet-heavy nutrition plans into structured, reusable templates with clear clinical milestones.\n\nCut consultation prep time with instant search and validated patient progress summaries.",
+        "Launched nutriplandigital.com and app.nutriplandigital.com with longitudinal clinical records, immutable consultations and a Patient Portal.\n\nUnified meal templates, anthropometric tracking and audited clinic-patient messaging.",
       structureNotes:
-        "Strict separation between patient-facing summaries and internal clinical authoring tools.\n\nValidated schemas, deterministic exports, and privacy-first telemetry.",
+        "AO Stack: TanStack Start SSR, Astro Worker, Convex + Effect v4, XState v5, Base UI + Phosphor and Alchemy v2.\n\nSix TLA+/TLC formal suites covering clinical access, consultations, billing, appointments and private media.",
     },
     es: {
       localizedSlug: "nutri-plan",
-      title: "Nutri Plan — Plataforma Clínica de Seguimiento Nutricional",
+      title: "NutriPlan Digital — Plataforma Clínica de Nutrición",
       summary:
-        "Espacio clínico privado para planes alimenticios, seguimiento de pacientes y plantillas estructuradas.",
+        "Plataforma clínica en producción con expediente longitudinal (NOM-004/024), planes personalizados y portal del paciente con RBAC de 4 roles.",
       seoDescription:
-        "Caso de estudio: espacio clínico privado Nutri Plan para iteración rápida de planes y expedientes claros.",
-      ctaLabel: "Iniciar un producto privado",
+        "Caso de estudio: plataforma clínica en producción NutriPlan Digital y portal del paciente.",
+      ctaLabel: "Iniciar un proyecto",
       ctaHref: "/es/contacto",
       achievements:
-        "Convirtió hojas de cálculo dispersas en plantillas reutilizables con hitos clínicos claros.\n\nRedujo el tiempo de preparación de consulta mediante búsqueda instantánea y resúmenes validados.",
+        "Publicado en nutriplandigital.com y app.nutriplandigital.com con expediente longitudinal, consultas inmutables y Portal del Paciente.\n\nUnificó plantillas de planes, seguimiento antropométrico y mensajería auditada.",
       structureNotes:
-        "Separación estricta entre resúmenes para pacientes y herramientas internas de autoría clínica.\n\nEsquemas validados, exportaciones deterministas y telemetría orientada a privacidad.",
+        "AO Stack: TanStack Start SSR, Astro Worker, Convex + Effect v4, XState v5, Base UI + Phosphor y Alchemy v2.\n\nSeis modelos formales TLA+/TLC para acceso clínico, consultas, facturación y medios privados.",
+    },
+  },
+  {
+    contentId: "case-study:planeta-aula",
+    status: "active-build",
+    evidenceStatus: "sanitized",
+    projectUrl: "https://planeta-aula-landing-preview.a-ortizcrr.workers.dev",
+    imagePath: "/images/proof/planeta-aula-live-hero.png",
+    imageAlt:
+      "Planeta Aula preview landing page for voice-dictated lesson planning",
+    en: {
+      localizedSlug: "planeta-aula",
+      title: "Planeta Aula — Voice-Dictated Lesson Planning",
+      summary:
+        "Voice-dictated SEP primary lesson planning (grades 1–6) exported to editable Word and PDF across web and Expo mobile.",
+      seoDescription:
+        "Case study: Planeta Aula web and mobile SEP lesson planning platform built on the full AO Stack.",
+      ctaLabel: "Discuss a cross-platform build",
+      ctaHref: "/contact",
+      achievements:
+        "Built curated SEP 2025 curriculum catalogs, voice dictation flows, immutable teacher revisions and real .docx/.pdf exports.\n\nConverged web, Expo React Native mobile and Convex backend on shared Effect v4 domain schemas.",
+      structureNotes:
+        "Flagship AO Stack implementation: Effect v4 schemas, XState v5 machines across web and mobile, Base UI + Phosphor and Alchemy v2.\n\nFour TLA+/TLC formal models verifying consumption ledger, subscription sync, plan approval and account purge.",
+    },
+    es: {
+      localizedSlug: "planeta-aula",
+      title: "Planeta Aula — Planeación Didáctica Dictada por Voz",
+      summary:
+        "Planeación didáctica de primaria SEP (1.º a 6.º) dictada por voz y exportable a Word y PDF en web y móvil Expo.",
+      seoDescription:
+        "Caso de estudio: Planeta Aula en web y móvil sobre la arquitectura completa del AO Stack.",
+      ctaLabel: "Platicar sobre un producto multiplataforma",
+      ctaHref: "/es/contacto",
+      achievements:
+        "Catálogo curado SEP 2025, dictado por voz, revisiones inmutables de fuentes docentes y exportación real a .docx y .pdf.\n\nConvergencia de web, app móvil Expo React Native y backend Convex sobre esquemas Effect v4.",
+      structureNotes:
+        "Implementación de referencia del AO Stack: esquemas Effect v4, máquinas XState v5 en web y móvil, Base UI + Phosphor y Alchemy v2.\n\nCuatro modelos formales TLA+/TLC para ledger, suscripciones, aprobación de planes y purga de cuenta.",
     },
   },
   {
