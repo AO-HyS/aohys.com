@@ -20,6 +20,8 @@ const SOURCE_EXTENSIONS = [
 const IGNORED_DIRECTORIES = new Set([
   ".astro",
   ".git",
+  ".turbo",
+  ".wrangler",
   "coverage",
   "dist",
   "node_modules",
