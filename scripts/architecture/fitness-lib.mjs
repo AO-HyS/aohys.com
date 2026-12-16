@@ -20,6 +20,8 @@ const SOURCE_EXTENSIONS = [
 const IGNORED_DIRECTORIES = new Set([
   ".astro",
   ".git",
+  ".turbo",
+  ".wrangler",
   "coverage",
   "dist",
   "node_modules",
@@ -31,10 +33,10 @@ const DASHBOARD_ROUTE_METADATA = "apps/dashboard/src/navigation.ts";
 // badges. Matched on the resolved file, so an alias or relative path is caught.
 const DASHBOARD_KIT_ONLY = new Map([
   [
-    "apps/dashboard/src/components/ui/alert-dialog.tsx",
+    "packages/ui/src/components/alert-dialog.tsx",
     "ConfirmAction or NoticeDialog",
   ],
-  ["apps/dashboard/src/components/ui/badge.tsx", "StatusBadge or MetaBadge"],
+  ["packages/ui/src/components/badge.tsx", "StatusBadge or MetaBadge"],
 ]);
 
 function normalize(filePath) {
@@ -164,6 +166,32 @@ function workspaceSubpath(specifier, workspace) {
     : `.${specifier.slice(workspace.name.length)}`;
 }
 
+function matchWorkspaceExport(subpath, publicExportsList) {
+  const exact = publicExportsList.find((item) => item.subpath === subpath);
+  if (exact) {
+    return { target: exact.targets[0] };
+  }
+  for (const item of publicExportsList) {
+    if (!item.subpath.includes("*")) continue;
+    const [prefix, suffix = ""] = item.subpath.split("*");
+    if (
+      subpath.startsWith(prefix) &&
+      subpath.endsWith(suffix) &&
+      subpath.length >= prefix.length + suffix.length
+    ) {
+      const wildcard = subpath.slice(
+        prefix.length,
+        subpath.length - suffix.length,
+      );
+      const rawTarget = item.targets[0];
+      return {
+        target: rawTarget ? rawTarget.replace("*", wildcard) : undefined,
+      };
+    }
+  }
+  return undefined;
+}
+
 function resolveSpecifier({ importer, root, specifier, workspaces }) {
   if (specifier.startsWith("@/") && importer.startsWith("apps/dashboard/")) {
     return trySourcePath(
@@ -179,10 +207,8 @@ function resolveSpecifier({ importer, root, specifier, workspaces }) {
   const workspace = workspaceForSpecifier(specifier, workspaces);
   if (!workspace) return undefined;
   const subpath = workspaceSubpath(specifier, workspace);
-  const exported = workspace.publicExports.find(
-    (item) => item.subpath === subpath,
-  );
-  const target = exported?.targets[0];
+  const matched = matchWorkspaceExport(subpath, workspace.publicExports);
+  const target = matched?.target;
   return target
     ? trySourcePath(root, path.join(workspace.directory, target))
     : undefined;
@@ -300,7 +326,7 @@ function generatedArtifactProducer({
 
 export function analyzeArchitecture({ root = process.cwd() } = {}) {
   const workspaces = discoverWorkspaces(root);
-  const sourceFiles = ["apps", "functions", "packages", "scripts"]
+  const sourceFiles = ["apps", "infra", "packages", "scripts"]
     .flatMap((directory) => walkFiles(root, directory))
     .filter((filePath) => SOURCE_EXTENSIONS.includes(path.extname(filePath)))
     .sort();
@@ -349,7 +375,7 @@ export function analyzeArchitecture({ root = process.cwd() } = {}) {
 
       if (workspace) {
         const subpath = workspaceSubpath(specifier, workspace);
-        if (!workspace.publicExports.some((item) => item.subpath === subpath)) {
+        if (!matchWorkspaceExport(subpath, workspace.publicExports)) {
           violations.push({
             id: `workspace-deep-import:${importer}:${specifier}`,
             kind: "workspace-deep-import",
@@ -382,7 +408,7 @@ export function analyzeArchitecture({ root = process.cwd() } = {}) {
           kind: "dashboard-kit-bypass",
           importer,
           target,
-          message: `${importer} imports ${target}; use ${DASHBOARD_KIT_ONLY.get(target)} from @/components/dashboard`,
+          message: `${importer} imports ${target}; use ${DASHBOARD_KIT_ONLY.get(target)} from @aohys/ui/management`,
         });
       }
 

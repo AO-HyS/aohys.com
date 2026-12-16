@@ -25,6 +25,7 @@ const PROJECT_IDS = [
   "case-study:casa-roca",
   "case-study:the-barber-central",
   "case-study:nutri-plan",
+  "case-study:planeta-aula",
   "case-study:enterprise-systems",
   "case-study:engineering-practice",
 ] as const satisfies readonly ContentId[];
@@ -47,14 +48,19 @@ const projectSeedDefinitions: Record<ProjectId, ProjectSeedDefinition> = {
     projectUrl: "https://casa-roca.mx",
   },
   "case-study:the-barber-central": {
-    status: "active-build",
-    evidenceStatus: "sanitized",
-    projectUrl: "https://the-barber-central-landing.a-ortizcrr.workers.dev",
+    status: "production-proof",
+    evidenceStatus: "published",
+    projectUrl: "https://centralbelleza.app",
   },
   "case-study:nutri-plan": {
-    status: "private-build",
+    status: "production-proof",
+    evidenceStatus: "published",
+    projectUrl: "https://nutriplandigital.com",
+  },
+  "case-study:planeta-aula": {
+    status: "active-build",
     evidenceStatus: "sanitized",
-    projectUrl: "https://aohys.com/case-studies/nutri-plan",
+    projectUrl: "https://planeta-aula-landing-preview.a-ortizcrr.workers.dev",
   },
   "case-study:enterprise-systems": {
     status: "enterprise-confidential",
@@ -177,12 +183,28 @@ async function main(): Promise<void> {
       !existingSettingKeys.has(`${setting.environment}:${setting.key}`),
   );
 
+  const existingContentIds = new Set(
+    existingContent.projectDrafts.map((project) => project.contentId),
+  );
+
   for (const project of missingProjects) {
+    if (
+      project.evidenceStatus === "published" &&
+      !existingContentIds.has(project.contentId)
+    ) {
+      runConvexFunction(
+        "content:upsertProjectDraftFromDashboard",
+        { ...project, evidenceStatus: "sanitized" },
+        () => undefined,
+      );
+      existingContentIds.add(project.contentId);
+    }
     runConvexFunction(
       "content:upsertProjectDraftFromDashboard",
       project,
       () => undefined,
     );
+    existingContentIds.add(project.contentId);
   }
 
   for (const setting of missingSettings) {

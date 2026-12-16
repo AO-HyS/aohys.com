@@ -1,7 +1,28 @@
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+
+function dashboardSpaDevFallbackPlugin(): Plugin {
+  return {
+    name: "aohys-dashboard-spa-dev-fallback",
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const rawUrl = req.url ?? "";
+        const [pathname, search = ""] = rawUrl.split("?");
+        if (
+          req.method === "GET" &&
+          pathname &&
+          (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) &&
+          !pathname.includes(".")
+        ) {
+          req.url = `/dashboard-app/index.html${search ? `?${search}` : ""}`;
+        }
+        next();
+      });
+    },
+  };
+}
 
 export default defineConfig({
   base: "/dashboard-app/",
@@ -20,7 +41,11 @@ export default defineConfig({
             return "react-runtime";
           }
 
-          if (/node_modules\/\.pnpm\/(convex|@convex-dev\+better-auth|better-auth)@/.test(id)) {
+          if (
+            /node_modules\/\.pnpm\/(convex|@convex-dev\+better-auth|better-auth)@/.test(
+              id,
+            )
+          ) {
             return "data-runtime";
           }
 
@@ -29,7 +54,7 @@ export default defineConfig({
       },
     },
   },
-  plugins: [react(), tailwindcss()],
+  plugins: [dashboardSpaDevFallbackPlugin(), react(), tailwindcss()],
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),

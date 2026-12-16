@@ -26,7 +26,12 @@ const plan = buildChangedValidationPlan({
   affectedPackageSelectors: [
     { prefix: "apps/dashboard", selector: "@aohys/dashboard" },
     { prefix: "apps/site", selector: "@aohys/site" },
-    { prefix: "apps/backend", selector: "@aohys/backend" },
+    { prefix: "packages/backend", selector: "@aohys/backend" },
+    { prefix: "packages/domain", selector: "...@aohys/domain" },
+    { prefix: "packages/effect-convex", selector: "...@aohys/effect-convex" },
+    { prefix: "packages/config", selector: "...@aohys/config" },
+    { prefix: "packages/design-tokens", selector: "...@aohys/design-tokens" },
+    { prefix: "packages/ui", selector: "...@aohys/ui" },
     { prefix: "packages/core", selector: "...@aohys/core" },
     { prefix: "packages/content-graph", selector: "...@aohys/content-graph" },
     { prefix: "packages/environment", selector: "...@aohys/environment" },
@@ -37,7 +42,7 @@ const plan = buildChangedValidationPlan({
     ".agents/skills/impeccable/scripts/impeccable",
     ["detect", "--quiet", "--no-advisory"],
   ],
-  architecturePrefixes: ["apps", "functions", "packages", "scripts"],
+  architecturePrefixes: ["apps", "infra", "packages", "scripts"],
   architectureFiles: [
     "docs/architecture/compatibility-registry.json",
     "docs/workspace.md",

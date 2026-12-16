@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "@aohys/ui/utils";
 
 // Layout classes owned by the projects screen; shared primitives stay in
 // lib/dashboard-classes.ts.
@@ -21,7 +21,7 @@ export const projectClass = {
   ),
   projectTabCopy: "min-w-0 flex-1",
   projectTabTitle:
-    "block max-w-full truncate text-sm font-medium group-data-[state=active]/project-tab:font-semibold group-data-[state=active]/project-tab:text-primary-foreground",
+    "block max-w-full truncate text-sm font-medium group-data-active/project-tab:font-semibold group-data-active/project-tab:text-primary-foreground",
   projectTabMeta:
     "mt-0.5 block max-w-full truncate text-xs text-muted-foreground",
   newProjectForm:

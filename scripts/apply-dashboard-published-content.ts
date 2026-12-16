@@ -120,6 +120,7 @@ const STATIC_CASE_STUDY_IDS = new Set([
   "case-study:casa-roca",
   "case-study:the-barber-central",
   "case-study:nutri-plan",
+  "case-study:planeta-aula",
   "case-study:enterprise-systems",
   "case-study:engineering-practice",
 ]);

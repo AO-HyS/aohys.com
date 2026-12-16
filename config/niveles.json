@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "critico": {
+    "rutas": [
+      "config/niveles.json",
+      ".github/workflows/**",
+      ".husky/**",
+      "package.json",
+      "turbo.json",
+      "pnpm-workspace.yaml",
+      "packages/domain/**",
+      "packages/effect-convex/**",
+      "packages/backend/convex/**",
+      "packages/config/env/**",
+      "infra/**",
+      "apps/site/src/worker.ts",
+      "apps/site/src/dashboard-access.ts",
+      "apps/site/src/auth-proxy.ts"
+    ],
+    "contenido": [
+      {
+        "rutas": ["packages/backend/convex/**"],
+        "patron": "^export const \\w+ = (query|mutation|action|httpAction|internalQuery|internalMutation|internalAction|adminQuery|adminMutation)\\("
+      }
+    ]
+  },
+  "normal": {
+    "rutas": [
+      "apps/dashboard/**",
+      "apps/site/**",
+      "packages/ui/**",
+      "packages/design-tokens/**",
+      "packages/content-graph/**",
+      "packages/core/**",
+      "packages/environment/**",
+      "packages/release-train/**",
+      "packages/config/src/**",
+      "scripts/**"
+    ]
+  },
+  "mecanico": {
+    "rutas": ["docs/**/*.md", "README.md", "AGENTS.md"],
+    "soloBaja": []
+  },
+  "smoke": {
+    "rutas": ["apps/**", "packages/**"]
+  }
+}

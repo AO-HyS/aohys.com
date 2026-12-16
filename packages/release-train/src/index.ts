@@ -21,13 +21,15 @@ export {
 } from "./release-plan.js";
 
 import {
-  buildCloudflarePagesDeployPlan,
+  buildCloudflareWorkersDeployPlan,
   CLOUDFLARE_PROJECT_NAME,
 } from "./deploy-plan.js";
 
 export {
   buildCloudflarePagesDeployPlan,
+  buildCloudflareWorkersDeployPlan,
   type CloudflarePagesDeployPlan,
+  type CloudflareWorkersDeployPlan,
 } from "./deploy-plan.js";
 
 function escapeRegexLiteral(value: string): string {
@@ -38,20 +40,36 @@ export function extractCloudflarePagesDeploymentUrl(
   output: string,
   projectName: string = CLOUDFLARE_PROJECT_NAME,
 ): string | undefined {
-  const deploymentUrlPattern = new RegExp(
+  const customPreviewUrlPattern = /https:\/\/preview\.aohys\.com\b/g;
+  const customPreviewUrls = output.match(customPreviewUrlPattern);
+  if (customPreviewUrls?.length) {
+    return customPreviewUrls.at(-1);
+  }
+
+  const workerUrlPattern =
+    /https:\/\/aohys-site-(?:preview|prod|dev)\.[a-z0-9-]+\.workers\.dev/g;
+  const workerUrls = output.match(workerUrlPattern);
+  if (workerUrls?.length) {
+    return workerUrls.at(-1);
+  }
+
+  const pagesUrlPattern = new RegExp(
     `https://[a-z0-9-]+\\.${escapeRegexLiteral(projectName)}\\.pages\\.dev`,
     "g",
   );
-  const deploymentUrls = output.match(deploymentUrlPattern);
+  const pagesUrls = output.match(pagesUrlPattern);
 
-  return deploymentUrls?.at(-1);
+  return pagesUrls?.at(-1);
 }
+
+export const extractCloudflareDeploymentUrl =
+  extractCloudflarePagesDeploymentUrl;
 
 export function validateReleaseEnvironment(
   environment: ReleaseEnvironment,
   values: Record<string, string | undefined>,
 ): EnvironmentValidationResult {
-  const plan = buildCloudflarePagesDeployPlan(environment);
+  const plan = buildCloudflareWorkersDeployPlan(environment);
   const contract = validateEnvironmentContract(environment, values, {
     target: "release",
   });

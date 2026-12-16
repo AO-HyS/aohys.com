@@ -4,7 +4,10 @@ import { createAuthClient } from "better-auth/react";
 import { dashboardRuntimeConfig } from "@/runtime-config";
 
 const authClientCandidate: unknown = createAuthClient({
-  baseURL: dashboardRuntimeConfig.betterAuthUrl,
+  baseURL: dashboardRuntimeConfig.betterAuthUrl.replace(/\/+$/, ""),
+  fetchOptions: {
+    credentials: "include",
+  },
   plugins: [convexClient()],
 });
 

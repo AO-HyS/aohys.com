@@ -106,7 +106,7 @@ for (const packagePath of [
   "package.json",
   "apps/site/package.json",
   "apps/dashboard/package.json",
-  "apps/backend/package.json",
+  "packages/backend/package.json",
 ]) {
   const absolutePath = path.join(ROOT, packagePath);
   if (!fs.existsSync(absolutePath)) continue;

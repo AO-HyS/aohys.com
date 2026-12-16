@@ -8,7 +8,7 @@ import { type OperatorCredential } from "@aohys/core/domain";
 
 const BACKEND_DIRECTORY = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../apps/backend",
+  "../packages/backend",
 );
 
 function dotenvFile(filePath: string): Record<string, string> {
@@ -17,7 +17,7 @@ function dotenvFile(filePath: string): Record<string, string> {
 
 // What the Convex CLI resolves for a variable. dotenv never overrides a key
 // that is already present, so the first source that has the key wins, even
-// with an empty value: the process environment, then apps/backend/.env.local,
+// with an empty value: the process environment, then packages/backend/.env.local,
 // then .env. Empty values count as unset.
 function convexCliValue(name: string): string | undefined {
   const sources = [

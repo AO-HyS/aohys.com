@@ -1,44 +1,41 @@
 import { useState } from "react";
 import { getSharedI18n } from "@aohys/content-graph";
 import {
-  CircleAlertIcon,
-  ExternalLinkIcon,
+  ArrowSquareOutIcon,
+  CircleNotchIcon,
+  CloudArrowUpIcon,
   EyeIcon,
-  EyeOffIcon,
+  EyeSlashIcon,
   ImageIcon,
-  LoaderCircleIcon,
   PlusIcon,
-  RocketIcon,
-  Trash2Icon,
-  UploadCloudIcon,
-} from "lucide-react";
+  RocketLaunchIcon,
+  TrashIcon,
+  WarningCircleIcon,
+} from "@aohys/ui/icons";
 import {
   useProjectsContent,
   type MediaMetadataRequest,
   type MediaSelectionRequest,
   type MediaUploadRequest,
 } from "./projects-api";
-import { Action } from "@/components/dashboard/action";
-import { AsyncSurface } from "@/components/dashboard/async-surface";
-import { ConfirmAction } from "@/components/dashboard/confirm-action";
-import { MetaBadge } from "@/components/dashboard/meta-badge";
-import { NoticeDialog } from "@/components/dashboard/notice-dialog";
+import { Action } from "@aohys/ui/management/action";
+import { AsyncSurface } from "@aohys/ui/management/async-surface";
+import { ConfirmAction } from "@aohys/ui/management/confirm-action";
+import { MetaBadge } from "@aohys/ui/management/meta-badge";
+import { NoticeDialog } from "@aohys/ui/management/notice-dialog";
 import {
   StatusBadge,
   type StatusTone,
-} from "@/components/dashboard/status-badge";
+} from "@aohys/ui/management/status-badge";
 import {
   LabeledInput,
   LabeledSelect,
   LabeledTextarea,
-} from "@/components/dashboard/form-controls";
-import { PageHeader } from "@/components/dashboard/page-header";
-import { SaveBar } from "@/components/dashboard/save-bar";
-import {
-  saveBarState,
-  type SaveResult,
-} from "@/components/dashboard/save-state";
-import { Button } from "@/components/ui/button";
+} from "@aohys/ui/management/form-controls";
+import { PageHeader } from "@aohys/ui/management/page-header";
+import { SaveBar } from "@aohys/ui/management/save-bar";
+import { saveBarState, type SaveResult } from "@aohys/ui/management/save-state";
+import { Button } from "@aohys/ui/components/button";
 import {
   Card,
   CardAction,
@@ -46,7 +43,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "@aohys/ui/components/card";
 import {
   Field,
   FieldDescription,
@@ -55,8 +52,8 @@ import {
   FieldLabel,
   FieldSet,
   FieldLegend,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+} from "@aohys/ui/components/field";
+import { Input } from "@aohys/ui/components/input";
 import { cn, dashboardClass } from "@/lib/dashboard-classes";
 import { projectClass } from "./project-classes";
 import {
@@ -71,8 +68,13 @@ import {
   type NewProjectInput,
   type ProjectFormState,
 } from "./projects-workflow";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Textarea } from "@/components/ui/textarea";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@aohys/ui/components/tabs";
+import { Textarea } from "@aohys/ui/components/textarea";
 import type {
   DashboardProject,
   DashboardProjectLocaleContent,
@@ -190,7 +192,9 @@ function ProjectsWorkspace({ content }: { content: ProjectsContent }) {
 
       <Tabs
         {...(selectedProjectId ? { value: selectedProjectId } : {})}
-        onValueChange={setRequestedProjectId}
+        onValueChange={(value) => {
+          if (typeof value === "string") setRequestedProjectId(value);
+        }}
         orientation="vertical"
         className={projectClass.projectShell}
       >
@@ -260,7 +264,7 @@ function MediaUploadIssueDialog({
     <NoticeDialog
       open={Boolean(issue)}
       onOpenChange={onOpenChange}
-      icon={CircleAlertIcon}
+      icon={WarningCircleIcon}
       title={issue?.title ?? "Image upload failed"}
       description={
         issue?.description ?? "The selected image could not be uploaded."
@@ -286,7 +290,7 @@ function DeleteMediaDialog({
     <ConfirmAction
       open={open}
       onOpenChange={onOpenChange}
-      icon={Trash2Icon}
+      icon={TrashIcon}
       title="Delete dashboard media?"
       description="This removes the media record from the dashboard. Publish afterwards if the public Astro image should change."
       confirmLabel="Delete image"
@@ -460,7 +464,7 @@ function NewProjectCard({
             />
             <Button type="submit" disabled={isSaving || !canCreate}>
               {isSaving ? (
-                <LoaderCircleIcon
+                <CircleNotchIcon
                   data-icon="inline-start"
                   className="animate-spin"
                 />
@@ -544,8 +548,8 @@ function ProjectEditor({
                 <TabsContent
                   key={`${project.contentId}:${localeContent.locale}`}
                   value={localeContent.locale}
-                  forceMount
-                  className="mt-0 data-[state=inactive]:hidden"
+                  keepMounted
+                  className="mt-0 data-hidden:hidden [&[hidden]]:hidden"
                 >
                   <ProjectLocaleForm
                     key={`${project.contentId}:${localeContent.locale}`}
@@ -643,7 +647,7 @@ function ProjectSummaryCard({
             rel="noreferrer"
           >
             {project.projectUrl}
-            <ExternalLinkIcon data-icon="inline-end" />
+            <ArrowSquareOutIcon data-icon="inline-end" />
           </a>
         ) : (
           <span
@@ -675,7 +679,7 @@ function ProjectSummaryCard({
             pendingLabel="Requesting…"
             onClick={() => void onPublish()}
           >
-            <RocketIcon data-icon="inline-start" />
+            <RocketLaunchIcon data-icon="inline-start" />
             Publish
           </Action>
         </div>
@@ -997,7 +1001,7 @@ function ProjectImagesCard({
                       }
                     >
                       {savingKey === `${image.id}:select` ? (
-                        <LoaderCircleIcon
+                        <CircleNotchIcon
                           data-icon="inline-start"
                           className="animate-spin"
                         />
@@ -1021,12 +1025,12 @@ function ProjectImagesCard({
                       }
                     >
                       {savingKey === `${image.id}:archive` ? (
-                        <LoaderCircleIcon
+                        <CircleNotchIcon
                           data-icon="inline-start"
                           className="animate-spin"
                         />
                       ) : (
-                        <EyeOffIcon data-icon="inline-start" />
+                        <EyeSlashIcon data-icon="inline-start" />
                       )}
                       Hide
                     </Button>
@@ -1045,28 +1049,34 @@ function ProjectImagesCard({
                       }
                     >
                       {savingKey === `${image.id}:delete` ? (
-                        <LoaderCircleIcon
+                        <CircleNotchIcon
                           data-icon="inline-start"
                           className="animate-spin"
                         />
                       ) : (
-                        <Trash2Icon data-icon="inline-start" />
+                        <TrashIcon data-icon="inline-start" />
                       )}
                       Delete
                     </Button>
                   ) : null}
                   {image.href ? (
                     <Button
-                      asChild
+                      render={(props) => (
+                        <a
+                          {...props}
+                          href={image.href}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Open
+                          <ArrowSquareOutIcon data-icon="inline-end" />
+                        </a>
+                      )}
+                      nativeButton={false}
                       variant="link"
                       size="sm"
                       className="h-auto p-0"
-                    >
-                      <a href={image.href} target="_blank" rel="noreferrer">
-                        Open
-                        <ExternalLinkIcon data-icon="inline-end" />
-                      </a>
-                    </Button>
+                    />
                   ) : null}
                 </div>
               </div>
@@ -1343,12 +1353,12 @@ function ImageUploadForm({
             }
           >
             {isSaving ? (
-              <LoaderCircleIcon
+              <CircleNotchIcon
                 data-icon="inline-start"
                 className="animate-spin"
               />
             ) : (
-              <UploadCloudIcon data-icon="inline-start" />
+              <CloudArrowUpIcon data-icon="inline-start" />
             )}
             {publicUrl.trim() ? "Save image URL" : "Upload image"}
           </Button>

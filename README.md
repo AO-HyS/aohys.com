@@ -67,29 +67,38 @@ before any commit reaches GitHub.
 
 ## Architecture Map
 
-| Area                  | Location                                                           | Responsibility                                                                                                                                          |
-| --------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Public SEO site       | `apps/site`                                                        | Astro routes, bilingual pages, metadata, sitemap, robots, public contact UI, dashboard route guard, and shell runtime config                            |
-| Private dashboard app | `apps/dashboard` served under `/dashboard`                         | React app with TanStack Router, shadcn/ui, project workflows, lead review, resume operations, and direct admin-gated Convex access                      |
-| Backend               | `apps/backend`                                                     | Convex schema, HTTP actions, contact leads, email notification adapters, PostHog server events, Better Auth routes, and admin-gated dashboard functions |
-| Environment Contract  | `packages/environment`                                             | Shared variable registry, local/preview/production validation, public-vs-secret boundaries                                                              |
-| Public Content Graph  | `packages/content-graph`                                           | Stable content IDs, localized routes, SEO metadata, sitemap eligibility, public-safe content relationships, and the editorial order of selected systems |
-| Release Train         | `packages/release-train` and `.github/workflows/release-train.yml` | Branch-to-environment release plan, Cloudflare deploy commands, smoke checks, redirect manifest                                                         |
-| Documentation         | `docs/`                                                            | Product, architecture, verification, release, environment, dashboard, privacy, and issue planning                                                       |
+| Area                  | Location                                                           | Responsibility                                                                                                                                                    |
+| --------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Public SEO site       | `apps/site`                                                        | Astro routes, bilingual pages, metadata, sitemap, robots, public contact UI, and Cloudflare Worker (`src/worker.ts`) for dashboard guard, auth, and PostHog proxy |
+| Private dashboard app | `apps/dashboard` served under `/dashboard`                         | Vite + React 19 + TanStack Router SPA using `@aohys/ui` (shadcn Base UI + Phosphor), project workflows, lead review, resume operations, and Convex access         |
+| Backend               | `packages/backend`                                                 | Convex schema (additive), Effect v4 boundaries (`@aohys/effect-convex`), HTTP actions, contact leads, Better Auth routes, and admin-gated dashboard functions     |
+| Domain & Effect layer | `packages/domain` and `packages/effect-convex`                     | Pure Effect v4 domain schemas, typed `DomainError`, explicit state machines (publication, leads, media, case studies), and Convex runtime bridge                  |
+| UI & Design Tokens    | `packages/ui` and `packages/design-tokens`                         | Canonical AOHYS OKLCH + Horizonte tokens and shadcn Base UI + Phosphor dashboard kit                                                                              |
+| Infrastructure        | `infra/` and `packages/config`                                     | Alchemy v2 Cloudflare Workers stack (`dev`/`preview`/`prod`), env contract (`check:env`), shared TS/Oxlint architecture policy, and `config/niveles.json`         |
+| Environment Contract  | `packages/environment`                                             | Shared variable registry, local/preview/production validation, public-vs-secret boundaries                                                                        |
+| Public Content Graph  | `packages/content-graph`                                           | Stable content IDs, localized routes, SEO metadata, sitemap eligibility, public-safe content relationships, and the editorial order of selected systems           |
+| Release Train         | `packages/release-train` and `.github/workflows/release-train.yml` | Branch-to-environment release plan, Cloudflare deploy commands, smoke checks, redirect manifest                                                                   |
+| Documentation         | `docs/`                                                            | Product, architecture (`docs/architecture/target-architecture.md`, `state-machines.md`), verification, release, environment, dashboard, and privacy docs          |
 
 The system intentionally keeps public communication separate from private operational work. Public Astro pages present selected systems, outcomes, evidence, and the six-stage delivery lifecycle for SEO and direct reading; authenticated workflows and the adaptable Development System remain behind private boundaries.
 
 ## Workspace
 
 - [Workspace foundation](docs/workspace.md)
-- `apps/site`: Astro public SEO surface and Cloudflare Pages functions for dashboard auth/API proxying.
-- `apps/dashboard`: private React dashboard app for project, lead, and resume workflows.
-- `apps/backend`: Convex backend surface for contact workflows, Better Auth routes, leads, content/media metadata, site settings, resume versions, and private operations.
-- `packages/core`: shared foundation package.
+- [Target Architecture (AO Stack)](docs/architecture/target-architecture.md)
+- [State Machines](docs/architecture/state-machines.md)
+- `apps/site`: Astro public SEO surface and Cloudflare Worker (`src/worker.ts`) for dashboard auth/API/PostHog proxying.
+- `apps/dashboard`: private Vite + React 19 + TanStack Router dashboard SPA for project, lead, and resume workflows.
+- `packages/backend`: Convex backend surface with Effect v4 boundaries for contact workflows, Better Auth routes, leads, content/media metadata, site settings, resume versions, durable publications, and private operations.
+- `packages/domain` and `packages/effect-convex`: pure Effect v4 schemas, typed `DomainError`, state machines, and Convex runtime bridge.
+- `packages/ui` and `packages/design-tokens`: canonical AOHYS tokens and shadcn Base UI + Phosphor primitives.
+- `packages/config` and `infra/`: env contract (`pnpm run check:env`), TS/Oxlint architecture policy, and Alchemy v2 Cloudflare Workers stack (`pnpm run infra:typecheck`).
+- `packages/core`: shared foundation package (re-exporting canonical domain and token definitions).
 - `packages/environment`: Environment Contract implementation.
 - `packages/content-graph`: Public Content Graph implementation for stable IDs, bilingual routes, SEO metadata, sitemap behavior, and private route exclusions.
 - `apps/site/src/dashboard-access-states.ts`: narrow pre-React sign-in and access-state renderer used by the private site guard.
 - `packages/release-train`: Release Train deployment plans, environment validation, workflow checks, and smoke helpers.
+- `scripts/local`: hermetic local Convex + RS256 local auth bridge + seed CLI (`pnpm run local:up`, `local:seed`, `local:status`, `local:down`).
 
 ## Public Source Boundary
 

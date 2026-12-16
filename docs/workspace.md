@@ -47,7 +47,7 @@ When code moves, update its manifest, imports, public exports, and any affected 
 
 The names in this example are illustrative and non-exhaustive. They show how to follow ownership at one point in the repository's history; they are not a required layout, a complete inventory, or a promise that these paths remain present.
 
-Suppose a public content change also needs private editing and deployment validation. Begin with the Public Content Graph contract. Its evidence may lead through a public surface such as `apps/site`, a private workflow such as `apps/dashboard`, a provider-backed boundary such as `apps/backend`, and shared contract code such as `packages/content-graph`. Only if the invariant is truly cross-capability should it move toward a primitive boundary such as `packages/core` or `packages/environment`; release behavior remains behind a boundary such as `packages/release-train`.
+Suppose a public content change also needs private editing and deployment validation. Begin with the Public Content Graph contract. Its evidence may lead through a public surface such as `apps/site`, a private workflow such as `apps/dashboard`, a provider-backed boundary such as `packages/backend`, pure domain rules in `packages/domain`, and shared contract code such as `packages/content-graph`. Only if the invariant is truly cross-capability should it move toward a primitive boundary such as `packages/core` or `packages/environment`; release behavior remains behind a boundary such as `packages/release-train`.
 
 The point of the example is the direction of the decisions: contract, owner, capability, boundary, verification. Before changing any named path, confirm the actual owner from the source at the commit you are editing.
 

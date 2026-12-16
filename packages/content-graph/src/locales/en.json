@@ -13,13 +13,55 @@
       "headline": "full stack development",
       "headlineLines": ["full stack", "development"],
       "headlineEmphasisWords": ["development"],
-      "deck": "I'm Alejandro Ortiz Corro, a software engineer with a strong frontend background. I build interfaces, backend features and integrations around the work people need to get done.",
+      "deck": "I'm Alejandro Ortiz Corro, a senior full-stack product engineer with deep frontend roots. I design and ship complete systems—interfaces, data models, permissions and integrations—around real daily operations.",
       "proofBoardLabel": "How I build",
-      "proofBoardTitle": "Understand the work. Build useful software.",
-      "proofBoardBody": "I start with who uses the system, what information they need and what should happen next. Then I connect the interface, data and backend rules.",
+      "proofBoardTitle": "Understand the work. Build systems teams rely on.",
+      "proofBoardBody": "I start with who uses the software, what friction slows them down today and what invariant must never break. Then I connect the interface, backend rules and verification path.",
       "selectedOutcomesHeading": "Products, professional work, and method.",
-      "selectedOutcomesIntro": "Six examples of products, professional contributions and the engineering method behind my work.",
+      "selectedOutcomesIntro": "Seven examples of shipped products, enterprise work and the AO Stack engineering method behind them.",
       "selectedOutcomes": [
+        {
+          "contentId": "case-study:the-barber-central",
+          "label": "Live in production",
+          "title": "Central Belleza",
+          "outcome": "Public booking, business directory, staff schedules, walk-in queues, WhatsApp booking flows and Mercado Pago deposits for beauty businesses in Mexico.",
+          "role": "End-to-end architecture, TanStack Start, Convex, WhatsApp Cloud API & payments",
+          "evidence": {
+            "label": "Live website",
+            "altText": "Central Belleza live booking and operations website in production",
+            "kind": "public-site",
+            "publicSafe": true,
+            "src": "/images/proof/barber-central-live-hero.png"
+          }
+        },
+        {
+          "contentId": "case-study:nutri-plan",
+          "label": "Live in production",
+          "title": "NutriPlan Digital",
+          "outcome": "Clinical nutrition consultations, longitudinal records (NOM-004/024 references), personalized meal & workout plans and a patient portal with 4-role clinic RBAC.",
+          "role": "Full-stack architecture, TanStack Start, Convex, Effect v4 & clinical RBAC",
+          "evidence": {
+            "label": "Live website",
+            "altText": "NutriPlan Digital live clinical nutrition website with sanitized patient view",
+            "kind": "public-site",
+            "publicSafe": true,
+            "src": "/images/proof/nutri-plan-live-hero.png"
+          }
+        },
+        {
+          "contentId": "case-study:planeta-aula",
+          "label": "Active build · Preview",
+          "title": "Planeta Aula",
+          "outcome": "Voice-dictated SEP primary lesson planning (grades 1–6) exported to editable Word and PDF, built across web, Expo mobile, XState v5, Effect v4 and Convex.",
+          "role": "Full AO Stack architecture across web, mobile, state machines & formal checks",
+          "evidence": {
+            "label": "Live preview",
+            "altText": "Planeta Aula preview landing page for voice-dictated lesson planning",
+            "kind": "development-preview",
+            "publicSafe": true,
+            "src": "/images/proof/planeta-aula-live-hero.png"
+          }
+        },
         {
           "contentId": "case-study:eteria",
           "label": "Client project · In production",
@@ -35,11 +77,25 @@
           }
         },
         {
+          "contentId": "case-study:casa-roca",
+          "label": "Live hospitality experience",
+          "title": "Casa Roca",
+          "outcome": "A hospitality website with content-management and reservation workflows, including check-in, check-out and overlapping-booking checks.",
+          "role": "Public content, reservation interfaces, Effect v4 rules and Cloudflare Workers",
+          "evidence": {
+            "label": "Live site",
+            "altText": "Casa Roca production hospitality experience and direct inquiry path",
+            "kind": "public-site",
+            "publicSafe": true,
+            "src": "/images/proof/casa-roca-value-v2.jpg"
+          }
+        },
+        {
           "contentId": "case-study:engineering-practice",
           "label": "Engineering method",
           "title": "Working with coding agents",
-          "outcome": "A method for defining problems, architecture and reviewable tasks while I remain responsible for integration and the result.",
-          "role": "Problem definition, architecture, review and integration",
+          "outcome": "A disciplined way to direct coding agents with typed contracts, static and formal checks, independent code reviews and real-browser verification.",
+          "role": "Architecture, constraints, orchestration, independent review & release sign-off",
           "evidence": {
             "label": "Reviewable lifecycle",
             "altText": "AI-native product development lifecycle from business intent to release",
@@ -61,72 +117,30 @@
             "publicSafe": true,
             "src": "/images/proof/enterprise-systems-map-v2.svg"
           }
-        },
-        {
-          "contentId": "case-study:the-barber-central",
-          "label": "Approaching production",
-          "title": "The Barber Central",
-          "outcome": "Booking, staff availability, customer history and walk-in queues, connected to WhatsApp, payments and email.",
-          "role": "Booking workflows, business operations and integrations",
-          "evidence": {
-            "label": "Public preview",
-            "altText": "The Barber Central public product landing preview",
-            "kind": "development-preview",
-            "publicSafe": true,
-            "src": "/images/proof/barber-central-hero-v2.jpg"
-          }
-        },
-        {
-          "contentId": "case-study:nutri-plan",
-          "label": "Testing & production preparation",
-          "title": "NutriPlan",
-          "outcome": "Appointments, nutrition plans, exercise, progress tracking and a patient portal with controlled care-team access.",
-          "role": "React interfaces, Convex backend, roles and patient invitations",
-          "evidence": {
-            "label": "Sanitized product view",
-            "altText": "Sanitized NutriPlan Digital dashboard without clinical or patient data",
-            "kind": "development-preview",
-            "publicSafe": true,
-            "src": "/images/proof/nutri-plan-dashboard-v2.png"
-          }
-        },
-        {
-          "contentId": "case-study:casa-roca",
-          "label": "Live hospitality experience",
-          "title": "Casa Roca",
-          "outcome": "A hospitality website with content-management and reservation workflows, including check-in, check-out and overlapping-booking checks.",
-          "role": "Public content, reservation interfaces and backend rules",
-          "evidence": {
-            "label": "Live site",
-            "altText": "Casa Roca production hospitality experience and direct inquiry path",
-            "kind": "public-site",
-            "publicSafe": true,
-            "src": "/images/proof/casa-roca-value-v2.jpg"
-          }
         }
       ],
       "architectureHeading": "Start with the workflow",
-      "architectureBody": "Understanding the problem comes first. I work through the product and architecture, build in steps I can review, and check that the result supports the intended workflow.",
+      "architectureBody": "Understanding the operating problem comes first. I model domain rules explicitly, build on a shared TypeScript stack (AO Stack) in bounded steps, and verify real behavior in live environments before shipping.",
       "architectureStages": [
         {
           "label": "Understand the problem",
-          "text": "Who uses the system, what do they need, and what should happen next?"
+          "text": "Who uses the system, what manual bottleneck slows them down, and what invariant must hold?"
         },
         {
-          "label": "Connect the product",
-          "text": "Bring the interface, data model and operating rules together around that workflow."
+          "label": "Model the domain",
+          "text": "Encode states, permissions and contracts explicitly with TypeScript, Effect v4 and XState before wiring UI."
         },
         {
-          "label": "Backend and integrations",
-          "text": "Connect permissions, payments, notifications and APIs to the part of the product that needs them."
+          "label": "Backend and edge",
+          "text": "Connect Convex data, auth, payments, WhatsApp and Cloudflare Workers with additive schemas and clear boundaries."
         },
         {
-          "label": "Work with coding agents",
-          "text": "Define the architecture and constraints, then divide implementation into tasks I can review."
+          "label": "Direct coding agents",
+          "text": "Give agents bounded slices backed by lint, strict type rules and formal TLA+/TLC checks on risky transitions."
         },
         {
-          "label": "Check the result",
-          "text": "Review the work, integrate the parts and stay responsible for how the product behaves."
+          "label": "Verify real behavior",
+          "text": "Pair independent cross-model code review with live browser and server checks before authorizing production."
         }
       ],
       "practiceHeading": "How I work and contribute.",
@@ -262,8 +276,8 @@
     "path": "/case-studies",
     "title": "Selected work",
     "seoTitle": "Custom software and system projects | AOHYS",
-    "summary": "Selected products, professional contributions and the engineering method behind my work, with context, personal responsibilities and public examples.",
-    "seoDescription": "Systems and web applications I have built for barbershops, nutritionists, events and hospitality: booking, payments, WhatsApp, backend and integrations.",
+    "summary": "Shipped SaaS products, client platforms, enterprise contributions and the AO Stack engineering method behind them, with real architecture tradeoffs and public proof.",
+    "seoDescription": "Production software and systems built for beauty businesses, nutrition clinics, primary school teachers, events and hospitality: booking, payments, WhatsApp, Convex and Cloudflare Workers.",
     "primaryActionLabel": "Let's talk",
     "primaryActionContentId": "contact",
     "secondaryActionLabel": "Read architecture notes",
@@ -271,7 +285,7 @@
   },
   "case-study:eteria": {
     "approvedAt": "2026-09-25T02:49:57.278Z",
-    "approvedHash": "229fe839122f548ca8e29090596b70b4191a9383d333cb5b6481452a7cd1b515",
+    "approvedHash": "61c8ae02e2b03ce9e65267a7bd82b2d3bf4baa818ceeb15156f4993cbac24281",
     "path": "/case-studies/eteria",
     "title": "ETERIA event-business operations",
     "seoTitle": "ETERIA: event planning and operations system | AOHYS",
@@ -332,7 +346,7 @@
   },
   "case-study:casa-roca": {
     "approvedAt": "2026-09-25T02:49:57.278Z",
-    "approvedHash": "3e184beb45e067a78d01d49f9b5480bc9aa4e026a932f6843a402bf4aadc7f9e",
+    "approvedHash": "14658571b4acd18f8ac6625aecfac195517fddd02fb8feace107cb22d3d29413",
     "path": "/case-studies/casa-roca",
     "title": "Casa Roca hospitality website and reservations",
     "seoTitle": "Casa Roca: hospitality website and reservations | AOHYS",
@@ -391,128 +405,188 @@
     }
   },
   "case-study:the-barber-central": {
-    "approvedAt": "2026-09-25T02:49:57.278Z",
-    "approvedHash": "ca8711e81a223c6f10d64deed64f25553ef703f69c1da269789715d636a50ed0",
+    "approvedAt": "2026-12-16T16:45:00.000Z",
+    "approvedHash": "c95d82c643678cf32bc0db474b708fe95be1f3d551d4583899b24159d05ac8c5",
     "path": "/case-studies/the-barber-central",
-    "title": "The Barber Central booking and business operations",
-    "seoTitle": "The Barber Central: booking system for barbershops | AOHYS",
-    "summary": "Booking and daily operations for beauty businesses: services, staff availability, customer history, walk-in queues, WhatsApp, payments and email.",
-    "seoDescription": "The Barber Central connects appointment booking, staff schedules, customer history and walk-in queues with WhatsApp Cloud API, Mercado Pago, Stripe subscriptions and Resend.",
+    "title": "Central Belleza booking and salon operations",
+    "seoTitle": "Central Belleza (The Barber Central): booking & operations platform | AOHYS",
+    "summary": "Live public booking, business directory, staff schedules, walk-in queues, WhatsApp Cloud API booking flows, Mercado Pago deposits and Stripe SaaS billing for beauty businesses in Mexico.",
+    "seoDescription": "Central Belleza (The Barber Central) runs live on centralbelleza.app with TanStack Start, Astro, Convex, Effect v4, Base UI, Cloudflare Workers, WhatsApp Cloud API, Mercado Pago and Stripe.",
     "primaryActionLabel": "Let's talk",
     "primaryActionContentId": "contact",
     "secondaryActionLabel": "Back to selected work",
     "secondaryActionContentId": "case-studies",
     "caseStudyContent": {
-      "statusLabel": "Approaching production",
-      "overview": "The Barber Central brings the customer and business sides of an appointment together. Customers browse services, prices and durations and book against staff availability; the business manages the day’s appointments and customers.",
+      "statusLabel": "Live in production",
+      "overview": "Central Belleza (built as The Barber Central) lets customers of barbershops, salons, nail studios and spas book online in seconds while giving staff one calm desk for schedules, walk-ins, deposits and reminders.",
       "problem": {
         "title": "Business need",
-        "body": "An appointment depends on knowing who is available, what the customer needs, which service is being delivered and what has been paid. Staff also need to handle people who arrive without a booking."
+        "body": "Salon owners lose chair time answering repetitive WhatsApp messages and chasing no-shows across paper notebooks. Every appointment depends on real staff availability, service duration, deposit status and walk-in traffic."
       },
       "businessOutcome": {
         "title": "What was built and what it enables",
-        "body": "I built tools for service management, staff schedules, customer history and appointments, including a walk-in queue. The implementation connects WhatsApp booking, rescheduling and cancellation with the relevant appointment."
+        "body": "Live on centralbelleza.app with a free tier ($0 MXN forever, up to 5 staff) and Pro ($399 MXN/month). Includes a public directory, customizable shop storefronts, 12-character confirmation codes, walk-in queue, WhatsApp booking/rescheduling/cancellation, Mercado Pago deposits (0% extra platform fee) and Stripe SaaS subscriptions."
       },
       "role": {
         "title": "Role",
-        "body": "I build the product workflows and integrations, including WhatsApp through Meta’s Cloud API, Mercado Pago checkout, Resend email and Stripe subscriptions for businesses using the platform."
+        "body": "I designed and operate the entire platform across the Astro public storefront Worker, TanStack Start SSR dashboard (panel.centralbelleza.app), Convex backend, Better Auth with passkeys, WhatsApp Cloud API, Mercado Pago, Stripe, Resend and Cloudflare R2 media."
       },
       "constraints": {
         "title": "Design considerations",
-        "body": "Appointment payments and business subscriptions are different flows. Each must connect to the right booking or business account, alongside staff availability and customer communication."
+        "body": "Customer appointment deposits (Mercado Pago) and business SaaS billing (Stripe) must never cross wires, webhooks must remain idempotent under retries, and guest bookings must prevent double-booking under concurrency."
       },
       "architectureDecisions": {
         "title": "Architecture decisions",
-        "body": "Keep service details, staff availability and customer information connected to the appointment. Give checkout, business subscriptions and notifications responsibilities that match the workflow they support."
+        "body": "Built on the AO Stack: Astro + Cloudflare Workers for public SEO speed, TanStack Start SSR for the authenticated operations desk, Convex + Effect v4 domain boundaries, shadcn Base UI + Phosphor tokens, Alchemy v2 infrastructure and six TLA+/TLC formal specifications covering appointments, webhooks, outbound effects and signup."
       },
       "executionHighlights": {
         "title": "Execution highlights",
-        "body": "Customers can browse services and book; staff can manage availability, customer history and walk-ins. WhatsApp supports booking changes and cancellation alongside payment and email integrations."
+        "body": "Migrated from initial prototype to live production on centralbelleza.app with guided onboarding, in-dashboard Help Center, three storefront themes, hermetic local development and production smoke verification."
       },
       "qualitySecurityPerformance": {
         "title": "Quality, security, and performance",
-        "body": "The project emphasizes protected environments, explicit verification commands, browser QA, source checks, and careful handling of auth/provider configuration before public launch."
+        "body": "Protected by Turnstile and edge rate limiting, TLA+/TLC model checking on concurrency-sensitive booking and webhook flows, strict lint/type boundaries, independent code review and live browser verification across desktop and mobile."
       },
       "publicEvidenceTitle": "Product evidence",
       "publicEvidence": [
         {
-          "label": "Development preview",
-          "description": "Open the development landing page for The Barber Central.",
-          "href": "https://the-barber-central-landing.a-ortizcrr.workers.dev",
-          "altText": "The Barber Central development landing page",
-          "kind": "development-preview",
+          "label": "Live Central Belleza website",
+          "description": "Open Central Belleza live in production.",
+          "href": "https://centralbelleza.app",
+          "altText": "Central Belleza live booking and operations website",
+          "kind": "public-site",
           "publicSafe": true
         }
       ],
       "confidentialityNote": {
         "title": "Scope note",
-        "body": "This case follows the active product direction and release path."
+        "body": "Public screens show live marketing and sanitized workspace visuals; customer and tenant booking records stay private."
       }
     }
   },
   "case-study:nutri-plan": {
-    "approvedAt": "2026-09-25T02:49:57.278Z",
-    "approvedHash": "a9a6b22c1d0899376f8b0bb5d814c7db5420fef3ca4cdb1a24fa0c3b33f11b9a",
+    "approvedAt": "2026-12-16T16:45:00.000Z",
+    "approvedHash": "3be5b101b8ac47fc079b75f4dc6d9f3b73486b74973fa06e57cf572142fd84a7",
     "path": "/case-studies/nutri-plan",
-    "title": "NutriPlan nutrition and patient-care workflows",
-    "seoTitle": "NutriPlan: software for nutritionists and patients | AOHYS",
-    "summary": "Appointments, clinical information, personalized nutrition plans, exercise scheduling and progress tracking, connected to a patient portal and controlled care-team access.",
-    "seoDescription": "NutriPlan connects nutrition consultations and patient follow-up through React and Convex, with nutrition plans, exercise, progress tracking, roles and patient invitations.",
+    "title": "NutriPlan Digital clinical nutrition platform",
+    "seoTitle": "NutriPlan Digital: live software for nutritionists & clinics | AOHYS",
+    "summary": "Live clinical nutrition and patient follow-up platform with longitudinal records (NOM-004/024 design references), 4-role composable RBAC, immutable consultations, meal and workout plans and a patient portal.",
+    "seoDescription": "NutriPlan Digital runs live on nutriplandigital.com with TanStack Start, Astro, Convex, Effect v4, XState v5, Base UI, Cloudflare Workers and formal TLA+/TLC verification.",
     "primaryActionLabel": "Let's talk",
     "primaryActionContentId": "contact",
     "secondaryActionLabel": "Back to selected work",
     "secondaryActionContentId": "case-studies",
     "caseStudyContent": {
-      "statusLabel": "Testing & production preparation",
-      "overview": "NutriPlan connects the nutritionist’s consultation with the patient’s day-to-day follow-through. I build workflows for appointments, clinical information, personalized nutrition plans and the context needed for the next visit.",
+      "statusLabel": "Live in production",
+      "overview": "NutriPlan Digital connects what happens inside the nutrition consultation with how patients follow their plan between visits—live in production on nutriplandigital.com and app.nutriplandigital.com.",
       "problem": {
         "title": "Business need",
-        "body": "Nutritionists need a record of the consultation and progress over time. Patients need a useful plan between appointments, while the care team needs access to the information appropriate to each person’s role."
+        "body": "Nutrition clinics often split medical history, PDF meal plans, anthropometric measurements and WhatsApp follow-ups across disconnected files, making longitudinal care fragile and multi-role access risky."
       },
       "businessOutcome": {
         "title": "What was built and what it enables",
-        "body": "Nutrition plans include meals, portions, alternatives and nutritional targets. Patients can open their plan in the portal and request food substitutions. The product also includes scheduled exercise, activity logging, progress photos and care-team coordination."
+        "body": "Delivered a multi-tenant clinic platform with longitudinal 4-section medical history, immutable finalized consultations, anthropometric trajectories, meal & workout plans with templates, educational library, audited clinic-patient messaging and a dedicated Patient Portal."
       },
       "role": {
         "title": "Role",
-        "body": "My work spans React interfaces and the Convex backend, with organization roles, patient invitations and controlled access to clinical information. I connect consultation workflows, recommendations and follow-up."
+        "body": "I designed and built the Astro landing Worker, TanStack Start clinical dashboard and patient portal, superadmin catalog console, Convex + Effect v4 backend, Better Auth, private R2 media isolation and production release train."
       },
       "constraints": {
         "title": "Design considerations",
-        "body": "Clinical information needs controlled access and clear roles. I use Mexico’s NOM-004 and NOM-024 as design references for clinical-record and electronic health information workflows."
+        "body": "Clinical data requires strict role separation and zero public exposure. Mexico’s NOM-004 and NOM-024 guide clinical-record immutability, audit trails and four canonical roles (Admin, Nutritionist, Receptionist, Patient) with composable capability extensions."
       },
       "architectureDecisions": {
         "title": "Architecture decisions",
-        "body": "Keep appointments, plans, measurements and follow-up connected in the backend. Organization roles and patient invitations determine who can access the relevant clinical information."
+        "body": "Built on the AO Stack: Effect v4 domain schemas bridged into Convex, shadcn Base UI + Phosphor + XState v5 UI workflows, Alchemy v2 on Cloudflare Workers, dedicated privacy-filtered PostHog proxy and six TLA+/TLC formal suites covering clinical access, consultations, billing, appointments, private media and record exports."
       },
       "executionHighlights": {
         "title": "Execution highlights",
-        "body": "I work on the path from a consultation and personalized plan to patient access, food-substitution requests, scheduled exercise and progress tracking."
+        "body": "Shipped to production with isolated preview/production R2 storage, audited retroactive appointment rules, mandatory backup readback before production deploys and sanitized synthetic datasets for every visual review."
       },
       "qualitySecurityPerformance": {
         "title": "Quality, security, and performance",
-        "body": "Review access to clinical information and the continuity between professional and patient workflows. Keep patient records out of public examples."
+        "body": "Verified through formal TLA+/TLC invariants on clinical-access boundaries, production-only privacy-scrubbed telemetry, strict TypeScript/Oxlint architecture guards and read-only production smoke checks."
       },
       "publicEvidenceTitle": "Product evidence",
       "publicEvidence": [
         {
-          "label": "Sanitized preview",
-          "description": "Review the product screen and workflow notes.",
-          "href": "/case-studies/nutri-plan",
-          "altText": "Nutri Plan sanitized product preview",
+          "label": "Live NutriPlan Digital website",
+          "description": "Open NutriPlan Digital live in production.",
+          "href": "https://nutriplandigital.com",
+          "altText": "NutriPlan Digital live clinical nutrition website",
+          "kind": "public-site",
+          "publicSafe": true
+        }
+      ],
+      "confidentialityNote": {
+        "title": "Scope note",
+        "body": "All public screenshots use synthetic sample data only; no clinical or patient information is ever exposed."
+      }
+    }
+  },
+  "case-study:planeta-aula": {
+    "approvedAt": "2026-12-16T16:45:00.000Z",
+    "approvedHash": "0adc33e59ae1809c60db79cc48c1f0641606e7b9cb59644361563026f3e5e959",
+    "path": "/case-studies/planeta-aula",
+    "title": "Planeta Aula voice-dictated lesson planning",
+    "seoTitle": "Planeta Aula: voice lesson planning for Mexican primary teachers | AOHYS",
+    "summary": "Voice-dictated and guided SEP lesson planning (grades 1–6) exported to editable Word and PDF, built as the flagship web and mobile implementation of the AO Stack.",
+    "seoDescription": "Planeta Aula turns spoken teacher ideas into SEP-aligned primary lesson plans in Word and PDF, built with React 19, TanStack Router, Expo, XState v5, Effect v4, Convex, Base UI and TLA+/TLC.",
+    "primaryActionLabel": "Let's talk",
+    "primaryActionContentId": "contact",
+    "secondaryActionLabel": "Back to selected work",
+    "secondaryActionContentId": "case-studies",
+    "caseStudyContent": {
+      "statusLabel": "Active build · Preview",
+      "overview": "Planeta Aula helps Mexican primary school teachers (1st through 6th grade) dictate or outline a class idea and get an editable, SEP-aligned lesson plan ready to turn in as Word (.docx), PDF or a read-only share link.",
+      "problem": {
+        "title": "Business need",
+        "body": "Primary teachers spend hours every week copying SEP curriculum tables and reformatting Word documents manually across grades and phases. Generic chat tools produce unstructured text that still has to be rebuilt by hand."
+      },
+      "businessOutcome": {
+        "title": "What was built and what it enables",
+        "body": "Built a curated SEP 2025 curriculum catalog (phases 3–5, grades 1–6), voice dictation and guided planning flows, immutable teacher source revisions, real .docx and .pdf exports, shareable links and a freemium model (2 free plans/month, Pro at $149 MXN/month) running on persistent preview."
+      },
+      "role": {
+        "title": "Role",
+        "body": "I architected and built the entire cross-platform product—static Astro landing Worker, Vite + React 19 + TanStack Router web app, Expo React Native mobile app, Convex + Effect v4 backend, Stripe billing and Alchemy v2 Cloudflare infrastructure."
+      },
+      "constraints": {
+        "title": "Design considerations",
+        "body": "Generation quotas, paid subscriptions and student-related privacy require hard server guarantees before public launch. Optional student progress notes remain gated off in production pending legal review, and PII is scrubbed from analytics routes."
+      },
+      "architectureDecisions": {
+        "title": "Architecture decisions",
+        "body": "Most complete AO Stack implementation to date: Effect v4 domain schemas with data-class annotations (zero handwritten Convex validators), XState v5 state machines across web and mobile (zero ad-hoc useState in app flows), shadcn Base UI + Phosphor design system, Alchemy v2 Workers and four TLA+/TLC formal models (ledger, subscription sync, plan approval and account purge)."
+      },
+      "executionHighlights": {
+        "title": "Execution highlights",
+        "body": "Converged web, mobile (iOS native tabs & Android Material 3) and backend onto shared domain contracts, durable idempotent generation reservations, an immutable consumption ledger and hermetic local development lanes."
+      },
+      "qualitySecurityPerformance": {
+        "title": "Quality, security, and performance",
+        "body": "Enforced by custom Oxlint architecture rules, zero UI drift checks, TLA+/TLC formal verification on billing and purge invariants, strict PII redaction in PostHog telemetry and live browser verification on preview."
+      },
+      "publicEvidenceTitle": "Product evidence",
+      "publicEvidence": [
+        {
+          "label": "Live Planeta Aula preview",
+          "description": "Open the active Planeta Aula landing preview.",
+          "href": "https://planeta-aula-landing-preview.a-ortizcrr.workers.dev",
+          "altText": "Planeta Aula landing preview in active build",
           "kind": "development-preview",
           "publicSafe": true
         }
       ],
       "confidentialityNote": {
         "title": "Scope note",
-        "body": "This case focuses on system responsibilities and delivery outcomes."
+        "body": "Currently in active preview ahead of public launch gates (custom domain, live billing and minors privacy review)."
       }
     }
   },
   "case-study:enterprise-systems": {
     "approvedAt": "2026-09-25T02:49:57.278Z",
-    "approvedHash": "1fc23482ee679ba7d71ba55c635d8cf4c8e0245e2f8313fdc595c064805db897",
+    "approvedHash": "c6291cad2c3fbc64603d0fd5924fea95428f954940051c5e3db583ff921f98ae",
     "path": "/case-studies/enterprise-systems",
     "title": "Professional product work",
     "seoTitle": "Professional software product experience | AOHYS",
@@ -571,53 +645,53 @@
     }
   },
   "case-study:engineering-practice": {
-    "approvedAt": "2026-09-25T02:49:57.278Z",
-    "approvedHash": "cc38477e1fc3187fa59d446908c7db7e7b88de515f81e5ba2c89bbd887139dc6",
+    "approvedAt": "2026-12-16T16:45:00.000Z",
+    "approvedHash": "7cf0eb7c8ffdde1d398a6de31160d31b20d3145929cb8e4966a0c351abc24354",
     "path": "/case-studies/engineering-practice",
     "title": "How I work with coding agents",
     "seoTitle": "How I work with coding agents | AOHYS",
-    "summary": "An engineering method for defining the problem, architecture and constraints, dividing implementation into reviewable tasks and checking how the result fits together.",
-    "seoDescription": "Alejandro’s method for working with coding agents: understand the problem, define architecture, set bounded tasks, review implementation and remain responsible for the result.",
+    "summary": "An engineering method for directing coding agents with explicit domain contracts, static and formal checks, independent cross-model reviews and real-browser verification.",
+    "seoDescription": "Alejandro’s method for directing coding agents: explicit Effect v4 domain rules, Oxlint & strict types, TLA+/TLC formal checks, independent P0/P1 code review and live verification.",
     "primaryActionLabel": "Review the architecture",
     "primaryActionContentId": "architecture",
     "secondaryActionLabel": "Let's talk",
     "secondaryActionContentId": "contact",
     "caseStudyContent": {
       "statusLabel": "Engineering method",
-      "overview": "I use coding agents as implementation tools within an engineering process. I define the problem, logic and architecture, write down the project’s rules, and break the work into tasks I can review. I stay responsible for integration and the result.",
+      "overview": "I use coding agents as bounded implementation engines inside an explicit engineering system. I own the problem framing, domain architecture, typed constraints and release sign-off—never shipping unreviewed generated code.",
       "problem": {
         "title": "Business need",
-        "body": "Generating code is only part of the work. A useful product still needs a clear purpose, consistent rules and someone who understands how its parts fit together."
+        "body": "Fast code generation without architectural discipline creates hidden regressions, broken state transitions and brittle deployments. Speed only compounds when contracts, reviews and live checks hold every change accountable."
       },
       "businessOutcome": {
         "title": "What the method supports",
-        "body": "This is a working method used across my products. It helps me turn a defined workflow into implementation steps I can inspect, integrate and check as the product develops."
+        "body": "Across Central Belleza, NutriPlan Digital, Planeta Aula, Casa Roca, ETERIA and AOHYS, the same method lets parallel worktrees build cleanly while catching real P0/P1 bugs before code ever reaches production."
       },
       "role": {
         "title": "Role",
-        "body": "I supply the context, decide the architecture and constraints, direct implementation, review the result and take responsibility for what ships."
+        "body": "I frame the business problem, define the AO Stack architecture and invariants, split work into disjoint lanes, run independent cross-model reviews and authorize every production release."
       },
       "constraints": {
         "title": "Design considerations",
-        "body": "Tasks need clear boundaries and enough context to preserve the product’s rules. Internal tools support the method; the professional product examples are The Barber Central, NutriPlan, ETERIA, Casa Roca and the AOHYS website."
+        "body": "Instead of brittle test theater that mirrors mocks, verification relies on four concrete defenses: edit-time Oxlint and architecture fitness rules, strict TypeScript + Effect v4 boundaries, one independent P0/P1 code read on another model, and real browser/server execution with captured evidence."
       },
       "architectureDecisions": {
         "title": "Architecture decisions",
-        "body": "Start with the users and workflow, then define interfaces, data ownership, permissions and integrations. Give each implementation task a purpose and a result that can be checked."
+        "body": "Keep pure domain rules and state machines decoupled from runtime adapters (Effect v4 + XState v5), model concurrency-sensitive flows in TLA+/TLC, and run hermetic local stacks so local work never touches cloud state."
       },
       "executionHighlights": {
         "title": "Execution highlights",
-        "body": "I build incrementally, review changes and integrate them with the existing product. Agent output is part of the work to evaluate, and I remain responsible for resolving issues and checking the complete flow."
+        "body": "Work runs in isolated worktrees with explicit ownership, converges on develop with preview deployments and smoke checks, and promotes to main only after explicit human sign-off with a clear rollback path."
       },
       "qualitySecurityPerformance": {
         "title": "Quality, security, and performance",
-        "body": "Use checks that match the behavior being changed: review code and data rules, exercise workflows, and inspect the interface where people use it. Keep private information within its intended access boundaries."
+        "body": "Every critical change passes strict boundary checks, an independent P0/P1 review asking what could harm users, data, money or secrets today, and live verification across real desktop and mobile viewports."
       },
       "publicEvidenceTitle": "Product evidence",
       "publicEvidence": [
         {
           "label": "Source and process",
-          "description": "Source, tests, documentation, and PR history show the engineering workflow behind the site.",
+          "description": "Public source, architecture checks, documentation and PR history show the engineering workflow behind AOHYS.",
           "href": "https://github.com/AO-HyS/aohys.com",
           "altText": "Source and release process for AOHYS engineering practice",
           "kind": "architecture-note",
@@ -626,7 +700,7 @@
       ],
       "confidentialityNote": {
         "title": "Scope note",
-        "body": "This page explains the method behind my product work."
+        "body": "This page explains the engineering method behind my shipped products."
       }
     }
   },
@@ -667,7 +741,7 @@
             "A clearly owned delivery workstream",
             "Production code and product decisions",
             "Architecture and implementation reviews",
-            "Tests, release evidence, and team handoff"
+            "Verification receipts, release evidence, and team handoff"
           ]
         },
         {
@@ -727,74 +801,74 @@
     "secondaryActionContentId": "contact",
     "architectureContent": {
       "heading": "From business intent to production.",
-      "deck": "AI-native product engineering is a disciplined lifecycle: agents execute meaningful work across every stage while I retain product judgment, accountability, and release authority.",
-      "systemHeading": "One lifecycle, six accountable stages.",
-      "systemBody": "The sequence makes decisions, dependencies, verification, and release boundaries visible. AOHYS is one public implementation of this practice—not the limit of the architecture or a map of the private Development System.",
+      "deck": "Every AOHYS product shares one disciplined TypeScript architecture (the AO Stack) and an accountable agentic lifecycle: agents accelerate execution while I retain domain judgment, security boundaries and release authority.",
+      "systemHeading": "One shared stack, six accountable stages.",
+      "systemBody": "The sequence makes contracts, state machines, verification and release boundaries explicit across Central Belleza, NutriPlan Digital, Planeta Aula, Casa Roca and AOHYS itself.",
       "layers": [
         {
           "id": "experience",
           "label": "Business intent",
-          "body": "Listen to the business, clarify the user outcome, surface constraints, and grill ambiguous language before choosing a technical path.",
+          "body": "Clarify who uses the system, what manual friction it replaces, what must never break and the exact observable criteria for done before touching code.",
           "technologies": [
             "Business intent",
-            "Stakeholder context",
-            "Grilling",
-            "Outcome definition"
+            "Operational framing",
+            "Acceptance criteria",
+            "Risk boundaries"
           ]
         },
         {
           "id": "edge",
-          "label": "Domain & decisions",
-          "body": "Model the domain, name stable concepts, compare tradeoffs, and record the decisions that shape the product and system.",
+          "label": "Pure domain & state machines",
+          "body": "Model domain vocabularies, error codes and state transitions in pure TypeScript with Effect v4 and XState v5—verified with TLA+/TLC on concurrency-sensitive flows.",
           "technologies": [
-            "Domain modeling",
-            "Architecture decisions",
-            "Product boundaries",
-            "Tradeoffs"
+            "Effect v4",
+            "XState v5",
+            "TLA+ / TLC",
+            "Explicit invariants"
           ]
         },
         {
           "id": "product-data",
-          "label": "Specs & dependency graph",
-          "body": "Turn the agreed direction into specs, executable tickets, ownership, acceptance seams, and dependencies that preserve the right order.",
+          "label": "AO Stack runtime & UI",
+          "body": "Build static public sites in Astro, interactive apps in React 19 + TanStack Router/Start or Expo, shared UI on shadcn Base UI + Phosphor, additive Convex schemas and Cloudflare Workers provisioned with Alchemy v2.",
           "technologies": [
-            "Specs & tickets",
-            "Dependency graph",
-            "Acceptance criteria",
-            "Release boundary"
+            "Convex + Better Auth",
+            "React 19 + TanStack",
+            "Base UI + Phosphor",
+            "Workers + Alchemy v2"
           ]
         },
         {
           "id": "communication",
-          "label": "Agent implementation",
-          "body": "Specialized agents research, implement, test, and review bounded work. The human orchestrator integrates evidence and resolves the decisions tools cannot own.",
+          "label": "Bounded agent execution",
+          "body": "Parallel coding agents work in disjoint worktrees under strict Oxlint architecture rules, environment contracts and hermetic local stacks that never touch cloud data.",
           "technologies": [
-            "Agent implementation",
-            "Specialized review",
-            "Context engineering",
+            "Disjoint worktrees",
+            "Oxlint architecture rules",
+            "Hermetic local stack",
             "Human orchestration"
           ]
         },
         {
           "id": "observability",
-          "label": "Verification & browser QA",
-          "body": "Use proportional TDD, linting, type checks, behavior tests, independent review, and browser QA to verify the real user-visible result.",
+          "label": "Independent review & real verification",
+          "body": "Verify every critical change through strict type/lint gates, an independent cross-model P0/P1 code read, live server checks and real browser walkthroughs with visual evidence.",
           "technologies": [
-            "TDD",
-            "Code review",
-            "Browser QA",
+            "Cross-model P0/P1 read",
+            "Live server checks",
+            "Real browser QA",
             "Visual evidence",
-            "Observability"
+            "PostHog observability"
           ]
         },
         {
           "id": "delivery",
           "label": "Preview to production",
-          "body": "Build a Preview Deployment, collect human review, promote through the Release Train, verify the Production Deployment, and run smoke checks.",
+          "body": "Deploy preview first, verify real auth and smoke checks on the preview host, then promote develop to main under explicit human sign-off with immediate rollback preserved.",
           "technologies": [
-            "Preview Deployment",
+            "Preview deployment",
             "Release Train",
-            "Production Deployment",
+            "Additive migrations",
             "Smoke checks"
           ]
         }
@@ -802,19 +876,19 @@
       "tradeoffsHeading": "Architecture is a sequence of tradeoffs.",
       "tradeoffs": [
         {
+          "title": "Real verification over brittle mock suites",
+          "reason": "Synthetic mock suites often pass while real auth, routing or layout break in production.",
+          "result": "Strict types, Effect v4 contracts, TLA+/TLC formal checks, independent P0/P1 reviews and live browser/server verification catch real failures faster."
+        },
+        {
           "title": "Agent execution with human accountability",
-          "reason": "Agents can expand execution capacity, but they cannot own business intent, risk acceptance, or release authority.",
-          "result": "I remain responsible for what gets built, how it is verified, and whether it is ready to ship."
+          "reason": "Coding agents expand execution bandwidth, but they cannot own business intent, security risk or release authority.",
+          "result": "I remain accountable for domain boundaries, independent review resolution and production sign-off."
         },
         {
-          "title": "Public explanation without publishing the private tool",
-          "reason": "The lifecycle should be inspectable without exposing private instructions, operating methods, or delivery details.",
-          "result": "The Development System remains private and adaptable; shipped products and sanitized artifacts provide the evidence."
-        },
-        {
-          "title": "Preview before production",
-          "reason": "A green build does not prove that a release works in its real environment.",
-          "result": "Protected promotion, a Preview Deployment, human review, and smoke checks make production a separate decision."
+          "title": "Additive schemas and preview before production",
+          "reason": "A green local build does not prove a live release works with real cookies, DNS and provider credentials.",
+          "result": "Additive Convex schemas, Cloudflare Workers preview validation and explicit promotion keep production cutovers reversible."
         }
       ],
       "sourceLabel": "Inspect the source",
@@ -828,50 +902,50 @@
           "href": "https://github.com/AO-HyS/aohys.com/blob/develop/README.md"
         },
         {
+          "label": "Target Architecture",
+          "href": "https://github.com/AO-HyS/aohys.com/blob/develop/docs/architecture/target-architecture.md"
+        },
+        {
+          "label": "State Machines",
+          "href": "https://github.com/AO-HyS/aohys.com/blob/develop/docs/architecture/state-machines.md"
+        },
+        {
           "label": "Release Train",
           "href": "https://github.com/AO-HyS/aohys.com/blob/develop/docs/release-train.md"
-        },
-        {
-          "label": "Environment Contract",
-          "href": "https://github.com/AO-HyS/aohys.com/blob/develop/docs/environment-contract.md"
-        },
-        {
-          "label": "Public Content Graph",
-          "href": "https://github.com/AO-HyS/aohys.com/blob/develop/docs/public-content-graph.md"
         }
       ],
       "sections": [
         {
           "title": "Human accountability",
-          "body": "Agents execute requirements work, modeling, specs, tickets, implementation, tests, review, and QA. Alejandro retains product judgment, integrates the evidence, and authorizes release."
+          "body": "Agents execute bounded research, modeling, implementation and independent reviews. Alejandro retains product judgment, verifies real behavior and authorizes every production release."
         },
         {
-          "title": "Public Source Site and Private Work",
-          "body": "The Public Source Site makes AOHYS implementation choices inspectable. Private Work—including client code, data, operational screens, credentials, and the Development System—remains private."
+          "title": "Shared AO Stack foundation",
+          "body": "Across Central Belleza, NutriPlan Digital, Planeta Aula, Casa Roca and AOHYS, pure Effect v4 domain packages, additive Convex backends, Base UI + Phosphor primitives and Alchemy v2 Cloudflare Workers keep systems consistent and fast to evolve."
         },
         {
           "title": "Release Train",
-          "body": "A Preview Deployment is built and reviewed first. Production moves through a separate promotion with explicit authority, environment checks, deployment verification, and smoke checks on the canonical domain."
+          "body": "A Preview Deployment is built and checked first. Production moves through a separate promotion with explicit authority, environment checks, additive backend deploys and smoke checks on the canonical domain."
         },
         {
           "title": "AOHYS as a visible implementation",
-          "body": "AOHYS demonstrates localized public routes, authenticated private workflows, typed content, observability, and a protected release path. It is one concrete example of the broader professional architecture."
+          "body": "AOHYS demonstrates static bilingual Astro pages, a same-domain Cloudflare Worker auth gate, a Base UI + Phosphor CMS dashboard, Effect v4 state machines and a hermetic local development stack."
         },
         {
-          "title": "Private Development System",
-          "body": "The Development System coordinates tools and agents across different coding environments. It is private, not open source or a commercial template, and every team should adapt its own practice."
+          "title": "Public code, private boundaries",
+          "body": "The public repository makes AOHYS architecture choices inspectable while client code, credentials, operational data and internal tooling stay strictly private."
         },
         {
           "title": "Production feedback",
-          "body": "Observability, analytics, errors, smoke checks, and stakeholder feedback return real behavior to the next product decision instead of treating release as the end of the lifecycle."
+          "body": "Production-only PostHog telemetry, CSP reporting, smoke checks and real user feedback inform the next product decision instead of treating launch as the end of the lifecycle."
         }
       ],
       "boundaryNote": "This repository is a public working sample. It does not make private client code, product code, credentials, private screenshots, or operational data public."
     }
   },
   "resume": {
-    "approvedAt": "2026-09-25T02:49:57.278Z",
-    "approvedHash": "b1dfcd058b0d294b4f270e1b806e13f6ac093112bc6b94b3af951e874e82a071",
+    "approvedAt": "2026-12-16T16:45:00.000Z",
+    "approvedHash": "2b616575c54718d1f19377cc71a079ad3b51e467ed7453a460d5414e414f8d5c",
     "path": "/resume",
     "title": "About Alejandro",
     "summary": "Software engineer with a strong frontend background and experience building complete products, from customer-support tools to healthcare, commerce and business operations.",
@@ -964,38 +1038,45 @@
       "projectsTitle": "Selected projects",
       "projects": [
         {
-          "title": "The Barber Central",
-          "summary": "Appointment booking and business operations for beauty businesses, connecting service browsing, staff availability, customer history and walk-in queues.",
+          "title": "Central Belleza (The Barber Central)",
+          "summary": "Live booking, directory and salon operations platform on centralbelleza.app, connecting services, staff schedules, customer history and walk-in queues.",
           "bullets": [
-            "I built booking, rescheduling and cancellation through WhatsApp Cloud API, with Mercado Pago checkout, Stripe business subscriptions and Resend email."
+            "Built with TanStack Start, Astro, Convex, Effect v4, Base UI and Cloudflare Workers (Alchemy v2), with WhatsApp Cloud API booking, Mercado Pago deposits, Stripe billing and TLA+/TLC formal checks."
           ]
         },
         {
-          "title": "NutriPlan",
-          "summary": "Appointments, personalized nutrition plans, exercise scheduling, progress tracking and a patient portal with food-substitution requests.",
+          "title": "NutriPlan Digital",
+          "summary": "Live clinical nutrition and patient-portal platform on nutriplandigital.com with longitudinal records, personalized meal & workout plans and 4-role clinic RBAC.",
           "bullets": [
-            "I work across React and Convex, including care-team access, organization roles and patient invitations. NOM-004 and NOM-024 are design references for clinical records and electronic health information."
+            "Built with TanStack Start, Astro, Convex, Effect v4, XState v5 and Cloudflare Workers, using NOM-004 and NOM-024 as clinical-record references and TLA+/TLC formal checks on access boundaries."
+          ]
+        },
+        {
+          "title": "Planeta Aula",
+          "summary": "Voice-dictated and guided SEP primary lesson planning (grades 1–6) exported to editable Word and PDF, running on preview.",
+          "bullets": [
+            "Flagship AO Stack implementation across React 19 + TanStack Router web, Expo React Native mobile, XState v5 machines, Effect v4 domain schemas, Convex, Base UI and TLA+/TLC formal verification."
           ]
         },
         {
           "title": "ETERIA",
           "summary": "Event-business operations covering leads, proposal versions, pricing, inventory and event closeout.",
           "bullets": [
-            "I built the operational flows and work on the web product, shared Convex backend, native Swift/SwiftUI iPhone client and Cloudflare media pipeline."
+            "Built the operational flows across the web product, shared Convex backend, native Swift/SwiftUI iPhone client and Cloudflare media pipeline."
           ]
         },
         {
           "title": "Casa Roca",
-          "summary": "A hospitality website with content-management and reservation workflows for staff.",
+          "summary": "Live hospitality website (casa-roca.mx) with staff content-management and reservation workflows.",
           "bullets": [
-            "I built tools to update public information, create reservations and handle check-in and check-out, with backend checks for overlapping bookings."
+            "Built public content tools, reservations and check-in/check-out on Cloudflare Workers and Convex with backend overlap checks."
           ]
         },
         {
           "title": "AOHYS website",
-          "summary": "A bilingual website and custom CMS presenting my products, work and approach.",
+          "summary": "Bilingual public portfolio and private Workers-gated CMS presenting my products, architecture and engineering method.",
           "bullets": [
-            "I built project publishing and media workflows with Convex and Cloudflare image delivery, plus canonical URLs, language alternatives, sitemaps and structured data."
+            "Built with Astro, React 19, shadcn Base UI + Phosphor, Effect v4, Convex, Cloudflare Workers + Alchemy v2 and Cloudflare Images."
           ]
         }
       ],
@@ -1017,8 +1098,8 @@
           "company": "AOHYS",
           "period": "2015 - Present",
           "bullets": [
-            "Build products around real operational work, covering frontend, backend, data models, permissions, payments, notifications and integrations. Recent work uses React, TypeScript, Convex, Node.js and Cloudflare services.",
-            "Use coding agents as implementation tools while I define the problem, architecture and constraints, review the result and remain responsible for how the pieces fit together."
+            "Design, build and operate full-stack products (Central Belleza, NutriPlan Digital, Planeta Aula, ETERIA, Casa Roca) across TypeScript, Effect v4, Convex, React 19, TanStack Router/Start, Astro, Expo, Cloudflare Workers and Alchemy v2.",
+            "Direct coding agents inside a disciplined engineering workflow—explicit domain contracts, Oxlint architecture gates, TLA+/TLC formal checks, independent cross-model reviews and live browser verification—while retaining full architectural and release ownership."
           ]
         },
         {
@@ -1069,38 +1150,40 @@
       "skillsTitle": "Technical capabilities",
       "skills": [
         {
-          "label": "Frontend",
+          "label": "Frontend & UI",
           "items": [
-            "React",
+            "React 19",
             "TypeScript",
+            "TanStack Router / Start",
             "Next.js",
-            "JavaScript",
-            "Redux Saga",
-            "Angular"
+            "Astro",
+            "shadcn Base UI",
+            "XState v5",
+            "Redux Saga"
           ]
         },
         {
-          "label": "Backend",
+          "label": "Backend & Domain",
           "items": [
-            "Node.js",
-            "Python",
-            "Flask",
-            "Java",
-            "Kotlin",
+            "Effect v4",
             "Convex",
+            "Node.js",
+            "Better Auth",
+            "Python / Flask",
+            "Java / Kotlin",
             "REST APIs",
             "MariaDB"
           ]
         },
         {
-          "label": "Product delivery",
+          "label": "Infrastructure & Reliability",
           "items": [
-            "Full-stack development",
-            "Server-side rendering",
-            "Authentication",
+            "Cloudflare Workers",
+            "Alchemy v2",
+            "TLA+ / TLC",
             "Role-based access",
             "Docker",
-            "CI/CD"
+            "CI/CD & Release Trains"
           ]
         },
         {
@@ -1110,12 +1193,13 @@
             "Mercado Pago",
             "WhatsApp Cloud API",
             "Resend",
-            "Cloudflare"
+            "Cloudflare Images & R2",
+            "PostHog"
           ]
         },
         {
           "label": "Mobile and desktop",
-          "items": ["Swift", "SwiftUI", "React Native", "Electron"]
+          "items": ["Expo", "React Native", "Swift", "SwiftUI", "Electron"]
         }
       ],
       "educationTitle": "Education",

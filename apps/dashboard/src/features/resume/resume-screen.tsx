@@ -1,13 +1,12 @@
 import { useMemo, useReducer, useState } from "react";
 import { parseResumePageContent } from "@aohys/content-graph/resume-content";
-import { ConvexError } from "convex/values";
 import {
-  LoaderCircleIcon,
+  CircleNotchIcon,
+  FloppyDiskIcon,
   PlusIcon,
-  RocketIcon,
-  SaveIcon,
-  Trash2Icon,
-} from "lucide-react";
+  RocketLaunchIcon,
+  TrashIcon,
+} from "@aohys/ui/icons";
 import {
   serializeResumeDraft,
   usePublishResume,
@@ -15,33 +14,31 @@ import {
   useSaveResumeDraft,
   useSaveResumeVersion,
 } from "./resume-api";
-import { Action } from "@/components/dashboard/action";
-import { AsyncSurface } from "@/components/dashboard/async-surface";
-import { ConfirmAction } from "@/components/dashboard/confirm-action";
+import { Action } from "@aohys/ui/management/action";
+import { AsyncSurface } from "@aohys/ui/management/async-surface";
+import { ConfirmAction } from "@aohys/ui/management/confirm-action";
 import {
   LabeledInput,
   LabeledSelect,
   LabeledTextarea,
-} from "@/components/dashboard/form-controls";
-import { PageHeader } from "@/components/dashboard/page-header";
-import { SaveBar } from "@/components/dashboard/save-bar";
-import {
-  saveBarState,
-  type SaveResult,
-} from "@/components/dashboard/save-state";
-import { StatusBadge } from "@/components/dashboard/status-badge";
-import { Button } from "@/components/ui/button";
+} from "@aohys/ui/management/form-controls";
+import { PageHeader } from "@aohys/ui/management/page-header";
+import { SaveBar } from "@aohys/ui/management/save-bar";
+import { saveBarState, type SaveResult } from "@aohys/ui/management/save-state";
+import { StatusBadge } from "@aohys/ui/management/status-badge";
+import { Button } from "@aohys/ui/components/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { FieldGroup } from "@/components/ui/field";
-import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "@/components/ui/toast";
+} from "@aohys/ui/components/card";
+import { FieldGroup } from "@aohys/ui/components/field";
+import { Skeleton } from "@aohys/ui/components/skeleton";
+import { toast } from "@aohys/ui/components/toast";
 import { captureDashboardAction } from "@/lib/analytics";
+import { formatConvexErrorMessage } from "@/lib/convex-errors";
 import { dashboardClass } from "@/lib/dashboard-classes";
 import { resumeClass } from "./resume-classes";
 import {
@@ -50,7 +47,7 @@ import {
   resumeHasChanges,
   validateResumeContent,
 } from "./resume-editable-state";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@aohys/ui/components/tabs";
 import {
   Table,
   TableBody,
@@ -58,7 +55,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@aohys/ui/components/table";
 import type {
   DashboardResumeContent,
   DashboardResumeVersion,
@@ -216,12 +213,10 @@ function ResumeWorkspace({
       });
       toast.error("Resume save failed", {
         id: toastId,
-        description:
-          saveError instanceof ConvexError && typeof saveError.data === "string"
-            ? saveError.data
-            : saveError instanceof Error
-              ? saveError.message
-              : "Resume draft could not be saved.",
+        description: formatConvexErrorMessage(
+          saveError,
+          "Resume draft could not be saved.",
+        ),
       });
     } finally {
       setIsSaving(false);
@@ -271,10 +266,10 @@ function ResumeWorkspace({
       });
       toast.error("Resume publish failed", {
         id: toastId,
-        description:
-          publishError instanceof Error
-            ? publishError.message
-            : "Resume publish could not be queued.",
+        description: formatConvexErrorMessage(
+          publishError,
+          "Resume publish could not be queued.",
+        ),
       });
     } finally {
       setIsPublishing(false);
@@ -305,10 +300,10 @@ function ResumeWorkspace({
       });
       toast.error("PDF artifact failed", {
         id: toastId,
-        description:
-          saveError instanceof Error
-            ? saveError.message
-            : "Resume version could not be saved.",
+        description: formatConvexErrorMessage(
+          saveError,
+          "Resume version could not be saved.",
+        ),
       });
     } finally {
       setIsSavingVersion(false);
@@ -360,7 +355,7 @@ function ResumeWorkspace({
               pendingLabel="Requesting publication…"
               onClick={() => void handlePublish()}
             >
-              <RocketIcon data-icon="inline-start" />
+              <RocketLaunchIcon data-icon="inline-start" />
               <span className="sm:hidden">Publish</span>
               <span className="hidden sm:inline">Publish saved draft</span>
             </Action>
@@ -443,12 +438,12 @@ function ResumeArtifactsSection({
             </FieldGroup>
             <Button type="submit" disabled={isSaving || !form.version.trim()}>
               {isSaving ? (
-                <LoaderCircleIcon
+                <CircleNotchIcon
                   data-icon="inline-start"
                   className="animate-spin"
                 />
               ) : (
-                <SaveIcon data-icon="inline-start" />
+                <FloppyDiskIcon data-icon="inline-start" />
               )}
               Save PDF artifact
             </Button>
@@ -1350,7 +1345,7 @@ function IconButton({
     <ConfirmAction
       trigger={
         <Button type="button" variant="outline" size="icon" aria-label={label}>
-          <Trash2Icon />
+          <TrashIcon />
         </Button>
       }
       title="Remove this resume item?"
