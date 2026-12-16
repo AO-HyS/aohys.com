@@ -12,7 +12,7 @@
   "scripts": {
     "architecture:fitness": "node scripts/architecture/run-fitness.mjs",
     "build": "pnpm -r --if-present build",
-    "cloudflare:local": "pnpm --filter @aohys/site build && pnpm exec wrangler pages dev apps/site/dist --compatibility-date=2026-06-29",
+    "cloudflare:local": "pnpm --filter @aohys/site build && pnpm exec wrangler dev --config apps/site/wrangler.jsonc",
     "release": "tsx scripts/release.ts",
     "publication": "tsx scripts/publication.ts",
     "doctor": "react-doctor",

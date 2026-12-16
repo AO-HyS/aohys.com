@@ -1,5 +1,5 @@
 import { type ReleaseEnvironment } from "@aohys/core/domain";
-import { buildCloudflarePagesDeployPlan } from "./deploy-plan.js";
+import { buildCloudflareWorkersDeployPlan } from "./deploy-plan.js";
 
 // The ordered steps of a release. scripts/release.ts runs them and prints them
 // with --plan; the release workflow calls `pnpm release <environment>`.
@@ -15,7 +15,7 @@ export interface ReleaseStep {
 export function buildReleasePlan(
   environment: ReleaseEnvironment,
 ): ReleaseStep[] {
-  const pages = buildCloudflarePagesDeployPlan(environment);
+  const workers = buildCloudflareWorkersDeployPlan(environment);
   const script = (name: string, scriptName = name): ReleaseStep => ({
     name,
     command: ["pnpm", "run", scriptName],
@@ -25,11 +25,7 @@ export function buildReleasePlan(
     script("validate release environment", `release:env:${environment}`),
     script("audit observability environment", "observability:audit:deploy"),
     script("audit PostHog environment separation", "audit:posthog-env"),
-    script(
-      "sync Cloudflare Pages runtime",
-      `sync:cloudflare-pages-runtime:${environment}`,
-    ),
-    script("audit Cloudflare Pages runtime", "audit:cloudflare-pages-runtime"),
+    script("typecheck Alchemy v2 Cloudflare infra", "infra:typecheck"),
     script("sync Convex runtime", `sync:convex-env:${environment}`),
     {
       name: "deploy Convex",
@@ -59,17 +55,9 @@ export function buildReleasePlan(
       env: { AOHYS_DASHBOARD_CONTENT_APPLIED: "1" },
     },
     {
-      name: "deploy Cloudflare Pages",
-      command: ["pnpm", "exec", ...pages.command],
+      name: "deploy Cloudflare Workers (Alchemy v2)",
+      command: ["pnpm", "exec", ...workers.command],
     },
-    ...(environment === "production"
-      ? [
-          script(
-            "ensure production domain",
-            "ensure:cloudflare-production-domain",
-          ),
-        ]
-      : []),
   ];
 }
 

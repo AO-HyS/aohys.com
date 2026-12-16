@@ -221,7 +221,7 @@ export function mintLocalJwt({
   const payload = {
     iss: issuer,
     sub: account.sub,
-    aud: "convex",
+    aud: "aohys-local-dev",
     iat: now,
     nbf: now - 5,
     exp,
@@ -242,7 +242,7 @@ export function mintLocalJwt({
     token,
     account,
     issuer,
-    aud: "convex",
+    aud: "aohys-local-dev",
     issuedAt: new Date(now * 1000).toISOString(),
     expiresAt: new Date(exp * 1000).toISOString(),
   };

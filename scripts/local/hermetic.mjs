@@ -112,6 +112,14 @@ export function markOwnedStateDir(stateDir) {
           `Refusing to adopt state directory "${stateDir}": marker owner mismatch.`,
         );
       }
+      if (
+        typeof parsed?.root !== "string" ||
+        canonicalPath(parsed.root) !== canonicalPath(ROOT)
+      ) {
+        throw new Error(
+          `Refusing to adopt state directory "${stateDir}": marker belongs to a different checkout (${String(parsed?.root ?? "unknown")}).`,
+        );
+      }
     } else if (readdirSync(stateDir).length > 0) {
       throw new Error(
         `Refusing to adopt non-empty foreign directory "${stateDir}" without ${STATE_MARKER_FILE}. Point AOHYS_LOCAL_STATE_DIR to an empty or AOHYS-owned directory.`,
@@ -144,6 +152,14 @@ export function assertOwnedStateDir(stateDir) {
   if (parsed?.owner !== "aohys-local") {
     throw new Error(
       `Refusing destructive reset: "${stateDir}" marker owner mismatch.`,
+    );
+  }
+  if (
+    typeof parsed?.root !== "string" ||
+    canonicalPath(parsed.root) !== canonicalPath(ROOT)
+  ) {
+    throw new Error(
+      `Refusing destructive reset: "${stateDir}" belongs to a different checkout (${String(parsed?.root ?? "unknown")}), not "${ROOT}".`,
     );
   }
 }
@@ -250,14 +266,17 @@ export function ensureBackendBinary() {
   const zipPath = join(dir, asset);
   const url = `https://github.com/get-convex/convex-backend/releases/download/${BACKEND_VERSION}/${asset}`;
   log(`downloading Convex local backend (${BACKEND_VERSION})...`);
+  const sanitizedEnv = childEnv();
   const download = spawnSync("curl", ["-fsSL", url, "-o", zipPath], {
     stdio: "inherit",
+    env: sanitizedEnv,
   });
   if (download.status !== 0) {
     throw new Error(`could not download Convex local backend from ${url}`);
   }
   const unzip = spawnSync("unzip", ["-o", zipPath, "-d", dir], {
     stdio: "inherit",
+    env: sanitizedEnv,
   });
   if (unzip.status !== 0 || !existsSync(binary)) {
     throw new Error(`could not unpack Convex local backend at ${binary}`);
@@ -360,6 +379,7 @@ export function buildSiteAppEnv(ports = DEFAULT_PORTS) {
     AOHYS_LOCAL_AUTH_URL: urls.auth,
     ADMIN_EMAIL: LOCAL_ADMIN_EMAIL,
     PUBLIC_SITE_URL: urls.public,
+    PUBLIC_CONTACT_ENDPOINT: `${urls.site}/contact`,
     CONVEX_URL: urls.backend,
     CONVEX_SITE_URL: urls.site,
     BETTER_AUTH_URL: `${urls.public}/api/auth`,

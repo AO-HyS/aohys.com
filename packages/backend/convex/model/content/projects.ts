@@ -151,10 +151,14 @@ export async function upsertProjectDraftHandler(
       updatedAt,
     });
   } else {
+    const initialTransition = await runBoundaryEffect(
+      validateCaseStudyEvidenceTransition("missing", args.evidenceStatus),
+      { mode: "transaction" },
+    );
     await ctx.db.insert("caseStudyMetadata", {
       contentId: args.contentId,
       status: args.status,
-      evidenceStatus: args.evidenceStatus,
+      evidenceStatus: initialTransition.evidenceStatus,
       updatedAt,
     });
   }

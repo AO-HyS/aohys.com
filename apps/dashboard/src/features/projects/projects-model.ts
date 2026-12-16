@@ -120,9 +120,12 @@ export function buildDashboardProjectRows(
       ? (getCaseStudyPageContent(node.id, "en")?.publicEvidence ?? [])
       : [];
     const staticEvidenceImage = STATIC_EVIDENCE_IMAGE_BY_CONTENT_ID[contentId];
-    const media = activeMediaRows.filter(
-      (item) => item.contentId === contentId,
-    );
+    const media = [
+      ...activeMediaRows.filter((item) => item.contentId === contentId),
+      ...mediaRows.filter(
+        (item) => item.contentId === contentId && item.status === "archived",
+      ),
+    ];
     const firstProjectUrl = publicEvidence.find((item) =>
       isHttpUrl(item.href),
     )?.href;

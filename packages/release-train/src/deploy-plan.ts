@@ -7,11 +7,14 @@ import {
 
 export { CLOUDFLARE_PROJECT_NAME };
 
-export interface CloudflarePagesDeployPlan {
+export interface CloudflareWorkersDeployPlan {
   environment: ReleaseEnvironment;
   githubEnvironment: ReleaseEnvironment;
+  stage: "preview" | "prod";
   branch: "develop" | "main";
   projectName: typeof CLOUDFLARE_PROJECT_NAME;
+  siteWorkerName: string;
+  dashboardWorkerName: string;
   directory: "apps/site/dist";
   command: readonly string[];
   siteUrl: string;
@@ -19,31 +22,31 @@ export interface CloudflarePagesDeployPlan {
   canonicalUrl: string;
 }
 
+// Backwards-compatible alias for callers migrating from Pages terminology.
+export type CloudflarePagesDeployPlan = CloudflareWorkersDeployPlan;
+
 const SITE_DIST_DIRECTORY = "apps/site/dist" as const;
 
-export function buildCloudflarePagesDeployPlan(
+export function buildCloudflareWorkersDeployPlan(
   environment: ReleaseEnvironment,
-): CloudflarePagesDeployPlan {
+): CloudflareWorkersDeployPlan {
   const target = RELEASE_TARGETS[environment];
+  const stage = environment === "production" ? "prod" : "preview";
 
   return {
     environment,
     githubEnvironment: environment,
+    stage,
     branch: target.branch,
     projectName: CLOUDFLARE_PROJECT_NAME,
+    siteWorkerName: `aohys-site-${stage}`,
+    dashboardWorkerName: `aohys-dashboard-${stage}`,
     directory: SITE_DIST_DIRECTORY,
-    command: [
-      "wrangler",
-      "pages",
-      "deploy",
-      SITE_DIST_DIRECTORY,
-      "--project-name",
-      CLOUDFLARE_PROJECT_NAME,
-      "--branch",
-      target.branch,
-    ],
+    command: ["tsx", "scripts/deploy-cloudflare-workers.ts", environment],
     siteUrl: target.siteUrl,
     liveUrl: target.liveUrl,
     canonicalUrl: CANONICAL_ORIGIN,
   };
 }
+
+export const buildCloudflarePagesDeployPlan = buildCloudflareWorkersDeployPlan;

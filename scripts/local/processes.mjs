@@ -1,6 +1,6 @@
 // Managed process ledger: tracks every spawned local service by PID, metadata, and PID manifest.
 // Teardown strictly targets owned PIDs recorded in stateDir — never signals unowned processes.
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
   closeSync,
   existsSync,
@@ -42,6 +42,44 @@ function writePidManifest(stateDir, processes) {
   });
 }
 
+function readOsProcessIdentity(pid) {
+  const result = spawnSync(
+    "ps",
+    ["-p", String(pid), "-o", "lstart=", "-o", "command="],
+    { encoding: "utf8" },
+  );
+  if (result.status !== 0) return null;
+  const raw = (result.stdout ?? "").trim();
+  if (!raw) return null;
+  // macOS/Linux `lstart` is 5 whitespace-separated tokens: "Tue Dec 16 00:35:00 2026"
+  const match = raw.match(
+    /^([A-Z][a-z]{2}\s+[A-Z][a-z]{2}\s+\d+\s+\d{2}:\d{2}:\d{2}\s+\d{4})\s+(.*)$/,
+  );
+  if (!match) {
+    return { osStartedAt: null, osCommand: raw };
+  }
+  return { osStartedAt: match[1].trim(), osCommand: match[2].trim() };
+}
+
+const EXPECTED_COMMAND_TOKENS = {
+  backend: ["convex-local-backend"],
+  "local-auth": ["local-auth.mjs", "node"],
+  dashboard: ["vite", "pnpm", "node"],
+  site: ["astro", "wrangler", "pnpm", "node"],
+};
+
+function matchesExpectedCommand(meta, osCommand) {
+  if (!osCommand) return false;
+  if (typeof meta.osCommand === "string" && osCommand === meta.osCommand) {
+    return true;
+  }
+  const tokens = EXPECTED_COMMAND_TOKENS[meta.name];
+  if (Array.isArray(tokens)) {
+    return tokens.some((token) => osCommand.includes(token));
+  }
+  return typeof meta.command === "string" && osCommand.includes(meta.command);
+}
+
 export function startLoggedProcess(
   stateDir,
   name,
@@ -70,6 +108,7 @@ export function startLoggedProcess(
     throw new Error(`failed to spawn ${name} (${command})`);
   }
 
+  const osIdentity = readOsProcessIdentity(child.pid);
   const meta = {
     pid: child.pid,
     name,
@@ -77,6 +116,8 @@ export function startLoggedProcess(
     command,
     args,
     startedAt: Date.now(),
+    osStartedAt: osIdentity?.osStartedAt ?? null,
+    osCommand: osIdentity?.osCommand ?? null,
     stdoutLog,
     stderrLog,
   };
@@ -89,7 +130,10 @@ export function startLoggedProcess(
     pid: child.pid,
     marker: meta.marker,
     command,
+    args,
     startedAt: meta.startedAt,
+    osStartedAt: meta.osStartedAt,
+    osCommand: meta.osCommand,
     stdoutLog,
     stderrLog,
   };
@@ -117,10 +161,22 @@ export function processAlive(meta) {
   if (!meta || typeof meta.pid !== "number") return false;
   try {
     process.kill(meta.pid, 0);
-    return true;
   } catch {
     return false;
   }
+  const live = readOsProcessIdentity(meta.pid);
+  if (!live) return false;
+  if (
+    typeof meta.osStartedAt === "string" &&
+    live.osStartedAt &&
+    live.osStartedAt !== meta.osStartedAt
+  ) {
+    return false;
+  }
+  if (!matchesExpectedCommand(meta, live.osCommand)) {
+    return false;
+  }
+  return true;
 }
 
 function sendSignalToOwnedProcess(pid, signal) {
