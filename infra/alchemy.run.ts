@@ -256,6 +256,9 @@ export default Alchemy.Stack(
       },
     });
 
+    const previewDomainEnabled =
+      template.stage === "preview" &&
+      optionalEnv("AOHYS_PREVIEW_ROUTES_ENABLED") !== "false";
     const productionRoutesEnabled =
       template.stage === "prod" &&
       optionalEnv("AOHYS_PRODUCTION_ROUTES_ENABLED") !== "false";
@@ -264,6 +267,7 @@ export default Alchemy.Stack(
       name: template.site.workerName,
       main: siteWorkerMain,
       workersDev: true,
+      ...(previewDomainEnabled ? { domain: "preview.aohys.com" } : {}),
       ...(productionRoutesEnabled
         ? {
             routes: [

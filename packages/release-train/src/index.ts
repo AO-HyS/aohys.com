@@ -40,6 +40,12 @@ export function extractCloudflarePagesDeploymentUrl(
   output: string,
   projectName: string = CLOUDFLARE_PROJECT_NAME,
 ): string | undefined {
+  const customPreviewUrlPattern = /https:\/\/preview\.aohys\.com\b/g;
+  const customPreviewUrls = output.match(customPreviewUrlPattern);
+  if (customPreviewUrls?.length) {
+    return customPreviewUrls.at(-1);
+  }
+
   const workerUrlPattern =
     /https:\/\/aohys-site-(?:preview|prod|dev)\.[a-z0-9-]+\.workers\.dev/g;
   const workerUrls = output.match(workerUrlPattern);
